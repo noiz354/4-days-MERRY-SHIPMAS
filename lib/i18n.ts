@@ -361,6 +361,81 @@ type Dict = {
   visionEnterAr: string;
   visionExitAr: string;
   visionSceneHint: string;
+  settingsTitle: string;
+  settingsSubtitle: string;
+  settingsAlarmPanel: string;
+  settingsHardwarePanel: string;
+  settingsPowerPanel: string;
+  settingsPlatformPanel: string;
+  settingsLanguagePanel: string;
+  settingsNoTrip: string;
+  settingsNoTripBody: string;
+  settingsTestL1: string;
+  settingsTestL2: string;
+  settingsTestL3: string;
+  settingsAlarmEnable: string;
+  settingsAlarmEnableHint: string;
+  settingsMute: string;
+  settingsMuteHint: string;
+  settingsSchedule: string;
+  settingsTts: string;
+  settingsTtsHint: string;
+  settingsTestVibrate: string;
+  settingsVibrated: string;
+  pfYolo: string;
+  pfYoloHint: string;
+  pfWebar: string;
+  pfWebarHint: string;
+  pfPush: string;
+  pfPushHint: string;
+  pfBle: string;
+  pfBleHint: string;
+  pfWhisper: string;
+  pfWhisperHint: string;
+  pfShader: string;
+  pfShaderHint: string;
+  settingsLightMode: string;
+  settingsLightModeDone: string;
+  settingsInstallApp: string;
+  settingsInstalled: string;
+  settingsIosGuide: string;
+  settingsIos1: string;
+  settingsIos2: string;
+  settingsIos3: string;
+  settingsPushPermissionDefault: string;
+  settingsPushPermissionDenied: string;
+  settingsPushInstallFirst: string;
+  settingsBraveTitle: string;
+  settingsBraveBody: string;
+  settingsBadgeSet: string;
+  settingsBadgeClear: string;
+  settingsBadgeUnsupported: string;
+  settingsWakeOn: string;
+  settingsWakeOff: string;
+  settingsWakeUnsupported: string;
+  settingsNetLimited: string;
+  settingsNetType: string;
+  settingsNetDownlink: string;
+  settingsNetRtt: string;
+  settingsNetSaveData: string;
+  settingsQueueTitle: string;
+  settingsQueueEmpty: string;
+  settingsQueueSync: string;
+  settingsQueueSynced: string;
+  settingsNewVersion: string;
+  settingsRefresh: string;
+  settingsLeave: string;
+  settingsLeaveConfirmQ: string;
+  settingsLeaveConfirmBody: string;
+  settingsCancel: string;
+  settingsLangEn: string;
+  settingsLangId: string;
+  settingsConnectSaveFailed: string;
+  settingsBlePair: string;
+  settingsBleBattery: string;
+  settingsBleServices: string;
+  settingsBleDisconnected: string;
+  settingsBackHome: string;
   kidTitle: string;
   kidAskParents: string;
   kidWaitParents: string;
@@ -778,6 +853,81 @@ export const DICT: Record<Lang, Dict> = {
     visionEnterAr: "Enter AR",
     visionExitAr: "Exit AR",
     visionSceneHint: "AR session couldn't start — showing Canvas 2D",
+    settingsTitle: "Settings & Hardware",
+    settingsSubtitle: "Alarm, hardware sync, and this phone's platform.",
+    settingsAlarmPanel: "ADHD Alarm & Escalation",
+    settingsHardwarePanel: "Hardware Sync",
+    settingsPowerPanel: "Power Features",
+    settingsPlatformPanel: "PWA, Push & Network",
+    settingsLanguagePanel: "Language & Trip",
+    settingsNoTrip: "No active trip yet",
+    settingsNoTripBody: "Join or start a trip to switch Telegram/Mi Band and leave the trip. Everything on this page still works.",
+    settingsTestL1: "Test Level 1",
+    settingsTestL2: "Test Level 2",
+    settingsTestL3: "Test Level 3 Alarm",
+    settingsAlarmEnable: "Level 3 ADHD alarm",
+    settingsAlarmEnableHint: "Fullscreen takeover + sound for the T-5m critical warning.",
+    settingsMute: "Mute alarm",
+    settingsMuteHint: "Stops sound & vibration; the alarm still shows until you check.",
+    settingsSchedule: "Escalation schedule",
+    settingsTts: "AI voice reply (TTS)",
+    settingsTtsHint: "Spoken replies for trip voice answers.",
+    settingsTestVibrate: "Test vibrate now",
+    settingsVibrated: "Vibration sent",
+    pfYolo: "On-Device YOLO Vision",
+    pfYoloHint: "Heavy — on-device object detection. May slow low-end phones.",
+    pfWebar: "WebAR 3D Spatial Overlay",
+    pfWebarHint: "Camera overlay. Needs a supported AR browser.",
+    pfPush: "Web Push & ntfy Alerts",
+    pfPushHint: "Background phone notifications; needs install/permission.",
+    pfBle: "Web Bluetooth Sync",
+    pfBleHint: "Pairs nearby BLE devices; not on every desktop.",
+    pfWhisper: "Local Browser Whisper STT",
+    pfWhisperHint: "Heavy model download on first use.",
+    pfShader: "WebGL2 Shader Ambience",
+    pfShaderHint: "Animated background; disabling helps battery life.",
+    settingsLightMode: "Turn off all heavy features",
+    settingsLightModeDone: "Light mode on — all heavy features off",
+    settingsInstallApp: "Install app",
+    settingsInstalled: "Installed",
+    settingsIosGuide: "iOS Add to Home Screen guide",
+    settingsIos1: "Open this page in Safari (other iOS browsers cannot install).",
+    settingsIos2: "Tap Share, then Add to Home Screen.",
+    settingsIos3: "Open the new Home Screen icon — push works only from the installed app (iOS 16.4+).",
+    settingsPushPermissionDefault: "Notifications need your permission.",
+    settingsPushPermissionDenied: "Notifications are blocked. Allow them in browser settings.",
+    settingsPushInstallFirst: "Install the app first, then enable notifications.",
+    settingsBraveTitle: "Brave blocks push by default",
+    settingsBraveBody: "Turn on 'Use Google services for push messaging' in brave://settings/privacy, relaunch Brave, then subscribe again.",
+    settingsBadgeSet: "Set badge",
+    settingsBadgeClear: "Clear badge",
+    settingsBadgeUnsupported: "App badge is not supported in this browser.",
+    settingsWakeOn: "Screen stays on",
+    settingsWakeOff: "Screen may sleep",
+    settingsWakeUnsupported: "Wake lock is not supported in this browser.",
+    settingsNetLimited: "Detailed network info is not available in this browser.",
+    settingsNetType: "Effective type",
+    settingsNetDownlink: "Downlink",
+    settingsNetRtt: "Round trip",
+    settingsNetSaveData: "Data saver",
+    settingsQueueTitle: "Offline sync queue",
+    settingsQueueEmpty: "Nothing waiting to sync.",
+    settingsQueueSync: "Sync now",
+    settingsQueueSynced: "Synced {n} change(s).",
+    settingsNewVersion: "A new version is available.",
+    settingsRefresh: "Refresh",
+    settingsLeave: "Leave current trip",
+    settingsLeaveConfirmQ: "Leave this trip?",
+    settingsLeaveConfirmBody: "Your session token is cleared. You can rejoin with the family code.",
+    settingsCancel: "Cancel",
+    settingsLangEn: "English",
+    settingsLangId: "Bahasa Indonesia",
+    settingsConnectSaveFailed: "Couldn't save. Check your connection.",
+    settingsBlePair: "Pair a Bluetooth device",
+    settingsBleBattery: "Battery",
+    settingsBleServices: "Services",
+    settingsBleDisconnected: "Not connected",
+    settingsBackHome: "Back to start",
     kidTitle: "{name}'s Mission",
     kidAskParents: "Ask Dad or Mom.",
     kidWaitParents: "Wait for Dad or Mom.",
@@ -1194,6 +1344,81 @@ export const DICT: Record<Lang, Dict> = {
     visionEnterAr: "Masuk AR",
     visionExitAr: "Keluar AR",
     visionSceneHint: "Sesi AR tidak bisa dimulai — menampilkan Canvas 2D",
+    settingsTitle: "Pengaturan & Perangkat",
+    settingsSubtitle: "Alarm, sinkronisasi perangkat, dan platform HP ini.",
+    settingsAlarmPanel: "Alarm ADHD & Eskalasi",
+    settingsHardwarePanel: "Sinkronisasi Perangkat",
+    settingsPowerPanel: "Fitur Lanjutan (Power Features)",
+    settingsPlatformPanel: "PWA, Push & Jaringan",
+    settingsLanguagePanel: "Bahasa & Perjalanan",
+    settingsNoTrip: "Belum ada trip aktif",
+    settingsNoTripBody: "Gabung atau mulai trip untuk mengatur Telegram/Mi Band dan keluar trip. Semua di halaman ini tetap bisa dipakai.",
+    settingsTestL1: "Uji Level 1",
+    settingsTestL2: "Uji Level 2",
+    settingsTestL3: "Uji Alarm Level 3",
+    settingsAlarmEnable: "Alarm ADHD Level 3",
+    settingsAlarmEnableHint: "Takeover layar penuh + bunyi untuk peringatan kritis T-5m.",
+    settingsMute: "Bisukan alarm",
+    settingsMuteHint: "Menghentikan bunyi & getar; alarm tetap tampil sampai kamu cek.",
+    settingsSchedule: "Jadwal eskalasi",
+    settingsTts: "Respons suara AI (TTS)",
+    settingsTtsHint: "Balasan suara untuk jawaban voice trip.",
+    settingsTestVibrate: "Tes getar sekarang",
+    settingsVibrated: "Getar terkirim",
+    pfYolo: "YOLO Vision di Perangkat",
+    pfYoloHint: "Berat — deteksi objek di perangkat. Bisa melambatkan HP rendah.",
+    pfWebar: "Overlay WebAR 3D",
+    pfWebarHint: "Overlay kamera. Butuh browser AR yang didukung.",
+    pfPush: "Notifikasi Web Push & ntfy",
+    pfPushHint: "Notifikasi latar HP; butuh install/izin.",
+    pfBle: "Sinkronisasi Web Bluetooth",
+    pfBleHint: "Pair perangkat BLE terdekat; tidak di semua desktop.",
+    pfWhisper: "Whisper Lokal di Browser",
+    pfWhisperHint: "Unduhan model berat pada penggunaan pertama.",
+    pfShader: "Latar Shader WebGL2",
+    pfShaderHint: "Latar animasi; dimatikan menghemat baterai.",
+    settingsLightMode: "Matikan semua fitur berat",
+    settingsLightModeDone: "Mode ringan aktif — semua fitur berat mati",
+    settingsInstallApp: "Pasang aplikasi",
+    settingsInstalled: "Terpasang",
+    settingsIosGuide: "Panduan Add to Home Screen iOS",
+    settingsIos1: "Buka halaman ini di Safari (browser iOS lain tidak bisa memasang).",
+    settingsIos2: "Ketuk Bagikan, lalu Tambahkan ke Layar Utama.",
+    settingsIos3: "Buka ikon baru di Layar Utama — push hanya jalan dari aplikasi terpasang (iOS 16.4+).",
+    settingsPushPermissionDefault: "Notifikasi butuh izinmu.",
+    settingsPushPermissionDenied: "Notifikasi diblokir. Izinkan di pengaturan browser.",
+    settingsPushInstallFirst: "Pasang aplikasi dulu, lalu aktifkan notifikasi.",
+    settingsBraveTitle: "Brave memblokir push secara bawaan",
+    settingsBraveBody: "Aktifkan 'Use Google services for push messaging' di brave://settings/privacy, mulai ulang Brave, lalu langganan lagi.",
+    settingsBadgeSet: "Pasang badge",
+    settingsBadgeClear: "Hapus badge",
+    settingsBadgeUnsupported: "Badge aplikasi tidak didukung di browser ini.",
+    settingsWakeOn: "Layar tetap menyala",
+    settingsWakeOff: "Layar bisa tidur",
+    settingsWakeUnsupported: "Wake lock tidak didukung di browser ini.",
+    settingsNetLimited: "Info jaringan detail tidak tersedia di browser ini.",
+    settingsNetType: "Tipe efektif",
+    settingsNetDownlink: "Downlink",
+    settingsNetRtt: "Round trip",
+    settingsNetSaveData: "Hemat data",
+    settingsQueueTitle: "Antrean sinkron offline",
+    settingsQueueEmpty: "Tidak ada yang menunggu disinkronkan.",
+    settingsQueueSync: "Sinkronkan sekarang",
+    settingsQueueSynced: "{n} perubahan tersinkronkan.",
+    settingsNewVersion: "Versi baru tersedia.",
+    settingsRefresh: "Muat ulang",
+    settingsLeave: "Keluar dari perjalanan ini",
+    settingsLeaveConfirmQ: "Keluar dari trip ini?",
+    settingsLeaveConfirmBody: "Token sesimu dihapus. Kamu bisa gabung lagi dengan kode keluarga.",
+    settingsCancel: "Batal",
+    settingsLangEn: "English",
+    settingsLangId: "Bahasa Indonesia",
+    settingsConnectSaveFailed: "Tidak bisa menyimpan. Cek koneksimu.",
+    settingsBlePair: "Pair perangkat Bluetooth",
+    settingsBleBattery: "Baterai",
+    settingsBleServices: "Servis",
+    settingsBleDisconnected: "Belum terhubung",
+    settingsBackHome: "Kembali ke awal",
     kidTitle: "Misi {name}",
     kidAskParents: "Minta Ayah atau Ibu, ya.",
     kidWaitParents: "Tunggu Ayah atau Ibu, ya.",
