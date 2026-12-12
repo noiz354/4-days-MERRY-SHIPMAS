@@ -1,0 +1,87 @@
+# 05 — Route & Stops Map Picker (`/map`)
+
+Rujukan wajib: `docs/prompts/STACK-CONTRACT.md` (§2 butir 5, §3, §5, §8), `GLOSSARY.md`, `docs/FLOW.md` §1/§6/§9, `docs/adhd-draft-system.md` §1 butir 3, `docs/DESIGN-SYSTEM.md` §3–§5, `docs/adr/0001`–`0003`.
+
+## 1. Tujuan
+
+**Screen** pemilih rute & **Stop** interaktif (`04b`) yang dapat dibuka dari `/setup/3` (`?return=/setup/3`) maupun dari `/plan` (`?return=/plan&tripId=...`). Host dapat mencari lokasi atau memakai GPS, menggeser **Pin A (Asal)**, **Pin B (Stop / Rest Area)**, dan **Pin C (Tujuan)** di peta, menambah/menghapus **Stop** (`+ Add Stop`), melihat estimasi jarak (`km`), durasi, dan ringkasan cuaca, lalu menekan `Confirm Route`.
+
+Berkas utama yang dibuat brief ini:
+
+| Berkas | Isi |
+|---|---|
+| `app/map/page.tsx` | Server Component tipis yang me-render `<MapPickerScreen />` |
+| `components/map/MapPickerScreen.tsx` | pencarian lokasi, tombol GPS, wadah peta + sheet bawah ringkasan jarak/cuaca & daftar **Stop**, tombol `Confirm Route` |
+| `components/map/InteractiveRouteMap.tsx` | komponen peta client-only (`dynamic(..., { ssr: false })`) dengan Pin A/B/C draggable, polyline `#EA580C`, `auto-fitBounds` |
+| `components/map/OfflineRouteSvg.tsx` | fallback peta rute SVG statis yang tetap menampilkan titik A → Stop → C & jarak Haversine saat offline |
+| `lib/geo.ts` | utilitas Haversine `distanceKm()`, estimasi durasi, dan pemetaan koordinat ke SVG fallback |
+
+Endpoint di **Screen** ini: `GET /api/weather?origin=&destination=` (ringkasan cuaca rute), dan saat dibuka dari `/plan` (`tripId` ada) `POST /api/trips/:tripId/stops` lewat `lib/api.ts`. Saat dibuka dari `/setup/3`, hasil disimpan ke `pb.setup`.
+
+## 2. Screen & state
+
+Kanvas: satu kolom penuh, `min-h-dvh`, `mx-auto w-full max-w-[480px]`, padding horizontal `24px` untuk header & sheet kontrol bawah.
+
+| # | Elemen | Posisi & ukuran | Jarak |
+|---|---|---|---|
+| 1 | Baris atas | tombol kembali (`44×44 px`) + judul `16px` 600 + tombol `GPS` (`44×44 px`) | atas `12px`, bawah `12px` |
+| 2 | Pencarian cepat | input cari tempat (`h-12`, radius `16px`) untuk memilih/memindahkan Pin A/B/C | bawah `12px` |
+| 3 | Kanvas Peta | tinggi `45dvh` (min `260px`), radius `24px`, border `--surface-card`; menampilkan Pin A (`--action-done`), Pin B **Stop** (`--info-weather`), Pin C (`--accent-voice`), dan garis rute `#EA580C` | bawah `16px` |
+| 4 | Daftar Pin & `+ Add Stop` | kartu ringkas A → Stop(s) → C (tiap **Stop** punya durasi rencana menit & tombol hapus `44×44 px`) + tombol `+ Add Stop` (`h-12`, radius `16px`) | bawah `16px` |
+| 5 | Strip metrik & cuaca | jarak `km` (`tabular-nums`), estimasi durasi, dan pil cuaca `--info-weather` | bawah `16px` |
+| 6 | CTA `Confirm Route` | tombol full width, tinggi `56px`, radius `16px`, `--accent-voice` teks putih | bawah `24px` |
+
+| State | Pemicu | Tampilan | Aksi |
+|---|---|---|---|
+| Ideal | Online & koordinat A/C tersedia | Peta interaktif + polyline `#EA580C` + metrik jarak & cuaca live | Geser pin / tambah **Stop** → `Confirm Route` kembali ke `?return` |
+| Loading | Memuat tile peta atau `GET /api/weather` | Skeleton ringan di area peta/cuaca (`audiocn-ui/Skeleton`) | Input & tombol kembali tetap aktif |
+| Error GPS / Geocode | Izin geolokasi ditolak atau pencarian tidak ditemukan | Toast `sonner` + peta tetap di titik default Indonesia (Jakarta–Lembang) | User geser pin manual atau ketik nama tempat |
+| Offline | `navigator.onLine === false` | Otomatis render `<OfflineRouteSvg />` (A → Stop → C + jarak Haversine) + banner offline | Tambah **Stop** manual & `Confirm Route` tetap berfungsi |
+| Empty | Belum ada koordinat di `pb.setup` | Peta menampilkan preset awal `Jakarta` → `Lembang` siap digeser/diedit | Pilih lokasi atau langsung konfirmasi |
+
+## 3. Copy EN/ID
+
+| Elemen | EN | ID |
+|---|---|---|
+| Judul | `Pick route & stops` | `Pilih rute & stop` |
+| Placeholder cari | `Search city, hotel, or rest area` | `Cari kota, hotel, atau rest area` |
+| Tombol GPS | `Use my location` | `Pakai lokasiku` |
+| Label pin A / B / C | `Start` / `Stop` / `Destination` | `Titik Awal` / `Stop` / `Tujuan` |
+| Tombol tambah stop | `+ Add Stop` | `+ Tambah Stop` |
+| Tombol konfirmasi | `Confirm Route` | `Konfirmasi Rute` |
+| Banner fallback offline | `Offline map view — route saved locally` | `Peta offline — rute tersimpan di HP ini` |
+| Toast GPS ditolak | `Location blocked. Drag pins or type your route.` | `Izin lokasi ditolak. Geser pin atau ketik rute.` |
+
+## 4. Sumber spesialisasi & teknologi `adopt/*`
+
+Primitif UI dasar **bebas dipilih coding agent** (ADR-0003). Komponen spesialisasi & rujukan teknis untuk **Screen** ini:
+
+| Kebutuhan | Sumber | Catatan adopsi |
+|---|---|---|
+| Peta rute interaktif (`#36`) | Default anjuran: `leaflet` + OSM/Carto Positron (sesuai `SPEC.md` §3); alternatif sah: `@mapcn` (MapLibre, jejak `adopt/shadcn-ui-ui/apps/v4/registry/directory.json#L2299-L2301`) | Wajib `dynamic(..., { ssr: false })`, 0 API key, polyline `#EA580C`, pin draggable, `auto-fitBounds`, CSS tidak bocor global |
+| Skeleton loading | `adopt/audiocn-ui/components/ui/skeleton.tsx#L1-L13` | Placeholder saat tile peta / cuaca dimuat |
+| Toast & feedback | `adopt/emilkowalski-sonner/src/index.tsx#L604-L899` | Feedback izin GPS / konfirmasi rute |
+
+## 5. Yang ditulis sendiri
+
+| Bagian | Alasan singkat |
+|---|---|
+| `InteractiveRouteMap.tsx` | Pembungkus peta dinamis dengan Pin A/B/C draggable & kontrak polyline `#EA580C`. |
+| `OfflineRouteSvg.tsx` & `lib/geo.ts` | Fallback rute SVG offline + kalkulasi Haversine jarak & durasi tanpa jaringan. |
+| `MapPickerScreen.tsx` | Sinkronisasi hasil ke `pb.setup` (dari `/setup/3`) atau `POST /api/trips/:tripId/stops` (dari `/plan`). |
+
+## 6. Acceptance Criteria
+
+1. **Given** `/map?return=/setup/3` dibuka saat online, **When** peta selesai dimuat, **Then** Pin A dan Pin C tergambar terhubung garis `#EA580C`, jarak `km` (`tabular-nums`) tampil, dan tidak ada error SSR/hydration di console.
+2. **Given** peta terbuka, **When** user klik `+ Add Stop` lalu mengisi `Rest Area KM 57` (`25 min`), **Then** Pin B muncul di peta dan daftar **Stop** bertambah 1 baris.
+3. **Given** rute & **Stop** sudah dipilih, **When** `Confirm Route` diklik, **Then** `pb.setup` menyimpan `origin`, `destination`, `stops`, dan `distanceKm` (atau mengirim `POST /api/trips/:tripId/stops` bila dibuka dari `/plan`), lalu navigasi kembali ke `?return`.
+4. **Given** DevTools `Offline`, **When** `/map` dibuka, **Then** `<OfflineRouteSvg />` tampil tanpa layar blank/crash, **Stop** tetap dapat ditambah/dihapus, dan `Confirm Route` tetap menyimpan perubahan.
+5. **Given** izin geolokasi ditolak browser, **When** tombol GPS diklik, **Then** toast informatif tampil dan peta tetap interaktif tanpa error uncaught.
+6. **Given** viewport `360×740`, **When** `/map` dibuka, **Then** `scrollWidth <= 360`, semua tombol ≥ `44px`, dan tombol `Confirm Route` terjangkau ibu jari.
+
+## 7. Guardrail Mutu & Degradasi
+
+- **Aksesibilitas & Token:** patuh 12 token `STACK-CONTRACT.md` §3; daftar Pin A/B/C selalu dapat disunting lewat keyboard (tidak bergantung drag mouse/sentuh saja).
+- **Satu Pintu Data:** panggilan cuaca & penyimpanan **Stop** hanya lewat `lib/api.ts`.
+- **Degradasi Mulus:** tile map gagal/offline → otomatis beralih ke `<OfflineRouteSvg />`; izin GPS ditolak → tetap bisa ketik/geser manual.
+- **Kosakata Kanonik:** gunakan `Stop`, `Trip`, `Screen` sesuai `GLOSSARY.md`.

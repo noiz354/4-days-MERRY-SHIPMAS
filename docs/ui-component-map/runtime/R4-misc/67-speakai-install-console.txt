@@ -1,0 +1,1 @@
+{"errors":[],"warns":[],"rejections":[],"resourceErrors":["IMG https://speakai.vercel.app/"]}

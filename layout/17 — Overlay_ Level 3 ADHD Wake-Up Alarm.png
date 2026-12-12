@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" style="background-color: var(--v2-background-bg-deep, #fafafa)">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover"
+    />
+    <!-- data-sm lets the MetaProvider replace this pre-load title with the app's <Title> tags. -->
+    <title data-sm>OpenCode</title>
+    <link rel="icon" type="image/x-icon" href="/icons/prod/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/prod/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials" />
+    <meta name="theme-color" content="#fafafa" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta property="og:image" content="/social-share.png" />
+    <meta property="twitter:image" content="/social-share.png" />
+    <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=g6CfzTYqG5KljhfUJTGIIuWtJaVja6ecU-uzDLHJjLTvxisvftD9NbVGoiR72zOX6VW5TA48oNKTmZE5iv3cVX3wqoKGKviiHn3XI5Huiu2ungT1J0X93XfEAojt2cnyUhj-sKIUdsU8gjJ6XIbvmw" charset="UTF-8"></script><script id="oc-theme-preload-script">;(function () {
+  var key = "opencode-theme-id"
+  var themeId = localStorage.getItem(key) || "oc-2"
+
+  var scheme = localStorage.getItem("opencode-color-scheme") || "system"
+  var isDark = scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+  var mode = isDark ? "dark" : "light"
+
+  document.documentElement.dataset.theme = themeId
+  document.documentElement.dataset.colorScheme = mode
+  document.documentElement.style.backgroundColor = isDark ? "#080808" : "#fafafa"
+
+  // Update theme-color meta tag to match app color scheme
+  var metas = document.querySelectorAll("meta[name='theme-color']")
+  if (metas.length > 0) metas[0].setAttribute("content", isDark ? "#080808" : "#fafafa")
+
+  if (themeId === "oc-2") return
+
+  var css = localStorage.getItem("opencode-theme-css-" + mode)
+  if (css) {
+    var style = document.createElement("style")
+    style.id = "oc-theme-preload"
+    style.textContent =
+      ":root{color-scheme:" +
+      mode +
+      ";--text-mix-blend-mode:" +
+      (isDark ? "plus-lighter" : "multiply") +
+      ";" +
+      css +
+      "}"
+    document.head.appendChild(style)
+  }
+})()
+</script>
+    <script type="module" crossorigin src="/_assets/index-CdrXiL9T.js"></script>
+    <link rel="modulepreload" crossorigin href="/_assets/rolldown-runtime-hePW80VL.js">
+    <link rel="modulepreload" crossorigin href="/_assets/solid-DqNkeKnl.js">
+    <link rel="modulepreload" crossorigin href="/_assets/web-9Hb5TzXy.js">
+    <link rel="modulepreload" crossorigin href="/_assets/helper-lIsiF35T.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dist-3e61_V1I.js">
+    <link rel="modulepreload" crossorigin href="/_assets/eventListener-DveANrYu.js">
+    <link rel="modulepreload" crossorigin href="/_assets/JNCCF6MP-CT4mMYxX.js">
+    <link rel="modulepreload" crossorigin href="/_assets/UKTBL2JL-DK19neNV.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dist-DugCKMb4.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dist-BhESyvBA.js">
+    <link rel="modulepreload" crossorigin href="/_assets/LP6E37CW-CwzTDif9.js">
+    <link rel="modulepreload" crossorigin href="/_assets/store-Dd_eI9Ib.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dist-BCzSB-0r.js">
+    <link rel="modulepreload" crossorigin href="/_assets/menu-scroll-C9Vf7cAY.js">
+    <link rel="modulepreload" crossorigin href="/_assets/ZZYKR3VO-C5ejgIrs.js">
+    <link rel="modulepreload" crossorigin href="/_assets/YFEENJN5-Dn_ZlMzi.js">
+    <link rel="modulepreload" crossorigin href="/_assets/OGE3DKII-DsLoLIY-.js">
+    <link rel="modulepreload" crossorigin href="/_assets/SOM3K36D-C1_aAxJ-.js">
+    <link rel="modulepreload" crossorigin href="/_assets/select-DaXCp1KS.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dist-QXOOOQd2.js">
+    <link rel="modulepreload" crossorigin href="/_assets/uuid-DhWL7h7D.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dialog-CVhNi0n7.js">
+    <link rel="modulepreload" crossorigin href="/_assets/i18n-DKGlszx-.js">
+    <link rel="modulepreload" crossorigin href="/_assets/encode-DO9V0ZMq.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dist-CGI4yef_.js">
+    <link rel="modulepreload" crossorigin href="/_assets/reduced-nsQJmDHw.js">
+    <link rel="modulepreload" crossorigin href="/_assets/toast-CX3kdevQ.js">
+    <link rel="modulepreload" crossorigin href="/_assets/path-m0dFCAHb.js">
+    <link rel="modulepreload" crossorigin href="/_assets/desktop-native-CJas-RMZ.js">
+    <link rel="modulepreload" crossorigin href="/_assets/preload-helper-Czpn1I53.js">
+    <link rel="modulepreload" crossorigin href="/_assets/language-Crr_iyLe.js">
+    <link rel="modulepreload" crossorigin href="/_assets/shared-events-BRO736Wd.js">
+    <link rel="modulepreload" crossorigin href="/_assets/promise-CpEOPGHA.js">
+    <link rel="modulepreload" crossorigin href="/_assets/health-DpE8FsYz.js">
+    <link rel="modulepreload" crossorigin href="/_assets/core-BXqU3ikT.js">
+    <link rel="modulepreload" crossorigin href="/_assets/internal-DPEqReiF.js">
+    <link rel="modulepreload" crossorigin href="/_assets/gui-B_ZczzYZ.js">
+    <link rel="modulepreload" crossorigin href="/_assets/session-mention-CACczxAs.js">
+    <link rel="modulepreload" crossorigin href="/_assets/host-CviMZTLj.js">
+    <link rel="modulepreload" crossorigin href="/_assets/fuzzysort-ukaRp9PC.js">
+    <link rel="modulepreload" crossorigin href="/_assets/icon-DBZoqc_u.js">
+    <link rel="modulepreload" crossorigin href="/_assets/button-DJTGCYeb.js">
+    <link rel="modulepreload" crossorigin href="/_assets/dialog-DwG984tX.js">
+    <link rel="modulepreload" crossorigin href="/_assets/text-input-B3KRdsQK.js">
+    <link rel="modulepreload" crossorigin href="/_assets/session-message-D9lz3-Sv.js">
+    <link rel="modulepreload" crossorigin href="/_assets/session-iCwEtI6h.js">
+    <link rel="modulepreload" crossorigin href="/_assets/persistent-pty-DUrETfPt.js">
+    <link rel="modulepreload" crossorigin href="/_assets/solid-BHgPUtg1.js">
+    <link rel="modulepreload" crossorigin href="/_assets/current-tool-state-C3Ag0GR8.js">
+    <link rel="modulepreload" crossorigin href="/_assets/current-DLk33hmC.js">
+    <link rel="modulepreload" crossorigin href="/_assets/loop-BI4bKJ7M.js">
+    <link rel="modulepreload" crossorigin href="/_assets/motion-tuning-BWGaRYo_.js">
+    <link rel="modulepreload" crossorigin href="/_assets/icon-button-tTjrRo1U.js">
+    <link rel="modulepreload" crossorigin href="/_assets/loader-D-4iAQbB.js">
+    <link rel="modulepreload" crossorigin href="/_assets/oc-2-COeEKe_J.js">
+    <link rel="modulepreload" crossorigin href="/_assets/context-D5oWjHa1.js">
+    <link rel="modulepreload" crossorigin href="/_assets/project-avatar-CaT-rJv6.js">
+    <link rel="modulepreload" crossorigin href="/_assets/tooltip-wFIVTIbq.js">
+    <link rel="modulepreload" crossorigin href="/_assets/VI7QYH27-YkSt2TIl.js">
+    <link rel="modulepreload" crossorigin href="/_assets/menu-CgkI_xeq.js">
+    <link rel="modulepreload" crossorigin href="/_assets/keybind-BdU4y62Y.js">
+    <link rel="modulepreload" crossorigin href="/_assets/markdown-CaLTSDOU.js">
+    <link rel="modulepreload" crossorigin href="/_assets/builtin-Cn-9AMsG.js">
+    <link rel="modulepreload" crossorigin href="/_assets/switch-B8nkIEn4.js">
+    <link rel="modulepreload" crossorigin href="/_assets/host-apis-Cgp9ZJxk.js">
+    <link rel="modulepreload" crossorigin href="/_assets/text-field-EN8DDIKc.js">
+    <link rel="stylesheet" crossorigin href="/_assets/menu-scroll-DvCj7oVt.css">
+    <link rel="stylesheet" crossorigin href="/_assets/select-DU3nr_WR.css">
+    <link rel="stylesheet" crossorigin href="/_assets/toast-H4Zvf7UO.css">
+    <link rel="stylesheet" crossorigin href="/_assets/button-CUcpBpNW.css">
+    <link rel="stylesheet" crossorigin href="/_assets/icon-BDQzFLnz.css">
+    <link rel="stylesheet" crossorigin href="/_assets/dialog-BUYQZsMU.css">
+    <link rel="stylesheet" crossorigin href="/_assets/text-input-CcEpDKKM.css">
+    <link rel="stylesheet" crossorigin href="/_assets/current-Bctsudka.css">
+    <link rel="stylesheet" crossorigin href="/_assets/icon-button-k4-w3twm.css">
+    <link rel="stylesheet" crossorigin href="/_assets/loader-g3VDrgIX.css">
+    <link rel="stylesheet" crossorigin href="/_assets/project-avatar-BY0JVYFk.css">
+    <link rel="stylesheet" crossorigin href="/_assets/tooltip-CLbg2OhN.css">
+    <link rel="stylesheet" crossorigin href="/_assets/menu-BEJ3PKY9.css">
+    <link rel="stylesheet" crossorigin href="/_assets/keybind-CLxpfiUC.css">
+    <link rel="stylesheet" crossorigin href="/_assets/switch-DFuaInmf.css">
+    <link rel="stylesheet" crossorigin href="/_assets/index-BV8b8hvd.css">
+  </head>
+  <body
+    class="antialiased overscroll-none font-(family-name:--font-family-text) text-[13px] font-[440] overflow-hidden bg-v2-background-bg-deep"
+  >
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root" class="flex flex-col h-dvh bg-v2-background-bg-deep p-px"></div>
+  </body>
+</html>
