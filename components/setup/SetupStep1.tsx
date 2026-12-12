@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import {
@@ -8,11 +8,13 @@ import {
   loadDraft,
   saveDraft,
   validateStep1,
+  type SetupDraft,
   type SetupRole,
   type Step1Error,
   type Step1Field,
 } from "@/lib/setup-draft";
 import type { VoiceSetupResult } from "@/lib/api";
+import { useMounted } from "@/lib/use-mounted";
 import { RoleSegments } from "./RoleSegments";
 import { SetupTextField } from "./SetupTextField";
 import { StepShell } from "./StepShell";
@@ -27,25 +29,16 @@ const ERROR_KEYS: Record<Step1Error, "errorRequired" | "errorMin" | "errorMax"> 
 const FAMILY_ID = "setup-family-name";
 const DISPLAY_ID = "setup-display-name";
 
-/** 02 — Onboarding Step 1: host identity + family name. */
-export function SetupStep1() {
+function Step1Form() {
   const router = useRouter();
   const { t } = useLang();
-  const [familyName, setFamilyName] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<SetupRole>("ayah");
+  const [initial] = useState<SetupDraft>(loadDraft);
+  const [familyName, setFamilyName] = useState(initial.familyName);
+  const [displayName, setDisplayName] = useState(initial.displayName);
+  const [role, setRole] = useState<SetupRole>(initial.role);
   const [errors, setErrors] = useState<
     Partial<Record<Step1Field, Step1Error>>
   >({});
-
-  /* eslint-disable react-hooks/set-state-in-effect -- pb.setup only exists on the client; hydrate after mount so SSR and first client render match */
-  useEffect(() => {
-    const draft = loadDraft();
-    setFamilyName(draft.familyName);
-    setDisplayName(draft.displayName);
-    setRole(draft.role);
-  }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   const next = () => {
     const result = validateStep1({ familyName, displayName });
@@ -118,4 +111,26 @@ export function SetupStep1() {
       </div>
     </StepShell>
   );
+}
+
+/** 02 — Onboarding Step 1: host identity + family name. */
+export function SetupStep1() {
+  const mounted = useMounted();
+
+  if (!mounted) {
+    return (
+      <StepShell
+        step={1}
+        onPrev={() => undefined}
+        onNext={() => undefined}
+        busy
+      >
+        <h1 className="text-[24px] font-semibold leading-[1.2]">
+          Your name and family
+        </h1>
+      </StepShell>
+    );
+  }
+
+  return <Step1Form />;
 }

@@ -16,6 +16,7 @@ Run `npm run check` (typecheck + lint + dependency-cruiser). It runs on pre-comm
 
 - ESLint `max-lines`: `app/**/page.tsx` ≤ 30, `components/**/*.tsx` ≤ 180 (blank lines and comments excluded).
 - `npm run barrels:check`: no `index.ts`/`index.tsx` barrel files under `app`, `components`, `lib`; import the file.
+- `npm run hygiene:check`: zero `any` types, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, and zero `fetch(` outside `lib/api.ts`.
 - `.dependency-cruiser.cjs`: `lib` never imports `components`/`app`; no direct `adopt/*` imports; `components` never imports `app`.
 - `npm run build` is the final gate in CI.
 

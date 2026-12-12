@@ -12,8 +12,9 @@
     "typecheck:fast": "tsgo --noEmit",
     "deps:check": "depcruise app components lib --config .dependency-cruiser.cjs",
     "barrels:check": "node scripts/check-barrels.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "check": "npm run typecheck && npm run lint && npm run deps:check && npm run barrels:check && npm run test",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm run lint && npm run deps:check && npm run hygiene:check && npm run barrels:check && npm run test",
+    "hygiene:check": "node scripts/check-forbidden-patterns.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
     "mock": "node mock/server.mjs",
     "qa:preflight": "bash scripts/qa-preflight.sh"
