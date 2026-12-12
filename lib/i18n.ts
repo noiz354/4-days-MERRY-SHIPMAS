@@ -95,6 +95,34 @@ type Dict = {
   durationNight: string;
   durationNights: string;
   clear: string;
+  mapTitle: string;
+  mapSearchPlaceholder: string;
+  mapUseLocation: string;
+  mapStart: string;
+  mapStop: string;
+  mapDestination: string;
+  mapAddStop: string;
+  mapConfirmRoute: string;
+  mapConfirming: string;
+  mapOfflineBanner: string;
+  mapGpsDenied: string;
+  mapGpsUnsupported: string;
+  mapSearchNoMatch: string;
+  mapMinutes: string;
+  mapRemoveStop: string;
+  mapWeatherLoading: string;
+  mapWeatherFailed: string;
+  mapDistance: string;
+  mapDuration: string;
+  mapStatusOnline: string;
+  mapStatusOffline: string;
+  mapRouteConfirmed: string;
+  mapSavedOffline: string;
+  mapBack: string;
+  mapStopsTitle: string;
+  mapLat: string;
+  mapLng: string;
+  mapStopNameError: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -191,6 +219,35 @@ export const DICT: Record<Lang, Dict> = {
     durationNight: "{nights} night",
     durationNights: "{nights} nights",
     clear: "Clear {field}",
+    mapTitle: "Pick route & stops",
+    mapSearchPlaceholder: "Search city, hotel, or rest area",
+    mapUseLocation: "Use my location",
+    mapStart: "Start",
+    mapStop: "Stop",
+    mapDestination: "Destination",
+    mapAddStop: "+ Add Stop",
+    mapConfirmRoute: "Confirm Route",
+    mapConfirming: "Saving…",
+    mapOfflineBanner: "Offline map view — route saved locally",
+    mapGpsDenied: "Location blocked. Drag pins or type your route.",
+    mapGpsUnsupported:
+      "Location isn't available on this device. Drag pins instead.",
+    mapSearchNoMatch: "No matching place. Drag the pins instead.",
+    mapMinutes: "{min} min",
+    mapRemoveStop: "Remove {name}",
+    mapWeatherLoading: "Checking route weather…",
+    mapWeatherFailed: "Weather unavailable offline",
+    mapDistance: "Distance",
+    mapDuration: "Duration",
+    mapStatusOnline: "Live map",
+    mapStatusOffline: "Offline map",
+    mapRouteConfirmed: "Route saved.",
+    mapSavedOffline: "Route saved on this phone. It will sync later.",
+    mapBack: "Back",
+    mapStopsTitle: "Route & stops",
+    mapLat: "Lat",
+    mapLng: "Lng",
+    mapStopNameError: "Name every stop or remove it.",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -284,6 +341,35 @@ export const DICT: Record<Lang, Dict> = {
     durationNight: "{nights} Malam",
     durationNights: "{nights} Malam",
     clear: "Hapus {field}",
+    mapTitle: "Pilih rute & stop",
+    mapSearchPlaceholder: "Cari kota, hotel, atau rest area",
+    mapUseLocation: "Pakai lokasiku",
+    mapStart: "Titik Awal",
+    mapStop: "Stop",
+    mapDestination: "Tujuan",
+    mapAddStop: "+ Tambah Stop",
+    mapConfirmRoute: "Konfirmasi Rute",
+    mapConfirming: "Menyimpan…",
+    mapOfflineBanner: "Peta offline — rute tersimpan di HP ini",
+    mapGpsDenied: "Izin lokasi ditolak. Geser pin atau ketik rute.",
+    mapGpsUnsupported:
+      "Lokasi tidak tersedia di perangkat ini. Geser pin saja.",
+    mapSearchNoMatch: "Tempat tidak ditemukan. Geser pin saja.",
+    mapMinutes: "{min} mnt",
+    mapRemoveStop: "Hapus {name}",
+    mapWeatherLoading: "Memeriksa cuaca rute…",
+    mapWeatherFailed: "Cuaca tidak tersedia saat offline",
+    mapDistance: "Jarak",
+    mapDuration: "Durasi",
+    mapStatusOnline: "Peta live",
+    mapStatusOffline: "Peta offline",
+    mapRouteConfirmed: "Rute tersimpan.",
+    mapSavedOffline: "Rute tersimpan di HP ini. Akan disinkronkan nanti.",
+    mapBack: "Kembali",
+    mapStopsTitle: "Rute & stop",
+    mapLat: "Lat",
+    mapLng: "Lng",
+    mapStopNameError: "Beri nama setiap stop atau hapus.",
   },
 };
 

@@ -1,6 +1,6 @@
 import { readSession, saveSession } from "@/lib/session";
 import type { VoiceDraft } from "@/lib/setup-draft";
-import type { Item, SessionInfo, TripBundle } from "@/lib/types";
+import type { Item, SessionInfo, Stop, TripBundle } from "@/lib/types";
 
 /**
  * Single door to the network (STACK-CONTRACT §5).
@@ -93,6 +93,29 @@ export type VoiceSetupResult = {
   lang: "id" | "en";
 };
 
+export type WeatherPlace = {
+  name: string;
+  lat: number;
+  lng: number;
+  tempC: number;
+  condition: string;
+};
+
+export type WeatherSummary = {
+  origin: WeatherPlace | null;
+  destination: WeatherPlace | null;
+  summary: string;
+  fetchedAt: string;
+};
+
+export type NewStopInput = {
+  name: string;
+  lat?: number;
+  lng?: number;
+  stopType?: string;
+  plannedDurationMin?: number;
+};
+
 export const api = {
   mode: API_MODE,
 
@@ -122,6 +145,22 @@ export const api = {
   /** GET /api/trips/:tripId — trip, roster, items, stops, progress. */
   getTrip(tripId: string): Promise<TripBundle> {
     return request<TripBundle>(`/api/trips/${tripId}`);
+  },
+
+  /** GET /api/weather — deterministic route weather, no auth. */
+  getWeather(origin: string, destination: string): Promise<WeatherSummary> {
+    const query = new URLSearchParams({ origin, destination });
+    return request<WeatherSummary>(`/api/weather?${query.toString()}`, {
+      auth: false,
+    });
+  },
+
+  /** POST /api/trips/:tripId/stops — `/map` returns a Stop to `/plan`. */
+  addStop(tripId: string, input: NewStopInput): Promise<{ stop: Stop }> {
+    return request<{ stop: Stop }>(`/api/trips/${tripId}/stops`, {
+      method: "POST",
+      body: input,
+    });
   },
 
   /** POST /api/trips/:tripId/actions — offline queue replay keeps `clientActionId`. */

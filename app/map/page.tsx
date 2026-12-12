@@ -1,6 +1,6 @@
-import { MapPlaceholder } from "@/components/map/MapPlaceholder";
+import { MapPickerScreen } from "@/components/map/MapPickerScreen";
 
-/** Placeholder `/map` Screen; brief 05 replaces it with the real picker. */
+/** `/map` stays a thin Server Component; the picker is client-only. */
 export default function MapPage() {
-  return <MapPlaceholder />;
+  return <MapPickerScreen />;
 }
