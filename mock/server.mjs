@@ -44,7 +44,7 @@ function emit(tripId, event, data) {
 // ---------- HTTP helpers ----------
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Last-Event-ID');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
@@ -827,7 +827,7 @@ route('PATCH', /^\/api\/trips\/([^/]+)\/items\/([^/]+)$/, async (req, res, [trip
   }
   if (body.priority !== undefined) item.priority = String(body.priority);
   item.updatedAt = nowIso();
-  emit(trip.id, 'item.updated', { tripId: trip.id, item, action: 'UPDATED' });
+  emit(trip.id, 'item.updated', { tripId: trip.id, item, action: 'UPDATED', by: { id: sess.member.id, displayName: sess.member.displayName }, at: item.updatedAt });
   send(res, 200, { item });
 });
 
@@ -841,6 +841,7 @@ route('DELETE', /^\/api\/trips\/([^/]+)\/items\/([^/]+)$/, (req, res, [tripId, i
   if (!item || item.tripId !== trip.id) return fail(res, 404, 'ITEM_NOT_FOUND', `Item ${itemId} tidak ada di trip ini.`);
   db.items.delete(itemId);
   emit(trip.id, 'item.deleted', { tripId: trip.id, itemId });
+  cors(res);
   res.writeHead(204);
   res.end();
 });

@@ -163,6 +163,26 @@ export type PushSubscriptionInput = {
   keys?: Record<string, string>;
 };
 
+/** Canonical 6-field manual add from brief 09 §1. */
+export type NewItemInput = {
+  name: string;
+  assignedTo: string;
+  category: string;
+  storageZone: Item["storageZone"];
+  offloadPolicy: Item["offloadPolicy"];
+  quantity?: number;
+};
+
+/** A PATCH carries exactly one changed field (brief 09 §1). */
+export type ItemPatch = {
+  name?: string;
+  quantity?: number;
+  assignedTo?: string;
+  storageZone?: Item["storageZone"];
+  offloadPolicy?: Item["offloadPolicy"];
+  priority?: string;
+};
+
 export const api = {
   mode: API_MODE,
 
@@ -224,6 +244,56 @@ export const api = {
     return request<{ stop: Stop }>(`/api/trips/${tripId}/stops`, {
       method: "POST",
       body: input,
+    });
+  },
+
+  /** POST /plan/generate — the Instant 80% Draft (10 items, 6 core). */
+  generatePlan(tripId: string): Promise<{ items: Item[] }> {
+    return request<{ items: Item[] }>(`/api/trips/${tripId}/plan/generate`, {
+      method: "POST",
+    });
+  },
+
+  /** POST /plan/brain-dump — keyword extraction from one free sentence. */
+  brainDumpPlan(tripId: string, text: string): Promise<{ items: Item[] }> {
+    return request<{ items: Item[] }>(`/api/trips/${tripId}/plan/brain-dump`, {
+      method: "POST",
+      body: { text },
+    });
+  },
+
+  /** POST /api/trips/:tripId/items — manual 1-line add. */
+  createItem(tripId: string, input: NewItemInput): Promise<{ item: Item }> {
+    return request<{ item: Item }>(`/api/trips/${tripId}/items`, {
+      method: "POST",
+      body: input,
+    });
+  },
+
+  /** PATCH /api/trips/:tripId/items/:itemId — one field at a time. */
+  updateItem(
+    tripId: string,
+    itemId: string,
+    patch: ItemPatch,
+  ): Promise<{ item: Item }> {
+    return request<{ item: Item }>(`/api/trips/${tripId}/items/${itemId}`, {
+      method: "PATCH",
+      body: patch,
+    });
+  },
+
+  /** DELETE /api/trips/:tripId/items/:itemId — mock answers `204`. */
+  deleteItem(tripId: string, itemId: string): Promise<void> {
+    return request<void>(`/api/trips/${tripId}/items/${itemId}`, {
+      method: "DELETE",
+    });
+  },
+
+  /** PATCH /api/trips/:tripId/phase — the `Start Packing Now` switch. */
+  advancePhase(tripId: string, to: PhaseT): Promise<{ phase: PhaseT }> {
+    return request<{ phase: PhaseT }>(`/api/trips/${tripId}/phase`, {
+      method: "PATCH",
+      body: { to },
     });
   },
 

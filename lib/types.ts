@@ -64,6 +64,10 @@ export type Item = {
   locationNote: string | null;
   remindCount: number;
   updatedAt: string;
+  /** Core-6 Gate seed flag (`docs/adhd-draft-system.md` §3). */
+  isCoreMustHave?: boolean;
+  /** Shown with the `From past trip` badge / `PAST` tab. */
+  fromPastTrip?: boolean;
 };
 
 export type Stop = {

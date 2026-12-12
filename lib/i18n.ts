@@ -175,6 +175,55 @@ type Dict = {
   joinStep: string;
   joinOffline: string;
   joinBack: string;
+  planTitle: string;
+  planMap: string;
+  planConnect: string;
+  planEmptyTitle: string;
+  planEmptyBody: string;
+  planGenerate: string;
+  planGenerating: string;
+  planCoreTitle: string;
+  planCoreSafe: string;
+  planCoreProgress: string;
+  planFooter: string;
+  planDeleteQuestion: string;
+  planDelete: string;
+  planTabEmpty: string;
+  planSpecialPolicy: string;
+  planHoldVoice: string;
+  planRecording: string;
+  planTranscribing: string;
+  planVoiceFallback: string;
+  planDumpPlaceholder: string;
+  planSend: string;
+  planAddPlaceholder: string;
+  planAdd: string;
+  planTabCore: string;
+  planTabCabin: string;
+  planTabTrunk: string;
+  planTabVehicle: string;
+  planTabPast: string;
+  planFromPastTrip: string;
+  planHandoff: string;
+  planStartPacking: string;
+  planStartAnyway: string;
+  planBelowCore: string;
+  planOwner: string;
+  planZone: string;
+  planPolicy: string;
+  planZoneCabin: string;
+  planZoneTrunk: string;
+  planZonePersonalBag: string;
+  planZoneRoom: string;
+  planPolicyMustOffload: string;
+  planPolicyStay: string;
+  planPolicyCheckout: string;
+  planUpdateFailed: string;
+  planLoadError: string;
+  planBrainDumpFailed: string;
+  planPendingSync: string;
+  planQuantity: string;
+  planDeleteItem: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -355,6 +404,57 @@ export const DICT: Record<Lang, Dict> = {
     joinStep: "Step {step} of 8",
     joinOffline: "Connect to the internet to join this trip.",
     joinBack: "Back",
+    planTitle: "Trip planner",
+    planMap: "Route & stops",
+    planConnect: "Connect family",
+    planEmptyTitle: "Your draft is empty",
+    planEmptyBody:
+      "One tap fills 80% of the list. Edit later, one small tab at a time.",
+    planGenerate: "Generate instant 80% draft",
+    planGenerating: "Building your draft…",
+    planCoreTitle: "Core 6",
+    planCoreSafe:
+      "Core 6 essentials covered — everything else is optional.",
+    planCoreProgress: "{n} / 6 essentials ready",
+    planFooter: "{total} items · {core} essentials",
+    planDeleteQuestion: "Delete this item?",
+    planDelete: "Delete",
+    planTabEmpty: "Nothing in this tab yet. Add one below.",
+    planSpecialPolicy: "Special policy",
+    planHoldVoice: "Hold to voice brain-dump",
+    planRecording: "Listening… release to add",
+    planTranscribing: "Turning your voice into items…",
+    planVoiceFallback: "Voice isn't available here. Type it below.",
+    planDumpPlaceholder: "Brain-dump: colokan dan popok bayi",
+    planSend: "Send",
+    planAddPlaceholder: "Add one item",
+    planAdd: "Add",
+    planTabCore: "Core 6",
+    planTabCabin: "Cabin",
+    planTabTrunk: "Trunk",
+    planTabVehicle: "Vehicle",
+    planTabPast: "Past Trip",
+    planFromPastTrip: "From past trip",
+    planHandoff: "{name} updated the plan.",
+    planStartPacking: "Start Packing Now",
+    planStartAnyway: "Start anyway",
+    planBelowCore: "Only {n} of 6 essentials ready. You can still start.",
+    planOwner: "Owner",
+    planZone: "Zone",
+    planPolicy: "Policy",
+    planZoneCabin: "Cabin",
+    planZoneTrunk: "Trunk",
+    planZonePersonalBag: "Personal bag",
+    planZoneRoom: "Room",
+    planPolicyMustOffload: "Must offload",
+    planPolicyStay: "Stays in vehicle",
+    planPolicyCheckout: "Check-out only",
+    planUpdateFailed: "Couldn't save that change. Put back the old value.",
+    planLoadError: "Couldn't load this draft.",
+    planBrainDumpFailed: "Brain-dump didn't work. Type the item below.",
+    planPendingSync: "Waiting to sync",
+    planQuantity: "Quantity",
+    planDeleteItem: "Delete {name}",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -533,6 +633,57 @@ export const DICT: Record<Lang, Dict> = {
     joinStep: "Langkah {step} dari 8",
     joinOffline: "Hubungkan ke internet untuk bergabung dengan perjalanan ini.",
     joinBack: "Kembali",
+    planTitle: "Rencana perjalanan",
+    planMap: "Rute & stop",
+    planConnect: "Hubungkan keluarga",
+    planEmptyTitle: "Draf kamu masih kosong",
+    planEmptyBody:
+      "Satu ketukan mengisi 80% daftar. Ubah nanti, satu tab kecil sekali waktu.",
+    planGenerate: "Buat draf 80% instan",
+    planGenerating: "Menyusun draf…",
+    planCoreTitle: "Wajib 6",
+    planCoreSafe:
+      "Inti 6 barang wajib aman — sisanya opsional, siap mulai kapan saja.",
+    planCoreProgress: "{n} / 6 inti siap",
+    planFooter: "{total} barang · {core} inti",
+    planDeleteQuestion: "Hapus barang ini?",
+    planDelete: "Hapus",
+    planTabEmpty: "Belum ada barang di tab ini. Tambah satu di bawah.",
+    planSpecialPolicy: "Kebijakan khusus",
+    planHoldVoice: "Tahan untuk brain-dump suara",
+    planRecording: "Mendengarkan… lepas untuk menambah",
+    planTranscribing: "Mengubah suara jadi barang…",
+    planVoiceFallback: "Suara tidak tersedia di sini. Ketik di bawah.",
+    planDumpPlaceholder: "Brain-dump: colokan dan popok bayi",
+    planSend: "Kirim",
+    planAddPlaceholder: "Tambah satu barang",
+    planAdd: "Tambah",
+    planTabCore: "Wajib 6",
+    planTabCabin: "Kabin",
+    planTabTrunk: "Bagasi",
+    planTabVehicle: "Kendaraan",
+    planTabPast: "Dari Trip Lalu",
+    planFromPastTrip: "Dari trip lalu",
+    planHandoff: "{name} memperbarui rencana.",
+    planStartPacking: "Mulai Packing Sekarang",
+    planStartAnyway: "Tetap mulai",
+    planBelowCore: "Baru {n} dari 6 inti siap. Kamu tetap bisa mulai.",
+    planOwner: "Pemilik",
+    planZone: "Zona",
+    planPolicy: "Kebijakan",
+    planZoneCabin: "Kabin",
+    planZoneTrunk: "Bagasi",
+    planZonePersonalBag: "Tas pribadi",
+    planZoneRoom: "Kamar",
+    planPolicyMustOffload: "Wajib turun",
+    planPolicyStay: "Tetap di mobil",
+    planPolicyCheckout: "Saat check-out",
+    planUpdateFailed: "Gagal menyimpan perubahan. Nilai lama dikembalikan.",
+    planLoadError: "Gagal memuat draf ini.",
+    planBrainDumpFailed: "Brain-dump gagal. Ketik barangnya di bawah.",
+    planPendingSync: "Menunggu sinkron",
+    planQuantity: "Jumlah",
+    planDeleteItem: "Hapus {name}",
   },
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/lib/api";
-import type { Item, Trip } from "@/lib/types";
+import type { Item, Member, Trip } from "@/lib/types";
 
 /**
  * Local trip cache + the offline action queue (clientActionId dedupe).
@@ -20,6 +20,9 @@ export type CachedTrip = {
   trip: Trip;
   items: Item[];
   cachedAt: string;
+  /** Optional extras so `/plan` can rebuild offline; older caches still work. */
+  members?: Member[];
+  me?: Pick<Member, "id" | "displayName" | "role" | "ageGroup">;
 };
 
 const QUEUE_KEY = "pb.queue";
