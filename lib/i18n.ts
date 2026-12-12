@@ -123,6 +123,46 @@ type Dict = {
   mapLat: string;
   mapLng: string;
   mapStopNameError: string;
+  connectTitle: string;
+  connectSubtitle: string;
+  familyCodeLabel: string;
+  familyCodeHint: string;
+  copyCode: string;
+  shareLink: string;
+  codeCopied: string;
+  linkCopied: string;
+  copyFailed: string;
+  membersTitle: string;
+  membersJoinedCount: string;
+  membersEmpty: string;
+  joined: string;
+  waiting: string;
+  hardwareTitle: string;
+  hardwareSubtitle: string;
+  telegramToggle: string;
+  telegramHint: string;
+  mibandToggle: string;
+  mibandHint: string;
+  enablePush: string;
+  pushEnabledText: string;
+  pushUnsupported: string;
+  pushInsecure: string;
+  pushDenied: string;
+  pushError: string;
+  pairBluetooth: string;
+  bluetoothUnsupported: string;
+  bluetoothPairing: string;
+  bluetoothConnected: string;
+  bluetoothUnknownDevice: string;
+  bluetoothError: string;
+  openPlanner: string;
+  skipForNow: string;
+  connectNoSession: string;
+  connectErrorTitle: string;
+  connectErrorBody: string;
+  connectSaveFailed: string;
+  connectNeedsInternet: string;
+  offlineToggleNote: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -248,6 +288,48 @@ export const DICT: Record<Lang, Dict> = {
     mapLat: "Lat",
     mapLng: "Lng",
     mapStopNameError: "Name every stop or remove it.",
+    connectTitle: "Connect your family",
+    connectSubtitle: "Share this 6-digit code so everyone stays in sync.",
+    familyCodeLabel: "Family code",
+    familyCodeHint: "Everyone joins with these six digits.",
+    copyCode: "Copy code",
+    shareLink: "Share link",
+    codeCopied: "Code copied!",
+    linkCopied: "Join link copied!",
+    copyFailed: "Couldn't copy. Select the code and copy it manually.",
+    membersTitle: "Family members",
+    membersJoinedCount: "{joined} of {total} joined",
+    membersEmpty: "No members yet. Add them in setup.",
+    joined: "Joined",
+    waiting: "Waiting",
+    hardwareTitle: "Hardware & alerts",
+    hardwareSubtitle: "Optional. In-App Alert always works.",
+    telegramToggle: "Telegram Family Group",
+    telegramHint: "Send trip alerts to your family chat.",
+    mibandToggle: "Mi Band Wrist Vibration",
+    mibandHint: "Stronger wrist buzz for Level 3 alerts.",
+    enablePush: "Enable Browser Push",
+    pushEnabledText: "Browser push is on.",
+    pushUnsupported: "Push isn't available in this browser.",
+    pushInsecure: "Push needs HTTPS on this device.",
+    pushDenied: "Notifications are blocked. Allow them in browser settings.",
+    pushError: "Push setup failed. In-App Alert still works.",
+    pairBluetooth: "Pair Bluetooth Device",
+    bluetoothUnsupported: "This device doesn't support Web Bluetooth.",
+    bluetoothPairing: "Pairing…",
+    bluetoothConnected: "Connected: {name}",
+    bluetoothUnknownDevice: "Unknown device",
+    bluetoothError: "Pairing didn't finish. Try again or use Telegram.",
+    openPlanner: "Open Trip Planner",
+    skipForNow: "Skip for now (use In-App Alert)",
+    connectNoSession: "Create or join a trip first.",
+    connectErrorTitle: "Couldn't load this trip",
+    connectErrorBody:
+      "Check your signal and try again. You can still open the planner.",
+    connectSaveFailed: "Not saved. Toggle it again.",
+    connectNeedsInternet: "Needs internet. The code above still works.",
+    offlineToggleNote:
+      "Toggles need internet. Your cached code and In-App Alert still work.",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -370,6 +452,48 @@ export const DICT: Record<Lang, Dict> = {
     mapLat: "Lat",
     mapLng: "Lng",
     mapStopNameError: "Beri nama setiap stop atau hapus.",
+    connectTitle: "Hubungkan keluarga",
+    connectSubtitle: "Bagikan kode 6 digit ini agar semua HP tersinkron.",
+    familyCodeLabel: "Kode keluarga",
+    familyCodeHint: "Semua orang bergabung dengan enam digit ini.",
+    copyCode: "Salin kode",
+    shareLink: "Bagikan tautan",
+    codeCopied: "Kode tersalin!",
+    linkCopied: "Tautan gabung tersalin!",
+    copyFailed: "Gagal menyalin. Pilih kode dan salin manual.",
+    membersTitle: "Anggota keluarga",
+    membersJoinedCount: "{joined} dari {total} bergabung",
+    membersEmpty: "Belum ada anggota. Tambahkan saat setup.",
+    joined: "Bergabung",
+    waiting: "Menunggu",
+    hardwareTitle: "Hardware & alert",
+    hardwareSubtitle: "Opsional. In-App Alert selalu jalan.",
+    telegramToggle: "Grup Telegram Keluarga",
+    telegramHint: "Kirim alert perjalanan ke chat keluarga.",
+    mibandToggle: "Getar Pergelangan Mi Band",
+    mibandHint: "Getar lebih kuat untuk alert Level 3.",
+    enablePush: "Aktifkan Push Browser",
+    pushEnabledText: "Push browser aktif.",
+    pushUnsupported: "Push tidak tersedia di browser ini.",
+    pushInsecure: "Push butuh HTTPS di perangkat ini.",
+    pushDenied: "Notifikasi diblokir. Izinkan lewat pengaturan browser.",
+    pushError: "Setup push gagal. In-App Alert tetap jalan.",
+    pairBluetooth: "Hubungkan Bluetooth",
+    bluetoothUnsupported: "Perangkat tidak mendukung Bluetooth web.",
+    bluetoothPairing: "Menghubungkan…",
+    bluetoothConnected: "Terhubung: {name}",
+    bluetoothUnknownDevice: "Perangkat tanpa nama",
+    bluetoothError: "Pairing belum selesai. Coba lagi atau pakai Telegram.",
+    openPlanner: "Buka Rencana Perjalanan",
+    skipForNow: "Lewati dulu (pakai In-App Alert)",
+    connectNoSession: "Buat atau gabung perjalanan dulu.",
+    connectErrorTitle: "Gagal memuat perjalanan ini",
+    connectErrorBody:
+      "Cek sinyal lalu coba lagi. Kamu tetap bisa membuka rencana.",
+    connectSaveFailed: "Belum tersimpan. Ubah sakelar sekali lagi.",
+    connectNeedsInternet: "Butuh internet. Kode di atas tetap bisa dipakai.",
+    offlineToggleNote:
+      "Sakelar butuh internet. Kode cache dan In-App Alert tetap jalan.",
   },
 };
 

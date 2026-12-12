@@ -4,10 +4,13 @@ import { cn } from "@/lib/utils";
 export function StatusPill({
   online,
   label,
+  waiting = false,
   className,
 }: {
   online: boolean;
   label: string;
+  /** Neutral gray dot for a Member who has not joined yet. */
+  waiting?: boolean;
   className?: string;
 }) {
   return (
@@ -22,7 +25,11 @@ export function StatusPill({
         aria-hidden
         className={cn(
           "size-2 rounded-full",
-          online ? "bg-action-done" : "bg-warn-hitl",
+          online
+            ? "bg-action-done"
+            : waiting
+              ? "bg-border-input"
+              : "bg-warn-hitl",
         )}
       />
       {label}

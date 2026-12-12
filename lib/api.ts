@@ -116,6 +116,17 @@ export type NewStopInput = {
   plannedDurationMin?: number;
 };
 
+export type ConnectPatch = { telegram?: boolean; miband?: boolean };
+
+export type ConnectFlags = { telegram: boolean; miband: boolean };
+
+export type ConnectToggle = keyof ConnectFlags;
+
+export type PushSubscriptionInput = {
+  endpoint: string;
+  keys?: Record<string, string>;
+};
+
 export const api = {
   mode: API_MODE,
 
@@ -176,5 +187,32 @@ export const api = {
         },
       },
     );
+  },
+
+  /** PATCH /api/trips/:tripId/connect — ADULT-only hardware flags. */
+  updateConnect(
+    tripId: string,
+    patch: ConnectPatch,
+  ): Promise<{ telegram: boolean; miband: boolean }> {
+    return request<{ telegram: boolean; miband: boolean }>(
+      `/api/trips/${tripId}/connect`,
+      { method: "PATCH", body: patch },
+    );
+  },
+
+  /** POST /api/push/subscribe — browser PushSubscription payload. */
+  subscribePush(
+    subscription: PushSubscriptionInput,
+  ): Promise<{ subscribed: true; id: string }> {
+    return request<{ subscribed: true; id: string }>("/api/push/subscribe", {
+      method: "POST",
+      body: subscription,
+    });
+  },
+
+  /** SSE cannot set an Authorization header, so the trip token rides in the query. */
+  tripEventsUrl(tripId: string, token: string): string {
+    const query = new URLSearchParams({ token });
+    return `${API_BASE}/api/trips/${tripId}/events?${query.toString()}`;
   },
 };

@@ -40,6 +40,8 @@ export type Trip = {
   distanceKm: number;
   createdAt: string;
   completedAt?: string;
+  telegramConnected?: boolean;
+  mibandEnabled?: boolean;
 };
 
 export type ItemStatus = "PENDING" | "PACKED";
