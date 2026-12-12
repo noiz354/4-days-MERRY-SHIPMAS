@@ -12,6 +12,10 @@ Default five canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, 
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/agents/domain.md`.
 
+### Dev environment
+
+Existing dev server, CDP/Chrome+mic, and API base: `docs/DEV-ENV.md`. Read it before starting a server or a browser test.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

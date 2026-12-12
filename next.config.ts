@@ -8,11 +8,12 @@ const withSerwist = withSerwistInit({
   disable: process.env.NODE_ENV === "development",
 });
 
+const devOrigin = process.env.DEV_ORIGIN;
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
   // Windows Chrome (CDP on :9227) reaches the WSL dev server by IP, not localhost.
-  allowedDevOrigins: ["172.24.20.69", "10.255.255.254", "localhost"],
+  allowedDevOrigins: devOrigin ? [devOrigin, "localhost"] : ["localhost"],
   serverExternalPackages: ["postgres", "web-push"],
   experimental: {
     optimizePackageImports: [

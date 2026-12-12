@@ -10,6 +10,9 @@
     "typecheck": "tsc --noEmit",
     "typecheck:fast": "tsgo --noEmit",
     "deps:check": "depcruise app components lib --config .dependency-cruiser.cjs",
+    "barrels:check": "node scripts/check-barrels.mjs",
+    "check": "npm run typecheck && npm run lint && npm run deps:check && npm run barrels:check",
+    "prepare": "git config core.hooksPath .githooks || true",
     "mock": "node mock/server.mjs"
   },
   "dependencies": {

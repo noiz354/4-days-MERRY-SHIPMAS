@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fast gate before commit. The full build stays in CI.
+npm run check
