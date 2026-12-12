@@ -38,7 +38,7 @@ export function StopHudStrip({
       <Flag aria-hidden className="size-4 shrink-0 text-info-weather" strokeWidth={2.4} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] font-semibold leading-[1.2]">
-          {active === null ? t("tripNoActiveStop") : active.name}
+          {active === null ? t("tripNoActiveStop") : active.place.name}
         </p>
         {countdown !== null ? (
           <p className="tabular-nums text-[12px] leading-[1.3] text-ink-muted">

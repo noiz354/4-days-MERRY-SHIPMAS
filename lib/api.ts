@@ -2,6 +2,8 @@ import { readSession, saveSession } from "@/lib/session";
 import type { VoiceDraft } from "@/lib/setup-draft";
 import type {
   AgeGroup,
+  Alert,
+  AlertLevel,
   Item,
   Member,
   PhaseT,
@@ -172,6 +174,15 @@ export type JoinResult = {
   token: string;
   member: Member;
   phase: PhaseT;
+};
+
+/** POST /api/trips/:tripId/alerts/trigger — optional item context rides along. */
+export type AlertTriggerInput = {
+  level: AlertLevel;
+  title?: string;
+  message?: string;
+  itemId?: string;
+  alertKey?: string;
 };
 
 export type ConnectPatch = { telegram?: boolean; miband?: boolean };
@@ -375,6 +386,17 @@ export const api = {
     return request<TripVoiceResult>(`/api/trips/${tripId}/voice`, {
       method: "POST",
       body: input,
+    });
+  },
+
+  /** POST /api/trips/:tripId/alerts/trigger — ADULT only; emits SSE `alert.triggered`. */
+  triggerAlert(
+    tripId: string,
+    payload: AlertTriggerInput,
+  ): Promise<{ alert: Alert }> {
+    return request<{ alert: Alert }>(`/api/trips/${tripId}/alerts/trigger`, {
+      method: "POST",
+      body: payload,
     });
   },
 
