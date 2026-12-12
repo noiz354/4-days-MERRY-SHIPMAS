@@ -1,7 +1,7 @@
 "use client";
 
 import { api, ApiError } from "@/lib/api";
-import type { Item, Member, Trip } from "@/lib/types";
+import type { Item, Member, Stop, Trip } from "@/lib/types";
 
 /**
  * Local trip cache + the offline action queue (clientActionId dedupe).
@@ -21,9 +21,11 @@ export type CachedTrip = {
   trip: Trip;
   items: Item[];
   cachedAt: string;
-  /** Optional extras so `/plan` can rebuild offline; older caches still work. */
+  /** Optional extras so `/plan` and `/family` can rebuild offline; older caches still work. */
   members?: Member[];
   me?: Pick<Member, "id" | "displayName" | "role" | "ageGroup">;
+  /** Brief 12: stops render from cache offline (older caches default to []). */
+  stops?: Stop[];
 };
 
 export type FlushOptions = {

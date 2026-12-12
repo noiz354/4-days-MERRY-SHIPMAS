@@ -73,10 +73,13 @@ export type Item = {
 export type Stop = {
   id: string;
   tripId: string;
-  name: string;
+  /**
+   * Wire shape from `mock/server.mjs` (and `docs/MOCK-API.md`): the name and
+   * coordinates live under `place` — there is no top-level `name`/`lat`/`lng`.
+   * `lib/trip-wire.ts#readStopEvent` narrows to this shape.
+   */
+  place: Place;
   stopType: string;
-  lat: number;
-  lng: number;
   plannedDurationMin: number;
   startedAt: string | null;
   completedAt: string | null;

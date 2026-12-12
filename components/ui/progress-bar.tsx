@@ -9,8 +9,8 @@ type ProgressBarProps = {
 
 /**
  * Adapted from `adopt/codse-animata/animata/graphs/progress.tsx` L15–67:
- * fixed segments instead of measuring pixel width (SSR-safe), `--action-done`
- * once complete and `--accent-voice` while in progress.
+ * fixed segments instead of measuring pixel width (SSR-safe). Brief 12 §4:
+ * filled segments are always `--action-done`, track `--action-later`.
  */
 export function ProgressBar({
   value,
@@ -19,7 +19,6 @@ export function ProgressBar({
   className,
 }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(value, max));
-  const complete = clamped >= max;
 
   return (
     <div
@@ -36,11 +35,7 @@ export function ProgressBar({
           aria-hidden
           className={cn(
             "h-full flex-1 rounded-full transition-colors duration-150 ease-out",
-            index < clamped
-              ? complete
-                ? "bg-action-done"
-                : "bg-accent-voice"
-              : "bg-action-later",
+            index < clamped ? "bg-action-done" : "bg-action-later",
           )}
         />
       ))}
