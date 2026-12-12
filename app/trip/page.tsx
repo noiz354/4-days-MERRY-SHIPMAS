@@ -1,6 +1,6 @@
-import { TripScreen } from "@/components/trip/TripScreen";
+import { TripWorkspace } from "@/components/trip/TripWorkspace";
 
-/** 10a — `/trip`: one Focus Card, six active Phases, Thumb Deck. */
+/** 10a + 10b + 10c — `/trip`: Focus Card, voice PTT, Alert escalation, Demo drawer. */
 export default function TripPage() {
-  return <TripScreen />;
+  return <TripWorkspace />;
 }

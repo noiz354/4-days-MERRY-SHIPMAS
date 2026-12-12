@@ -361,6 +361,58 @@ type Dict = {
   visionEnterAr: string;
   visionExitAr: string;
   visionSceneHint: string;
+  kidTitle: string;
+  kidAskParents: string;
+  kidWaitParents: string;
+  kidDone: string;
+  kidPraise: string;
+  kidCelebration: string;
+  kidStars: string;
+  kidExit: string;
+  kidSeeFamily: string;
+  kidLoading: string;
+  kidErrorTitle: string;
+  kidErrorBody: string;
+  kidProgressLabel: string;
+  familyTitle: string;
+  familyReadyPct: string;
+  familyZoneCabin: string;
+  familyZoneTrunk: string;
+  familyZoneRoomBag: string;
+  familyStopsTitle: string;
+  familyEmpty: string;
+  familyOpenFocus: string;
+  familyMembersListLabel: string;
+  familyZonesLabel: string;
+  familyStopDuration: string;
+  familyStartPlan: string;
+  familyBack: string;
+  familyStopActive: string;
+  familyStopPlanned: string;
+  familyRoleBadgeAyah: string;
+  familyRoleBadgeIbu: string;
+  familyRoleBadgeAnak: string;
+  alertL3Badge: string;
+  alertL3Title: string;
+  alertL3Body: string;
+  alertL3Item: string;
+  alertL3Owner: string;
+  alertL3Place: string;
+  alertL3Cta: string;
+  alertMute: string;
+  alertMutedNote: string;
+  alertSoundToggle: string;
+  alertL2Title: string;
+  alertL2Item: string;
+  alertGotIt: string;
+  alertMiBandSim: string;
+  alertL1Title: string;
+  demoTitle: string;
+  demoClose: string;
+  demoPhoenixOpen: string;
+  demoPhoenixUnset: string;
+  demoReset: string;
+  demoResetDone: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -726,6 +778,59 @@ export const DICT: Record<Lang, Dict> = {
     visionEnterAr: "Enter AR",
     visionExitAr: "Exit AR",
     visionSceneHint: "AR session couldn't start — showing Canvas 2D",
+    kidTitle: "{name}'s Mission",
+    kidAskParents: "Ask Dad or Mom.",
+    kidWaitParents: "Wait for Dad or Mom.",
+    kidDone: "DONE!",
+    kidPraise: "Awesome! One more done!",
+    kidCelebration: "Superstar! All your items are ready!",
+    kidStars: "{n} stars",
+    kidExit: "Exit",
+    kidSeeFamily: "See family progress",
+    kidLoading: "Getting your mission ready…",
+    kidErrorTitle: "Couldn't load your mission.",
+    kidErrorBody: "Check your signal and try once more.",
+    kidProgressLabel: "Your mission progress",
+    familyTitle: "Family Mission",
+    familyReadyPct: "Ready",
+    familyZoneCabin: "Cabin",
+    familyZoneTrunk: "Trunk",
+    familyZoneRoomBag: "Room/Bag",
+    familyStopsTitle: "Planned & active stops",
+    familyEmpty: "No items checked yet. Start on your Focus Card!",
+    familyOpenFocus: "Open {name}'s Focus",
+    familyMembersListLabel: "Family members",
+    familyZonesLabel: "Packed by zone",
+    familyStopDuration: "{min} min",
+    familyStartPlan: "Start planning",
+    familyBack: "Back",
+    familyStopActive: "Active",
+    familyStopPlanned: "Planned",
+    familyRoleBadgeAyah: "Driver",
+    familyRoleBadgeIbu: "Co-pilot",
+    familyRoleBadgeAnak: "Fun passenger",
+    alertL3Badge: "CRITICAL ALERT — T-5m",
+    alertL3Title: "Critical item may be left behind",
+    alertL3Body: "Charger HP milik Ayah masih di jok tengah.",
+    alertL3Item: "Charger HP",
+    alertL3Owner: "Owner: Ayah",
+    alertL3Place: "Last seen: middle seat",
+    alertL3Cta: "I'M AWAKE — CHECK NOW",
+    alertMute: "Pause / Mute",
+    alertMutedNote: "Sound and vibration paused. The alert stays until you check.",
+    alertSoundToggle: "Sound / Mute",
+    alertL2Title: "T-15m check-out prep",
+    alertL2Item: "Check-out prep",
+    alertGotIt: "Got it",
+    alertMiBandSim:
+      "Mi Band alert (in-app simulation — connect Telegram in Settings)",
+    alertL1Title: "Weather & trip rhythm",
+    demoTitle: "Demo Controls",
+    demoClose: "Close demo controls",
+    demoPhoenixOpen: "Open Arize Phoenix traces",
+    demoPhoenixUnset: "Phoenix traces: set NEXT_PUBLIC_PHOENIX_URL",
+    demoReset: "Reset demo",
+    demoResetDone: "Demo trip reset.",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -1089,6 +1194,59 @@ export const DICT: Record<Lang, Dict> = {
     visionEnterAr: "Masuk AR",
     visionExitAr: "Keluar AR",
     visionSceneHint: "Sesi AR tidak bisa dimulai — menampilkan Canvas 2D",
+    kidTitle: "Misi {name}",
+    kidAskParents: "Minta Ayah atau Ibu, ya.",
+    kidWaitParents: "Tunggu Ayah atau Ibu, ya.",
+    kidDone: "SUDAH!",
+    kidPraise: "Hebat! Satu misi beres!",
+    kidCelebration: "Hebat sekali! Semua barangmu sudah siap!",
+    kidStars: "{n} bintang",
+    kidExit: "Keluar",
+    kidSeeFamily: "Lihat progres keluarga",
+    kidLoading: "Menyiapkan misi…",
+    kidErrorTitle: "Gagal memuat misimu.",
+    kidErrorBody: "Cek sinyal lalu coba sekali lagi.",
+    kidProgressLabel: "Progres misimu",
+    familyTitle: "Misi Keluarga",
+    familyReadyPct: "Beres",
+    familyZoneCabin: "Kabin",
+    familyZoneTrunk: "Bagasi",
+    familyZoneRoomBag: "Kamar/Tas",
+    familyStopsTitle: "Daftar stop perjalanan",
+    familyEmpty: "Belum ada barang beres. Mulai dari Kartu Fokus!",
+    familyOpenFocus: "Buka Fokus {name}",
+    familyMembersListLabel: "Anggota keluarga",
+    familyZonesLabel: "Beres per zona",
+    familyStopDuration: "{min} mnt",
+    familyStartPlan: "Mulai rencana",
+    familyBack: "Kembali",
+    familyStopActive: "Aktif",
+    familyStopPlanned: "Rencana",
+    familyRoleBadgeAyah: "Sopir",
+    familyRoleBadgeIbu: "Pendamping",
+    familyRoleBadgeAnak: "Penumpang seru",
+    alertL3Badge: "PERINGATAN KRITIS — T-5m",
+    alertL3Title: "Barang kritis mungkin tertinggal",
+    alertL3Body: "Charger HP milik Ayah masih di jok tengah.",
+    alertL3Item: "Charger HP",
+    alertL3Owner: "Milik Ayah",
+    alertL3Place: "Terakhir di: jok tengah",
+    alertL3Cta: "SAYA SADAR — CEK SEKARANG",
+    alertMute: "Jeda / Bisukan",
+    alertMutedNote: "Suara dan getar dijeda. Peringatan tetap ada sampai kamu cek.",
+    alertSoundToggle: "Bunyikan / Bisukan",
+    alertL2Title: "Persiapan check-out T-15m",
+    alertL2Item: "Persiapan check-out",
+    alertGotIt: "Mengerti",
+    alertMiBandSim:
+      "Getar Mi Band (simulasi in-app — hubungkan Telegram di Pengaturan)",
+    alertL1Title: "Cuaca & ritme perjalanan",
+    demoTitle: "Kontrol Demo Juri",
+    demoClose: "Tutup kontrol demo",
+    demoPhoenixOpen: "Buka Arize Phoenix traces",
+    demoPhoenixUnset: "Phoenix traces: isi NEXT_PUBLIC_PHOENIX_URL",
+    demoReset: "Reset demo",
+    demoResetDone: "Trip demo direset.",
   },
 };
 
