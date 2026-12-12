@@ -40,6 +40,11 @@ export function readStopEvent(data: unknown): Stop | null {
   if (stop === null) return null;
   if (typeof stop.id !== "string" || typeof stop.tripId !== "string") return null;
   if (!STATUSES.some((status) => status === stop.status)) return null;
+  // Wire shape (brief 12 audit): name/coords live under `place`. Validate it
+  // here so a malformed payload cannot crash renderers at `stop.place.name`.
+  const place = record(stop.place);
+  if (place === null || typeof place.name !== "string") return null;
+  if (typeof stop.plannedDurationMin !== "number") return null;
   return stop as Stop;
 }
 

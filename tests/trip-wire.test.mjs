@@ -36,12 +36,19 @@ test("readPhaseEvent and readItemId narrow the payload", () => {
   assert.equal(readItemId({}), null);
 });
 
-test("readStopEvent requires a known status", () => {
+test("readStopEvent requires a known status, a place, and a duration", () => {
   const stop = {
     id: "stop_1",
     tripId: "trip_1",
     status: "ACTIVE",
+    place: { id: "plc_1", name: "SPBU KM 88", lat: -6.75, lng: 107.4 },
+    plannedDurationMin: 15,
+    stopType: "FUEL",
+    startedAt: null,
+    completedAt: null,
   };
   assert.deepEqual(readStopEvent({ stop }), stop);
   assert.equal(readStopEvent({ stop: { ...stop, status: "WHY" } }), null);
+  assert.equal(readStopEvent({ stop: { ...stop, place: undefined } }), null);
+  assert.equal(readStopEvent({ stop: { ...stop, plannedDurationMin: "15" } }), null);
 });
