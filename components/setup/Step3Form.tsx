@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { VoiceSetupResult } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import {
@@ -32,16 +32,12 @@ const FIELD_IDS: Record<Step3Field, string> = {
 
 export function Step3Form() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { t } = useLang();
-  const [initial] = useState(() =>
-    readStep3Initial(
-      new URLSearchParams(window.location.search).get("from") === "debrief",
-    ),
-  );
-  const [fromDebrief] = useState(
-    () =>
-      new URLSearchParams(window.location.search).get("from") === "debrief",
-  );
+  /* Reactive URL read: SPA navigation from `/debrief` must light the banner
+     even when the form mounts before the URL commits. */
+  const fromDebrief = searchParams.get("from") === "debrief";
+  const [initial] = useState(() => readStep3Initial(fromDebrief));
   const [originName, setOriginName] = useState(initial.originName);
   const [destinationName, setDestinationName] = useState(
     initial.destinationName,
@@ -53,11 +49,9 @@ export function Step3Form() {
 
   /* A new Trip from `/debrief` keeps Step 1–2 but drops the old destination. */
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("from") !== "debrief") {
-      return;
-    }
+    if (!fromDebrief) return;
     saveDraft({ destination: null, stops: [], distanceKm: 0 });
-  }, []);
+  }, [fromDebrief]);
 
   const patch = (durationDays: number) => ({
     origin: namedPlace(originName, initial.origin),
