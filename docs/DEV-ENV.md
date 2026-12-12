@@ -1,20 +1,43 @@
 # Dev environment
 
-Read this before starting a server or a browser test.
+Read this before starting a server or a browser test. Then run `npm run qa:preflight`.
+
+## Preflight (fixes the two ways QA goes wrong)
+
+`chrome-devtools` MCP talks to `127.0.0.1:9227`. The Windows Chrome listens on
+`127.0.0.1:9227` **on Windows**, exposed to WSL through a `netsh` portproxy at the
+default gateway (currently `172.24.16.1`). So WSL needs a bridge:
+
+```bash
+socat TCP-LISTEN:9227,fork,reuseaddr TCP:$(ip route | awk '/^default/{print $3; exit}'):9227 &
+```
+
+- `npm run qa:preflight` checks the Windows CDP endpoint, the loopback bridge, mock
+  health, the app port and `.env.local`. It starts the bridge only when the Windows
+  endpoint answers and the loopback one does not.
+- If preflight reports CDP `FAIL`, **do not start another browser**. The MCP cannot
+  reach a browser it cannot see; start a second Chrome only when the user asks.
+- The gateway IP changes across WSL restarts. Re-run preflight instead of hardcoding it.
 
 ## Ports: reuse what is already running
 
 ```bash
-ss -ltnp | grep LISTEN
+ss -ltn | grep -E ':(3917|4001)\b'
 ```
 
-- Do not assume `3000` or `4001`. A previous session may already run the dev server on another port (for example `3917`) and the mock on `4001`.
-- `EADDRINUSE` or "Another next dev server is already running" means reuse that instance; do not start a second one or kill another session's server without asking.
-- Mock API: `npm run mock` (contract default `http://localhost:4001`).
+- **QA port is `3917`.** The already-running Windows Chrome grants secure-origin
+  treatment only to `http://<wsl-ip>:3917`, which is what enables `getUserMedia` and
+  the service worker. Changing the port means relaunching Chrome with a new
+  `--unsafely-treat-insecure-origin-as-secure` flag — do not do that casually.
+- Dev: `npx next dev --webpack -p 3917`
+- Production / offline: `npm run build && npx next start -p 3917 -H 0.0.0.0`
+- Do not assume `3000`. If a server already listens, reuse it; do not start a second
+  one or kill another session's server without asking.
+- Mock API: `npm run mock` → `http://<wsl-ip>:4001` (contract default `localhost:4001`).
 
 ## Windows Chrome (CDP 9227) against WSL
 
-Reach the dev server by WSL IP, not `localhost`: localhost forwarding is often off.
+Only needed when relaunching Chrome:
 
 ```powershell
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -22,29 +45,58 @@ Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
   --remote-debugging-port=9227 --remote-debugging-address=127.0.0.1 --remote-allow-origins=* `
   --user-data-dir="C:\chrome-cdp" --no-first-run --no-default-browser-check `
   --use-fake-ui-for-media-stream --use-fake-device-for-media-stream `
-  "--unsafely-treat-insecure-origin-as-secure=http://<wsl-ip>:<dev-port>" `
+  "--unsafely-treat-insecure-origin-as-secure=http://<wsl-ip>:3917" `
   --autoplay-policy=no-user-gesture-required --disable-popup-blocking
 ```
 
-- The `--unsafely-treat-insecure-origin-as-secure` flag is required for mic access on `http://<wsl-ip>`. Without it `navigator.mediaDevices` is `undefined` and the permission dropdown is greyed out.
-- If mic still shows Block: reset `chrome://settings/content/siteDetails?site=http%3A%2F%2F<wsl-ip>%3A<dev-port>` or delete `C:\chrome-cdp`.
-- Browser QA: use the `chrome-devtools` MCP / CDP 9227 that is already running with a fake mic. Do not install Playwright unless the user asks.
+- The secure-origin flag is required for mic access on `http://<wsl-ip>`. Without it
+  `navigator.mediaDevices` is `undefined`.
+- If mic shows Block: reset
+  `chrome://settings/content/siteDetails?site=http%3A%2F%2F<wsl-ip>%3A3917` or delete
+  `C:\chrome-cdp`.
+- Do not install Playwright unless the user asks.
 
 ## API base and allowed dev origin
 
-Copy `.env.example` to `.env.local` and fill the current WSL IP:
-
 ```bash
-cp .env.example .env.local
+cp .env.example .env.local   # then set both values
 ```
 
-- `NEXT_PUBLIC_API_BASE` must be reachable from the browser (`http://<wsl-ip>:4001` when Chrome runs on Windows).
-- `DEV_ORIGIN` is the host only (`<wsl-ip>`, no scheme or port) allowed to load Next dev resources.
-- Restart the dev server after changing either value.
+- `NEXT_PUBLIC_API_BASE` must be reachable from the browser:
+  `http://<wsl-ip>:4001` when Chrome runs on Windows.
+- `DEV_ORIGIN` is the host only (`<wsl-ip>`, no scheme or port).
+- `.env.local` is gitignored; restart the server after changing either value.
+
+## Offline / PWA QA (Serwist)
+
+`next dev` intentionally disables Serwist, so offline ACs **cannot** be proven in dev.
+
+1. `npm run build && npx next start -p 3917 -H 0.0.0.0`
+   (`next start` warns about `output: standalone`; it still serves assets and `/sw.js`.)
+2. Load the screen online, then confirm `navigator.serviceWorker.controller` is truthy
+   (reload once if needed).
+3. Use a **fresh browser context** (`new_page({ isolatedContext: ... })`) for the offline
+   click. A reused context can pass from HTTP cache instead of the service worker.
+4. Emulate `Offline`, perform the real click, then assert: `navigator.onLine === false`,
+   the destination request returns `200`, the destination screen actually rendered, and
+   `localStorage` holds the draft.
+5. Console noise from `gc.kis.v2.scr.kaspersky-labs.com` (`ERR_INTERNET_DISCONNECTED`) is
+   antivirus injection, not an app error. Check the request URL before failing an AC.
+
+## Network assertions
+
+Run them against the production server. In dev, HMR produces thousands of requests
+(one session saw 3,869), so filter `list_network_requests` by resource type and URL
+instead of counting everything.
 
 ## Gate
 
 ```bash
-npm run check   # typecheck + lint + deps, runs on pre-commit
+npm run check   # typecheck + lint + deps + barrels; pre-commit hook & CI run this
 npm run build   # full gate; stop the dev server first to avoid .next contention
 ```
+
+## QA artifacts
+
+- Report: `_docs/tasks-<date>/<ticket-or-brief>/QA-<ticket>-<slug>.md`
+- Screenshots: `docs/qa-screenshots/<brief-slug>/` (capture every state; keep each > 5 KB)
