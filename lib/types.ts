@@ -118,3 +118,17 @@ export type TripBundle = {
   stops: Stop[];
   progress: TripProgress;
 };
+
+/** `GET /api/trips/:tripId/debrief` — Garmin summary + Full Analytics source data. */
+export type DebriefPhase = { phase: PhaseT; completedAt: string };
+
+export type DebriefPayload = {
+  distanceKm: number;
+  durationMin: number;
+  stopsCount: number;
+  readinessScore: number;
+  savedItems: string[];
+  learnings: string[];
+  route: { origin: Place; destination: Place; stops: Place[] };
+  phases: DebriefPhase[];
+};

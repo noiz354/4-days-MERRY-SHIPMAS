@@ -2,8 +2,10 @@ import { readSession, saveSession } from "@/lib/session";
 import type { VoiceDraft } from "@/lib/setup-draft";
 import type {
   AgeGroup,
+  DebriefPayload,
   Item,
   Member,
+  Memory,
   PhaseT,
   Place,
   SessionInfo,
@@ -373,6 +375,22 @@ export const api = {
     input: { text?: string; audioBase64?: string; lang: "id" | "en" },
   ): Promise<TripVoiceResult> {
     return request<TripVoiceResult>(`/api/trips/${tripId}/voice`, {
+      method: "POST",
+      body: input,
+    });
+  },
+
+  /** GET /api/trips/:tripId/debrief — Garmin summary + analytics payload. */
+  getTripDebrief(tripId: string): Promise<DebriefPayload> {
+    return request<DebriefPayload>(`/api/trips/${tripId}/debrief`);
+  },
+
+  /** POST /api/trips/:tripId/memories — save an extra FAMILY_EPISODE learning. */
+  createTripMemory(
+    tripId: string,
+    input: { content: string; scope: Memory["scope"]; tags?: string[] },
+  ): Promise<{ memory: Memory }> {
+    return request<{ memory: Memory }>(`/api/trips/${tripId}/memories`, {
       method: "POST",
       body: input,
     });
