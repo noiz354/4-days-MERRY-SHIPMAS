@@ -33,6 +33,9 @@ ss -ltn | grep -E ':(3917|4001)\b'
 - Production / offline: `npm run build && npx next start -p 3917 -H 0.0.0.0`
 - Do not assume `3000`. If a server already listens, reuse it; do not start a second
   one or kill another session's server without asking.
+- **A `next start` started before your build serves the old bundle.** Restart it after
+  every `npm run build` / `build:clean`; compare `cat .next/BUILD_ID` with the page's
+  build id before trusting a screenshot.
 - Mock API: `npm run mock` → `http://<wsl-ip>:4001` (contract default `localhost:4001`).
 
 ## Windows Chrome (CDP 9227) against WSL
@@ -75,11 +78,14 @@ cp .env.example .env.local   # then set both values
    (`next start` warns about `output: standalone`; it still serves assets and `/sw.js`.)
 2. Load the screen online, then confirm `navigator.serviceWorker.controller` is truthy
    (reload once if needed).
-3. Use a **fresh browser context** (`new_page({ isolatedContext: ... })`) for the offline
-   click. A reused context can pass from HTTP cache instead of the service worker.
+3. Use a **fresh browser context per brief** (`new_page({ isolatedContext: ... })`). A
+   reused context or page can carry another brief's Offline emulation, old bundle, or
+   HTTP cache instead of the service worker.
 4. Emulate `Offline`, perform the real click, then assert: `navigator.onLine === false`,
    the destination request returns `200`, the destination screen actually rendered, and
    `localStorage` holds the draft.
+   **Emulation is per-page and cleared by navigation**, so load the page first, then
+   emulate, then assert `navigator.onLine === false` before judging offline behaviour.
 5. Console noise from `gc.kis.v2.scr.kaspersky-labs.com` (`ERR_INTERNET_DISCONNECTED`) is
    antivirus injection, not an app error. Check the request URL before failing an AC.
 
@@ -92,9 +98,14 @@ instead of counting everything.
 ## Gate
 
 ```bash
-npm run check   # typecheck + lint + deps + barrels; pre-commit hook & CI run this
-npm run build   # full gate; stop the dev server first to avoid .next contention
+npm run check       # typecheck + lint + deps + barrels + tests; pre-commit hook & CI run this
+npm run build:clean # QC/screenshot build: cold .next, so Tailwind re-scans every source file
 ```
+
+Incremental `npm run build` can reuse an old Tailwind candidate list when a diff adds
+new component files, silently dropping new utilities while every gate exits `0`. The
+screenshot build is therefore **cold**; spot-check with
+`grep -o -F '<new-class>' .next/static/css/*.css`. Stop the dev server before building.
 
 ## QA artifacts
 
