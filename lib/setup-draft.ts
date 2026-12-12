@@ -23,6 +23,7 @@ export type SetupDraft = {
   origin: SetupPlace | null;
   destination: SetupPlace | null;
   stops: SetupStop[];
+  distanceKm: number;
   departureAt: string;
   checkoutAt: string;
   durationDays: number;
@@ -40,6 +41,21 @@ export const NAME_MIN = 2;
 export const NAME_MAX = 40;
 export const CANONICAL_SNACKS = ["susu", "buah", "snack_gurih"] as const;
 
+/** Roles a host can add on Step 2 (brief 03 §2 #3). */
+export type SetupMemberRole = "ibu" | "anak" | "lainnya";
+
+export const SPECIAL_NEEDS = [
+  "mabuk-darat",
+  "alergi",
+  "jadwal-susu-obat",
+  "stroller",
+] as const;
+
+export type SpecialNeed = (typeof SPECIAL_NEEDS)[number];
+
+/** 7 additional Members + the host = 8 per Trip (`mock/server.mjs`). */
+export const MAX_ADDITIONAL_MEMBERS = 7;
+
 const AGE_GROUPS: AgeGroup[] = ["ADULT", "KID", "TODDLER", "SENIOR"];
 const ROLES: SetupRole[] = ["ayah", "ibu", "dewasa"];
 
@@ -51,6 +67,7 @@ export const EMPTY_DRAFT: SetupDraft = {
   origin: null,
   destination: null,
   stops: [],
+  distanceKm: 0,
   departureAt: "",
   checkoutAt: "",
   durationDays: 0,
@@ -64,6 +81,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+/** Fresh arrays so callers never mutate `EMPTY_DRAFT` through a shared reference. */
+function emptyDraft(): SetupDraft {
+  return { ...EMPTY_DRAFT, members: [], stops: [], snacks: [] };
+}
+
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
@@ -73,6 +95,14 @@ function place(value: unknown): SetupPlace | null {
   const result: SetupPlace = { name: value.name };
   if (typeof value.lat === "number") result.lat = value.lat;
   if (typeof value.lng === "number") result.lng = value.lng;
+  return result;
+}
+
+function stop(value: unknown): SetupStop | null {
+  const base = place(value);
+  if (!base || !isRecord(value)) return null;
+  const result: SetupStop = { ...base };
+  if (typeof value.stopType === "string") result.stopType = value.stopType;
   return result;
 }
 
@@ -91,16 +121,16 @@ function member(value: unknown): SetupMember | null {
 
 /** Read + normalise `pb.setup`; corrupted storage falls back to an empty draft. */
 export function loadDraft(): SetupDraft {
-  if (typeof window === "undefined") return { ...EMPTY_DRAFT };
+  if (typeof window === "undefined") return emptyDraft();
   let parsed: unknown;
   try {
     const raw = window.localStorage.getItem(SETUP_KEY);
-    if (!raw) return { ...EMPTY_DRAFT };
+    if (!raw) return emptyDraft();
     parsed = JSON.parse(raw);
   } catch {
-    return { ...EMPTY_DRAFT };
+    return emptyDraft();
   }
-  if (!isRecord(parsed)) return { ...EMPTY_DRAFT };
+  if (!isRecord(parsed)) return emptyDraft();
 
   const role = ROLES.find((value) => value === parsed.role) ?? "ayah";
   const lastStep = [1, 2, 3, 4].find((value) => value === parsed.lastStep) ?? 1;
@@ -115,9 +145,13 @@ export function loadDraft(): SetupDraft {
     destination: place(parsed.destination),
     stops: Array.isArray(parsed.stops)
       ? parsed.stops
-          .map(place)
-          .filter((value): value is SetupPlace => value !== null)
+          .map(stop)
+          .filter((value): value is SetupStop => value !== null)
       : [],
+    distanceKm:
+      typeof parsed.distanceKm === "number" && parsed.distanceKm >= 0
+        ? parsed.distanceKm
+        : 0,
     departureAt: text(parsed.departureAt),
     checkoutAt: text(parsed.checkoutAt),
     durationDays:
@@ -180,6 +214,43 @@ export function validateStep1(input: {
 }
 
 /** Shape returned by `POST /api/voice` (pre-trip auto-fill). */
+export function validateMemberName(value: string): "required" | "max" | null {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return "required";
+  if (trimmed.length > NAME_MAX) return "max";
+  return null;
+}
+
+/** Domain rule: a child defaults to KID, every other added Member is an adult. */
+export function defaultAgeGroup(role: SetupMemberRole): AgeGroup {
+  return role === "anak" ? "KID" : "ADULT";
+}
+
+export function toggleSpecialNeed(needs: string[], need: string): string[] {
+  return needs.includes(need)
+    ? needs.filter((value) => value !== need)
+    : [...needs, need];
+}
+
+export function isRosterFull(members: SetupMember[]): boolean {
+  return members.length >= MAX_ADDITIONAL_MEMBERS;
+}
+
+/** Cap-safe append: a full roster is returned unchanged. */
+export function withMember(
+  members: SetupMember[],
+  member: SetupMember,
+): SetupMember[] {
+  return isRosterFull(members) ? members : [...members, member];
+}
+
+export function withoutMember(
+  members: SetupMember[],
+  index: number,
+): SetupMember[] {
+  return members.filter((_, position) => position !== index);
+}
+
 export type VoiceDraft = {
   familyName?: unknown;
   displayName?: unknown;
@@ -208,7 +279,9 @@ export function draftFromVoice(voice: VoiceDraft): Partial<SetupDraft> {
         .map(member)
         .filter((value): value is SetupMember => value !== null)
     : [];
-  if (members.length > 0) patch.members = members;
+  if (members.length > 0) {
+    patch.members = members.slice(0, MAX_ADDITIONAL_MEMBERS);
+  }
 
   const origin = place(voice.origin);
   if (origin) patch.origin = origin;
@@ -225,4 +298,102 @@ export function draftFromVoice(voice: VoiceDraft): Partial<SetupDraft> {
     patch.snacks = CANONICAL_SNACKS.filter((snack) => snacks.includes(snack));
   }
   return patch;
+}
+
+export const VEHICLE_TYPES = ["MPV", "SUV", "Sedan", "Kereta", "Pesawat"] as const;
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
+
+export function isVehicleType(value: string): value is VehicleType {
+  return (VEHICLE_TYPES as readonly string[]).includes(value);
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/** `datetime-local` value in the host's local timezone. */
+function localInputValue(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Empty Step 3: departure tomorrow 06:00, check-out the day after 11:00. */
+export function defaultSchedule(
+  now: Date = new Date(),
+): { departureAt: string; checkoutAt: string } {
+  const departure = new Date(now);
+  departure.setDate(departure.getDate() + 1);
+  departure.setHours(6, 0, 0, 0);
+  const checkout = new Date(now);
+  checkout.setDate(checkout.getDate() + 2);
+  checkout.setHours(11, 0, 0, 0);
+  return {
+    departureAt: localInputValue(departure),
+    checkoutAt: localInputValue(checkout),
+  };
+}
+
+function parseSchedule(value: string): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Day count including the departure day; 0 when the range is invalid. */
+export function computeDurationDays(
+  departureAt: string,
+  checkoutAt: string,
+): number {
+  const departure = parseSchedule(departureAt);
+  const checkout = parseSchedule(checkoutAt);
+  if (!departure || !checkout || checkout <= departure) return 0;
+  const start = Date.UTC(
+    departure.getFullYear(),
+    departure.getMonth(),
+    departure.getDate(),
+  );
+  const end = Date.UTC(
+    checkout.getFullYear(),
+    checkout.getMonth(),
+    checkout.getDate(),
+  );
+  return Math.round((end - start) / 86_400_000) + 1;
+}
+
+export type Step3Field =
+  | "origin"
+  | "destination"
+  | "departureAt"
+  | "checkoutAt";
+export type Step3Errors = Partial<Record<Step3Field, "route" | "schedule">>;
+
+export type Step3Validation =
+  | { ok: true; durationDays: number }
+  | { ok: false; errors: Step3Errors; first: Step3Field };
+
+export function validateStep3(input: {
+  originName: string;
+  destinationName: string;
+  departureAt: string;
+  checkoutAt: string;
+}): Step3Validation {
+  const errors: Step3Errors = {};
+  if (!input.originName.trim()) errors.origin = "route";
+  if (!input.destinationName.trim()) errors.destination = "route";
+
+  const departure = parseSchedule(input.departureAt);
+  const checkout = parseSchedule(input.checkoutAt);
+  if (!departure) errors.departureAt = "schedule";
+  if (!checkout) errors.checkoutAt = "schedule";
+  if (departure && checkout && checkout <= departure) {
+    errors.checkoutAt = "schedule";
+  }
+
+  const first = (
+    ["origin", "destination", "departureAt", "checkoutAt"] as const
+  ).find((field) => errors[field]);
+  if (first) return { ok: false, errors, first };
+  return {
+    ok: true,
+    durationDays: computeDurationDays(input.departureAt, input.checkoutAt),
+  };
 }

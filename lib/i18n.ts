@@ -54,6 +54,47 @@ type Dict = {
   errorRequired: string;
   errorMin: string;
   errorMax: string;
+  step2Title: string;
+  step2Subtitle: string;
+  hostBadge: string;
+  addMember: string;
+  nameLabel: string;
+  memberRoleLabel: string;
+  memberRoleMom: string;
+  memberRoleChild: string;
+  memberRoleOther: string;
+  ageGroupLabel: string;
+  ageAdult: string;
+  ageKid: string;
+  ageToddler: string;
+  ageSenior: string;
+  specialNeedsLabel: string;
+  needMotionSickness: string;
+  needAllergy: string;
+  needSchedule: string;
+  needStroller: string;
+  maxMembersError: string;
+  removeMember: string;
+  addSubmit: string;
+  cancel: string;
+  step3Title: string;
+  debriefPrefill: string;
+  debriefMemberCount: string;
+  originLabel: string;
+  originPlaceholder: string;
+  destinationLabel: string;
+  destinationPlaceholder: string;
+  pickOnMap: string;
+  departureLabel: string;
+  checkoutLabel: string;
+  vehicleLabel: string;
+  routeError: string;
+  scheduleError: string;
+  durationDay: string;
+  durationDays: string;
+  durationNight: string;
+  durationNights: string;
+  clear: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -108,6 +149,48 @@ export const DICT: Record<Lang, Dict> = {
     errorRequired: "Enter a name.",
     errorMin: "Use at least 2 characters.",
     errorMax: "Use 40 characters or fewer.",
+    step2Title: "Who's coming along?",
+    step2Subtitle:
+      "Add family members and special needs so cards match each person.",
+    hostBadge: "Host (You)",
+    addMember: "Add family member",
+    nameLabel: "Name",
+    memberRoleLabel: "Role",
+    memberRoleMom: "Mom",
+    memberRoleChild: "Child",
+    memberRoleOther: "Other",
+    ageGroupLabel: "Age group",
+    ageAdult: "Adult",
+    ageKid: "Kid",
+    ageToddler: "Toddler",
+    ageSenior: "Senior",
+    specialNeedsLabel: "Special needs",
+    needMotionSickness: "Motion sickness",
+    needAllergy: "Allergy",
+    needSchedule: "Milk/meds schedule",
+    needStroller: "Stroller",
+    maxMembersError: "Maximum 8 members per trip.",
+    removeMember: "Remove {name}",
+    addSubmit: "Add",
+    cancel: "Cancel",
+    step3Title: "Route, schedule & vehicle",
+    debriefPrefill: "Family roster loaded from your last trip.",
+    debriefMemberCount: "{count} members",
+    originLabel: "Origin",
+    originPlaceholder: "Jakarta",
+    destinationLabel: "Destination",
+    destinationPlaceholder: "Lembang",
+    pickOnMap: "Pick route & stops on map",
+    departureLabel: "Departure",
+    checkoutLabel: "Check-out",
+    vehicleLabel: "Vehicle",
+    routeError: "Enter origin and destination.",
+    scheduleError: "Check-out must be after departure.",
+    durationDay: "{days} day",
+    durationDays: "{days} days",
+    durationNight: "{nights} night",
+    durationNights: "{nights} nights",
+    clear: "Clear {field}",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -159,6 +242,48 @@ export const DICT: Record<Lang, Dict> = {
     errorRequired: "Isi nama.",
     errorMin: "Minimal 2 karakter.",
     errorMax: "Maksimal 40 karakter.",
+    step2Title: "Siapa saja yang ikut?",
+    step2Subtitle:
+      "Tambah anggota keluarga dan kebutuhan khusus agar kartu tepat sasaran.",
+    hostBadge: "Host (Kamu)",
+    addMember: "Tambah anggota keluarga",
+    nameLabel: "Nama",
+    memberRoleLabel: "Peran",
+    memberRoleMom: "Ibu",
+    memberRoleChild: "Anak",
+    memberRoleOther: "Lainnya",
+    ageGroupLabel: "Kelompok usia",
+    ageAdult: "Dewasa",
+    ageKid: "Anak",
+    ageToddler: "Balita",
+    ageSenior: "Lansia",
+    specialNeedsLabel: "Kebutuhan khusus",
+    needMotionSickness: "Mabuk darat",
+    needAllergy: "Alergi",
+    needSchedule: "Jadwal susu/obat",
+    needStroller: "Stroller",
+    maxMembersError: "Maksimal 8 anggota per perjalanan.",
+    removeMember: "Hapus {name}",
+    addSubmit: "Tambah",
+    cancel: "Batal",
+    step3Title: "Rute, jadwal & kendaraan",
+    debriefPrefill: "Roster keluarga terisi dari perjalanan sebelumnya.",
+    debriefMemberCount: "{count} anggota",
+    originLabel: "Asal",
+    originPlaceholder: "Jakarta",
+    destinationLabel: "Tujuan",
+    destinationPlaceholder: "Lembang",
+    pickOnMap: "Pilih rute & stop di peta",
+    departureLabel: "Berangkat",
+    checkoutLabel: "Check-out",
+    vehicleLabel: "Kendaraan",
+    routeError: "Isi asal dan tujuan.",
+    scheduleError: "Waktu check-out harus setelah berangkat.",
+    durationDay: "{days} Hari",
+    durationDays: "{days} Hari",
+    durationNight: "{nights} Malam",
+    durationNights: "{nights} Malam",
+    clear: "Hapus {field}",
   },
 };
 
