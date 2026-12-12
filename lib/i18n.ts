@@ -393,6 +393,19 @@ type Dict = {
   settingsBleServices: string;
   settingsBleDisconnected: string;
   settingsBackHome: string;
+  kidTitle: string;
+  kidAskParents: string;
+  kidWaitParents: string;
+  kidDone: string;
+  kidPraise: string;
+  kidCelebration: string;
+  kidStars: string;
+  kidExit: string;
+  kidSeeFamily: string;
+  kidLoading: string;
+  kidErrorTitle: string;
+  kidErrorBody: string;
+  kidProgressLabel: string;
   familyTitle: string;
   familyReadyPct: string;
   familyZoneCabin: string;
@@ -833,6 +846,19 @@ export const DICT: Record<Lang, Dict> = {
     settingsBleServices: "Services",
     settingsBleDisconnected: "Not connected",
     settingsBackHome: "Back to start",
+    kidTitle: "{name}'s Mission",
+    kidAskParents: "Ask Dad or Mom.",
+    kidWaitParents: "Wait for Dad or Mom.",
+    kidDone: "DONE!",
+    kidPraise: "Awesome! One more done!",
+    kidCelebration: "Superstar! All your items are ready!",
+    kidStars: "{n} stars",
+    kidExit: "Exit",
+    kidSeeFamily: "See family progress",
+    kidLoading: "Getting your mission ready…",
+    kidErrorTitle: "Couldn't load your mission.",
+    kidErrorBody: "Check your signal and try once more.",
+    kidProgressLabel: "Your mission progress",
     familyTitle: "Family Mission",
     familyReadyPct: "Ready",
     familyZoneCabin: "Cabin",
@@ -1272,6 +1298,19 @@ export const DICT: Record<Lang, Dict> = {
     settingsBleServices: "Servis",
     settingsBleDisconnected: "Belum terhubung",
     settingsBackHome: "Kembali ke awal",
+    kidTitle: "Misi {name}",
+    kidAskParents: "Minta Ayah atau Ibu, ya.",
+    kidWaitParents: "Tunggu Ayah atau Ibu, ya.",
+    kidDone: "SUDAH!",
+    kidPraise: "Hebat! Satu misi beres!",
+    kidCelebration: "Hebat sekali! Semua barangmu sudah siap!",
+    kidStars: "{n} bintang",
+    kidExit: "Keluar",
+    kidSeeFamily: "Lihat progres keluarga",
+    kidLoading: "Menyiapkan misi…",
+    kidErrorTitle: "Gagal memuat misimu.",
+    kidErrorBody: "Cek sinyal lalu coba sekali lagi.",
+    kidProgressLabel: "Progres misimu",
     familyTitle: "Misi Keluarga",
     familyReadyPct: "Beres",
     familyZoneCabin: "Kabin",
