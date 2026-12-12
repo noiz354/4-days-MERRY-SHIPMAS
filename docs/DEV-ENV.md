@@ -37,6 +37,27 @@ ss -ltn | grep -E ':(3917|4001)\b'
   every `npm run build` / `build:clean`; compare `cat .next/BUILD_ID` with the page's
   build id before trusting a screenshot.
 - Mock API: `npm run mock` → `http://<wsl-ip>:4001` (contract default `localhost:4001`).
+- `npm run mock:watch` keeps the mock in sync while you edit `mock/server.mjs`.
+
+## Shared worktree & build sync
+
+Another agent session may edit this tree while you test.
+
+- Before QA record `date`, `cat .next/BUILD_ID`, and `git status --short` for the screen's dependency closure.
+- `next start` and `mock/server.mjs` do not hot-reload: restart both after any edit.
+- A new route returning 404 on `:3917`/`:3000` means the build is stale: rebuild and restart **both** `next start` processes.
+- Prefer a per-brief worktree when two briefs run concurrently.
+
+## Playwright E2E (`npm run qa:join`)
+
+Python Playwright is installed globally and can drive the existing Chrome over CDP.
+
+- `APP_URL=http://<wsl-ip>:3000 npm run qa:join` runs the live `/join` matrix: DRAFT→`/plan`, KID→`/kid`, COMPLETED→`/debrief`, two isolated contexts, SSE roster update, aria/focus, and six screenshots.
+- Defaults: `APP_URL=http://localhost:3000`, `API_URL=http://localhost:4001`, `CDP_URL=http://127.0.0.1:9227`.
+- Set `APP_URL` to the WSL IP when Chrome runs on Windows. `SKIP_SHOTS=1` keeps committed PNGs untouched.
+- `API_URL` must match the build's baked `NEXT_PUBLIC_API_BASE`; a concurrent build may
+  override it (e.g. `:4002`), so create trips on the same mock the page calls.
+- It fails on any screenshot that is not 720×1480 or under 5 KB.
 
 ## Windows Chrome (CDP 9227) against WSL
 
@@ -88,6 +109,9 @@ cp .env.example .env.local   # then set both values
    emulate, then assert `navigator.onLine === false` before judging offline behaviour.
 5. Console noise from `gc.kis.v2.scr.kaspersky-labs.com` (`ERR_INTERNET_DISCONNECTED`) is
    antivirus injection, not an app error. Check the request URL before failing an AC.
+6. Serwist's client reloads on reconnect
+   (`window.addEventListener("online", () => location.reload())`). Assert one lookup
+   *across the reload*, not in-memory continuity.
 
 ## Network assertions
 
@@ -111,3 +135,6 @@ screenshot build is therefore **cold**; spot-check with
 
 - Report: `_docs/tasks-<date>/<ticket-or-brief>/QA-<ticket>-<slug>.md`
 - Screenshots: `docs/qa-screenshots/<brief-slug>/` (capture every state; keep each > 5 KB)
+- Screenshot viewport: a chrome-devtools `emulate({networkConditions})` call replaces all
+  emulation settings and drops 360×740. Re-apply the viewport after `emulate`, or use the
+  Playwright harness; verify `file` reports 720×1480.

@@ -23,6 +23,7 @@ const EVENT_NAMES = [
   "item.deleted",
   "trip.phase",
   "trip.connect",
+  "member.joined",
   "plan.generated",
   "memory.created",
   "stop.created",

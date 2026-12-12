@@ -17,6 +17,8 @@
     "hygiene:check": "node scripts/check-forbidden-patterns.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
     "mock": "node mock/server.mjs",
+    "mock:watch": "node --watch mock/server.mjs",
+    "qa:join": "python3 scripts/qa/join_e2e.py",
     "qa:preflight": "bash scripts/qa-preflight.sh"
   },
   "dependencies": {

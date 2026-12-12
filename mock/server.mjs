@@ -534,6 +534,7 @@ route('POST', /^\/api\/trips\/join$/, async (req, res) => {
   if (!member || member.tripId !== trip.id) return fail(res, 404, 'MEMBER_NOT_FOUND', 'memberId tidak ada di roster trip ini.');
   const t = token();
   db.tokens.set(t, { tripId: trip.id, memberId: member.id });
+  emit(trip.id, 'member.joined', { tripId: trip.id, member, at: nowIso() });
   send(res, 200, { tripId: trip.id, token: t, member, phase: trip.phase });
 });
 

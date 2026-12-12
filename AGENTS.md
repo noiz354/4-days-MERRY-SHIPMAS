@@ -16,6 +16,10 @@ Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/ag
 
 Existing dev server, CDP/Chrome+mic, and API base: `docs/DEV-ENV.md`. Read it before starting a server or a browser test.
 
+### Search
+
+No `.codegraph/` index in this repo; use `rg` + `read`.
+
 ### Git
 
 The worktree can be shared with another agent session: stage explicit paths (`git add <path>`), never `git add -A`.
