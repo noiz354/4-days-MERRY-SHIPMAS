@@ -4,6 +4,7 @@ import type {
   AgeGroup,
   Alert,
   AlertLevel,
+  DebriefPayload,
   Item,
   Member,
   Memory,
@@ -433,6 +434,22 @@ export const api = {
     return request<{ memories: Memory[] }>(
       `/api/trips/${tripId}/memories`,
     );
+  },
+
+  /** GET /api/trips/:tripId/debrief — Garmin summary + analytics payload. */
+  getTripDebrief(tripId: string): Promise<DebriefPayload> {
+    return request<DebriefPayload>(`/api/trips/${tripId}/debrief`);
+  },
+
+  /** POST /api/trips/:tripId/memories — save an extra FAMILY_EPISODE learning. */
+  createTripMemory(
+    tripId: string,
+    input: { content: string; scope: Memory["scope"]; tags?: string[] },
+  ): Promise<{ memory: Memory }> {
+    return request<{ memory: Memory }>(`/api/trips/${tripId}/memories`, {
+      method: "POST",
+      body: input,
+    });
   },
 
   /** POST /api/trips/:tripId/alerts/trigger — ADULT only; emits SSE `alert.triggered`. */

@@ -361,6 +361,50 @@ type Dict = {
   visionEnterAr: string;
   visionExitAr: string;
   visionSceneHint: string;
+  debriefTitle: string;
+  debriefSummaryTab: string;
+  debriefAnalyticsTab: string;
+  debriefBack: string;
+  debriefLoading: string;
+  debriefError: string;
+  debriefRetry: string;
+  debriefDistance: string;
+  debriefDuration: string;
+  debriefStops: string;
+  debriefReadiness: string;
+  debriefWeather: string;
+  debriefSavedTitle: string;
+  debriefSavedEmpty: string;
+  debriefReadinessTitle: string;
+  debriefTimelineTitle: string;
+  debriefSubEssentials: string;
+  debriefSubPerishable: string;
+  debriefSubOnTime: string;
+  debriefSubVision: string;
+  debriefLearningsTitle: string;
+  debriefLearningsEmpty: string;
+  debriefAddNotePlaceholder: string;
+  debriefAddNote: string;
+  debriefAddNoteFailed: string;
+  debriefShareTelegram: string;
+  debriefCopied: string;
+  debriefCopyFailed: string;
+  debriefNextTrip: string;
+  debriefAnalyticsAria: string;
+  debriefGanttTitle: string;
+  debriefGanttAria: string;
+  debriefMemberTitle: string;
+  debriefMemberAria: string;
+  debriefColumnMember: string;
+  debriefColumnRole: string;
+  debriefColumnPacked: string;
+  debriefColumnReady: string;
+  debriefColumnSaved: string;
+  debriefHeatmapTitle: string;
+  debriefHeatmapAria: string;
+  debriefCalendarTitle: string;
+  debriefCalendarAria: string;
+  debriefCalendarLegend: string;
   settingsTitle: string;
   settingsSubtitle: string;
   settingsAlarmPanel: string;
@@ -853,6 +897,56 @@ export const DICT: Record<Lang, Dict> = {
     visionEnterAr: "Enter AR",
     visionExitAr: "Exit AR",
     visionSceneHint: "AR session couldn't start — showing Canvas 2D",
+    debriefTitle: "Trip Debrief",
+    debriefSummaryTab: "Summary",
+    debriefAnalyticsTab: "Full Analytics",
+    debriefBack: "Back",
+    debriefLoading: "Wrapping up your trip…",
+    debriefError: "Couldn't load your debrief.",
+    debriefRetry: "Try again",
+    debriefDistance: "Distance",
+    debriefDuration: "Duration",
+    debriefStops: "Stops",
+    debriefReadiness: "Readiness",
+    debriefWeather: "Weather",
+    debriefSavedTitle: "Saved by Co-Pilot",
+    debriefSavedEmpty:
+      "All items were safe from the start — zero items almost left behind!",
+    debriefReadinessTitle: "Family Readiness Score",
+    debriefTimelineTitle: "Trip phase timeline",
+    debriefSubEssentials: "Essentials",
+    debriefSubPerishable: "Perishable",
+    debriefSubOnTime: "On-Time",
+    debriefSubVision: "Vision",
+    debriefLearningsTitle: "Saved learnings for future trips",
+    debriefLearningsEmpty:
+      "No learnings saved yet. Add one below and we'll remember it.",
+    debriefAddNotePlaceholder: "Add a learning for next time…",
+    debriefAddNote: "Save learning",
+    debriefAddNoteFailed: "Couldn't save. Try again.",
+    debriefShareTelegram: "Share summary to Telegram",
+    debriefCopied: "Summary copied — paste it into Telegram.",
+    debriefCopyFailed: "Couldn't copy. Long-press to copy manually.",
+    debriefNextTrip: "Use these learnings for next trip",
+    debriefAnalyticsAria:
+      "Full Analytics: phase durations, per-member breakdown, family activity heatmap, and the last 30 days on the calendar.",
+    debriefGanttTitle: "Phase durations",
+    debriefGanttAria: "Minutes spent in each trip phase.",
+    debriefMemberTitle: "Per-Member breakdown",
+    debriefMemberAria:
+      "Packed items per family member. Activate a column header to sort.",
+    debriefColumnMember: "Member",
+    debriefColumnRole: "Role",
+    debriefColumnPacked: "Packed",
+    debriefColumnReady: "% ready",
+    debriefColumnSaved: "Saved",
+    debriefHeatmapTitle: "Family trip activity",
+    debriefHeatmapAria:
+      "Activity over the last 30 days. Darker orange means more activity.",
+    debriefCalendarTitle: "Last 30 days",
+    debriefCalendarAria:
+      "Calendar of the last 30 days. Trip days are highlighted.",
+    debriefCalendarLegend: "Trip day",
     settingsTitle: "Settings & Hardware",
     settingsSubtitle: "Alarm, hardware sync, and this phone's platform.",
     settingsAlarmPanel: "ADHD Alarm & Escalation",
@@ -1344,6 +1438,56 @@ export const DICT: Record<Lang, Dict> = {
     visionEnterAr: "Masuk AR",
     visionExitAr: "Keluar AR",
     visionSceneHint: "Sesi AR tidak bisa dimulai — menampilkan Canvas 2D",
+    debriefTitle: "Ringkasan Perjalanan",
+    debriefSummaryTab: "Ringkasan",
+    debriefAnalyticsTab: "Analitik Lengkap",
+    debriefBack: "Kembali",
+    debriefLoading: "Meringkas perjalananmu…",
+    debriefError: "Ringkasan perjalanan belum bisa dimuat.",
+    debriefRetry: "Coba lagi",
+    debriefDistance: "Jarak",
+    debriefDuration: "Durasi",
+    debriefStops: "Stop",
+    debriefReadiness: "Kesiapan",
+    debriefWeather: "Cuaca",
+    debriefSavedTitle: "Diselamatkan Co-Pilot",
+    debriefSavedEmpty:
+      "Semua barang aman sejak awal — nol barang hampir tertinggal!",
+    debriefReadinessTitle: "Skor Kesiapan Keluarga",
+    debriefTimelineTitle: "Linimasa fase perjalanan",
+    debriefSubEssentials: "Barang Wajib",
+    debriefSubPerishable: "Perishable",
+    debriefSubOnTime: "Tepat Waktu",
+    debriefSubVision: "Vision",
+    debriefLearningsTitle: "Pembelajaran tersimpan untuk trip berikutnya",
+    debriefLearningsEmpty:
+      "Belum ada pembelajaran tersimpan. Tambahkan di bawah dan kami ingat.",
+    debriefAddNotePlaceholder: "Tambah pembelajaran untuk nanti…",
+    debriefAddNote: "Simpan pembelajaran",
+    debriefAddNoteFailed: "Belum tersimpan. Coba sekali lagi.",
+    debriefShareTelegram: "Bagikan ringkasan ke Telegram",
+    debriefCopied: "Ringkasan tersalin — tempelkan ke Telegram.",
+    debriefCopyFailed: "Tidak bisa menyalin. Tekan lama untuk menyalin manual.",
+    debriefNextTrip: "Pakai pembelajaran ini untuk trip berikutnya",
+    debriefAnalyticsAria:
+      "Analitik Lengkap: durasi fase, rincian per anggota, heatmap aktivitas keluarga, dan kalender 30 hari terakhir.",
+    debriefGanttTitle: "Durasi fase",
+    debriefGanttAria: "Menit yang dihabiskan di setiap fase perjalanan.",
+    debriefMemberTitle: "Rincian per anggota",
+    debriefMemberAria:
+      "Barang terkemas per anggota keluarga. Aktifkan header kolom untuk mengurutkan.",
+    debriefColumnMember: "Anggota",
+    debriefColumnRole: "Peran",
+    debriefColumnPacked: "Terkemas",
+    debriefColumnReady: "% siap",
+    debriefColumnSaved: "Diselamatkan",
+    debriefHeatmapTitle: "Aktivitas trip keluarga",
+    debriefHeatmapAria:
+      "Aktivitas 30 hari terakhir. Oranye lebih gelap berarti aktivitas lebih banyak.",
+    debriefCalendarTitle: "30 hari terakhir",
+    debriefCalendarAria:
+      "Kalender 30 hari terakhir. Hari trip disorot.",
+    debriefCalendarLegend: "Hari trip",
     settingsTitle: "Pengaturan & Perangkat",
     settingsSubtitle: "Alarm, sinkronisasi perangkat, dan platform HP ini.",
     settingsAlarmPanel: "Alarm ADHD & Eskalasi",
