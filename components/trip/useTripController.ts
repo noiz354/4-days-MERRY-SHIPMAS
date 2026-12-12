@@ -20,6 +20,23 @@ import type { CommitTrip, TripReady, TripState } from "./trip-state";
 
 export type { TripReady, TripState } from "./trip-state";
 
+/**
+ * `/family` handoff seam: `/trip?member=<id>` pre-filters on mount.
+ * An id that is not in the roster falls back to `"all"` (no empty trap).
+ */
+function initialRoleFilter(): string | "all" {
+  if (typeof window === "undefined") return "all";
+  return new URLSearchParams(window.location.search).get("member") ?? "all";
+}
+
+function rosterFilter(
+  requested: string | "all",
+  memberIds: readonly string[],
+): string | "all" {
+  if (requested === "all") return "all";
+  return memberIds.some((id) => id === requested) ? requested : "all";
+}
+
 export type TripController = {
   state: TripState;
   connection: TripEventStatus;
@@ -62,7 +79,7 @@ export function useTripController({
   const [queuedCount, setQueuedCount] = useState<number>(() =>
     readQueue().length,
   );
-  const [roleFilter, setRoleFilter] = useState<string | "all">("all");
+  const [roleFilter, setRoleFilter] = useState<string | "all">(initialRoleFilter);
   const [cabinChecked, setCabinChecked] = useState(false);
 
   const readyRef = useRef<TripReady | null>(null);
@@ -115,6 +132,9 @@ export function useTripController({
           phase: bundle.trip.phase,
         };
         readyRef.current = ready;
+        setRoleFilter((current) =>
+          rosterFilter(current, bundle.members.map((member) => member.id)),
+        );
         setState(ready);
       } catch (error) {
         if (cancelled) return;

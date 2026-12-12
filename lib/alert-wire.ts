@@ -53,8 +53,35 @@ export function readAlertEvent(data: unknown): AlertPayload | null {
   };
 }
 
-/** Local trigger payload for `useAlertEscalation.trigger` (offline-capable). */
-export function buildLocalAlert(
+/** SSE replays the ring buffer on reconnect, so acknowledged keys persist. */
+const SEEN_KEY = "pb.ackAlerts";
+const SEEN_MAX = 60;
+
+export function readSeen(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(SEEN_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSeen(keys: Set<string>): void {
+  try {
+    window.localStorage.setItem(
+      SEEN_KEY,
+      JSON.stringify([...keys].slice(-SEEN_MAX)),
+    );
+  } catch {
+    /* storage unavailable: the in-memory set still dedupes this page view */
+  }
+}
+
+/** Local trigger payload for `useAlertEscalation.trigger` (offline-capable). */export function buildLocalAlert(
   level: AlertLevel,
   copy: { title: string; message: string; item: string; owner: string; place: string },
   patch?: Partial<AlertPayload>,

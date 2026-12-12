@@ -8,6 +8,8 @@ import { IconRipple } from "@/components/ui/icon-ripple";
 import { useLang } from "@/lib/i18n";
 import { isPowerFeatureEnabled } from "@/lib/power-features";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { useOnlineStatus } from "@/lib/use-online-status";
+import { cn } from "@/lib/utils";
 import type { AlertPayload } from "@/lib/alert-wire";
 
 const AlarmShaderBackdrop = dynamic(() => import("./AlarmShaderBackdrop"), {
@@ -36,6 +38,7 @@ export function Level3AlarmOverlay({
 }: Level3AlarmOverlayProps): ReactElement {
   const { t } = useLang();
   const reduced = usePrefersReducedMotion();
+  const online = useOnlineStatus();
   const [shaderOn] = useState(() => isPowerFeatureEnabled("shaderAmbience"));
   const primary = useRef<HTMLButtonElement>(null);
   const still = muted || reduced;
@@ -46,6 +49,22 @@ export function Level3AlarmOverlay({
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
+        return;
+      }
+      // aria-modal: keep Tab inside the takeover's two controls.
+      if (event.key !== "Tab") return;
+      const root = primary.current?.parentElement;
+      const focusable = root?.querySelectorAll<HTMLElement>("button, a[href]");
+      if (!focusable || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (first === undefined || last === undefined) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("keydown", swallow, true);
@@ -75,7 +94,7 @@ export function Level3AlarmOverlay({
       )}
 
       <div className="relative flex min-h-0 flex-1 flex-col px-6 pb-[calc(16px+env(safe-area-inset-bottom))] pt-[calc(16px+env(safe-area-inset-top))]">
-        <div className="flex items-start gap-3">
+        <div className={cn("flex items-start gap-3", !online && "mt-12")}>
           <button
             type="button"
             onClick={onToggleMute}
@@ -129,7 +148,8 @@ export function Level3AlarmOverlay({
           ref={primary}
           type="button"
           onClick={onAcknowledge}
-          className="min-h-[68px] w-full shrink-0 rounded-[16px] bg-white px-6 text-[16px] font-bold text-[#991B1B] shadow-[0_6px_0_0_#7F1D1D] transition-[transform,box-shadow] duration-75 ease-out active:translate-y-[4px] active:shadow-[0_2px_0_0_#7F1D1D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-alert-missing"
+          data-slot="alarm-ack"
+          className="min-h-[68px] w-full shrink-0 rounded-[16px] bg-white px-6 text-[16px] font-bold text-[#991B1B] shadow-[0_6px_0_0_#7F1D1D] transition-[transform,box-shadow] duration-75 ease-out active:translate-y-[4px] active:shadow-[0_2px_0_0_#7F1D1D] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7F1D1D] focus-visible:ring-inset"
         >
           {t("alertL3Cta")}
         </button>

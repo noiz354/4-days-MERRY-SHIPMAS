@@ -393,6 +393,24 @@ type Dict = {
   settingsBleServices: string;
   settingsBleDisconnected: string;
   settingsBackHome: string;
+  familyTitle: string;
+  familyReadyPct: string;
+  familyZoneCabin: string;
+  familyZoneTrunk: string;
+  familyZoneRoomBag: string;
+  familyStopsTitle: string;
+  familyEmpty: string;
+  familyOpenFocus: string;
+  familyMembersListLabel: string;
+  familyZonesLabel: string;
+  familyStopDuration: string;
+  familyStartPlan: string;
+  familyBack: string;
+  familyStopActive: string;
+  familyStopPlanned: string;
+  familyRoleBadgeAyah: string;
+  familyRoleBadgeIbu: string;
+  familyRoleBadgeAnak: string;
   alertL3Badge: string;
   alertL3Title: string;
   alertL3Body: string;
@@ -815,6 +833,24 @@ export const DICT: Record<Lang, Dict> = {
     settingsBleServices: "Services",
     settingsBleDisconnected: "Not connected",
     settingsBackHome: "Back to start",
+    familyTitle: "Family Mission",
+    familyReadyPct: "Ready",
+    familyZoneCabin: "Cabin",
+    familyZoneTrunk: "Trunk",
+    familyZoneRoomBag: "Room/Bag",
+    familyStopsTitle: "Planned & active stops",
+    familyEmpty: "No items checked yet. Start on your Focus Card!",
+    familyOpenFocus: "Open {name}'s Focus",
+    familyMembersListLabel: "Family members",
+    familyZonesLabel: "Packed by zone",
+    familyStopDuration: "{min} min",
+    familyStartPlan: "Start planning",
+    familyBack: "Back",
+    familyStopActive: "Active",
+    familyStopPlanned: "Planned",
+    familyRoleBadgeAyah: "Driver",
+    familyRoleBadgeIbu: "Co-pilot",
+    familyRoleBadgeAnak: "Fun passenger",
     alertL3Badge: "CRITICAL ALERT — T-5m",
     alertL3Title: "Critical item may be left behind",
     alertL3Body: "Charger HP milik Ayah masih di jok tengah.",
@@ -1236,6 +1272,24 @@ export const DICT: Record<Lang, Dict> = {
     settingsBleServices: "Servis",
     settingsBleDisconnected: "Belum terhubung",
     settingsBackHome: "Kembali ke awal",
+    familyTitle: "Misi Keluarga",
+    familyReadyPct: "Beres",
+    familyZoneCabin: "Kabin",
+    familyZoneTrunk: "Bagasi",
+    familyZoneRoomBag: "Kamar/Tas",
+    familyStopsTitle: "Daftar stop perjalanan",
+    familyEmpty: "Belum ada barang beres. Mulai dari Kartu Fokus!",
+    familyOpenFocus: "Buka Fokus {name}",
+    familyMembersListLabel: "Anggota keluarga",
+    familyZonesLabel: "Beres per zona",
+    familyStopDuration: "{min} mnt",
+    familyStartPlan: "Mulai rencana",
+    familyBack: "Kembali",
+    familyStopActive: "Aktif",
+    familyStopPlanned: "Rencana",
+    familyRoleBadgeAyah: "Sopir",
+    familyRoleBadgeIbu: "Pendamping",
+    familyRoleBadgeAnak: "Penumpang seru",
     alertL3Badge: "PERINGATAN KRITIS — T-5m",
     alertL3Title: "Barang kritis mungkin tertinggal",
     alertL3Body: "Charger HP milik Ayah masih di jok tengah.",

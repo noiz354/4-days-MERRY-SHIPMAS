@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ButtonHTMLAttributes, ReactElement, ReactNode } from "react";
 import { WifiOff } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FocusCardDeck } from "./FocusCardDeck";
+import { HudSkeleton } from "./HudSkeleton";
 import { RoleSwitcherOverlay } from "./RoleSwitcherOverlay";
 import { StopHudStrip } from "./StopHudStrip";
 import { ThumbDeck } from "./ThumbDeck";
@@ -17,6 +17,7 @@ import { useTripController } from "./useTripController";
 import { useTripVoice } from "./useTripVoice";
 import { useLang } from "@/lib/i18n";
 import { nextPhase } from "@/lib/trip-queue";
+import type { TripBundle } from "@/lib/types";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { cn } from "@/lib/utils";
 
@@ -25,28 +26,22 @@ export type TripScreenProps = {
   onDemo?: () => void;
   /** Seam for 10c: receives every SSE `alert.triggered` payload. */
   onAlert?: (data: unknown) => void;
+  /** Seam for 10c: the loaded bundle (tripId, Phase, Telegram flag). */
+  onReady?: (bundle: TripBundle) => void;
+  /** Seam for 10c: the Level 2 focus banner sits below the HUD. */
+  alertBanner?: ReactNode;
   /** Seam for 10b: hold/pointer/keyboard handlers for the PTT button. */
   talkProps?: ButtonHTMLAttributes<HTMLButtonElement>;
   voiceOverlay?: ReactNode;
   demoOverlay?: ReactNode;
 };
 
-function HudSkeleton(): ReactElement {
-  return (
-    <div aria-busy="true" className="flex flex-col gap-2">
-      <div className="flex gap-2">
-        <Skeleton className="h-11 flex-1 rounded-full" />
-        <Skeleton className="h-11 w-24 rounded-full" />
-      </div>
-      <Skeleton className="h-11 w-28 rounded-full" />
-    </div>
-  );
-}
-
 /** 10a — the 3-zone `/trip` core: HUD, one Focus Card, Thumb Deck. */
 export function TripScreen({
   onDemo,
   onAlert,
+  onReady,
+  alertBanner,
   talkProps,
   voiceOverlay,
   demoOverlay,
@@ -57,6 +52,7 @@ export function TripScreen({
   const voice = useTripVoice(controller);
   const { state, queue, phaseComplete, progress } = controller;
   const ready = state.status === "ready" ? state : null;
+  const bundle = ready?.bundle ?? null;
   const next = ready === null ? null : nextPhase(ready.phase);
   const filterName =
     ready === null || controller.roleFilter === "all"
@@ -65,8 +61,14 @@ export function TripScreen({
           (member) => member.id === controller.roleFilter,
         )?.displayName ?? null);
   const showQueue = !controller.online || controller.queuedCount > 0;
+  const showTransition =
+    ready !== null && queue.length === 0 && phaseComplete && next !== null;
 
   useWakeLock(ready !== null);
+
+  useEffect(() => {
+    if (bundle !== null) onReady?.(bundle);
+  }, [bundle, onReady]);
 
   return (
     <main
@@ -87,9 +89,11 @@ export function TripScreen({
           progress={progress}
           connection={controller.connection}
           onOpenRoles={() => setRolesOpen(true)}
-          onDemo={onDemo ?? (() => toast.info(t("tripDemoSoon")))}
+          onDemo={onDemo ?? (() => undefined)}
         />
       )}
+
+      {alertBanner}
 
       {showQueue ? (
         <div
@@ -143,10 +147,7 @@ export function TripScreen({
           />
         ) : null}
 
-        {ready !== null &&
-        queue.length === 0 &&
-        phaseComplete &&
-        next !== null ? (
+        {showTransition ? (
           <TransitionCard
             phase={ready.phase}
             next={next}

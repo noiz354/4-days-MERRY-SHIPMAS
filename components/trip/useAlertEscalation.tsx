@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import type { AlertPayload } from "@/lib/alert-wire";
-import { buildLocalAlert } from "@/lib/alert-wire";
+import { buildLocalAlert, readSeen, saveSeen } from "@/lib/alert-wire";
 import { vibrateAlertLevel } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
 import type { AlertLevel } from "@/lib/types";
@@ -54,7 +54,7 @@ export function useAlertEscalation({
   const stopHaptics = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
   // A POST echoes back over SSE with the same `alertKey`; escalate once.
-  const seen = useRef<Set<string>>(new Set());
+  const seen = useRef<Set<string>>(new Set(readSeen()));
 
   useEffect(() => {
     mounted.current = true;
@@ -74,6 +74,7 @@ export function useAlertEscalation({
   const fire = useCallback((payload: AlertPayload): void => {
     if (seen.current.has(payload.alertKey)) return;
     seen.current.add(payload.alertKey);
+    saveSeen(seen.current);
 
     if (payload.level === 1) {
       stopHaptics.current = fireLevel1(payload);
@@ -135,6 +136,9 @@ export function useAlertEscalation({
     const current = level3;
     silence();
     setLevel3(null);
+    // Mute is per-alarm: the next takeover must be audible again.
+    setMutedState(false);
+    setSynthMuted(false);
     if (current?.visionContext) {
       router.push(`/trip/vision?context=${current.visionContext}&sample=1`);
     } else if (current?.itemId) {
