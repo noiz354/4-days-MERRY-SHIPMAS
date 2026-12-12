@@ -102,6 +102,22 @@ export type VoiceSetupResult = {
   lang: "id" | "en";
 };
 
+export type TripVoiceAction =
+  | { type: "item.updated"; itemId: string; status: "PENDING" | "PACKED" }
+  | { type: "item.created"; itemId: string }
+  | { type: "memory.created"; memoryId: string }
+  | { type: "stop.created"; stop?: Stop; stopId?: string }
+  | { type: "stop.updated"; stop?: Stop; stopId?: string }
+  | { type: "phase"; phase?: PhaseT; to?: PhaseT }
+  | { type: string; [key: string]: unknown };
+
+export type TripVoiceResult = {
+  transcript: string;
+  reply: string;
+  actions: TripVoiceAction[];
+  lang: "id" | "en";
+};
+
 export type WeatherPlace = {
   name: string;
   lat: number;
@@ -122,6 +138,12 @@ export type NewStopInput = {
   lat?: number;
   lng?: number;
   stopType?: string;
+  plannedDurationMin?: number;
+  status?: Stop["status"];
+};
+
+export type StopPatch = {
+  status?: Stop["status"];
   plannedDurationMin?: number;
 };
 
@@ -247,6 +269,18 @@ export const api = {
     });
   },
 
+  /** PATCH /api/trips/:tripId/stops/:stopId — finish or extend a Stop. */
+  updateStop(
+    tripId: string,
+    stopId: string,
+    patch: StopPatch,
+  ): Promise<{ stop: Stop }> {
+    return request<{ stop: Stop }>(
+      `/api/trips/${tripId}/stops/${stopId}`,
+      { method: "PATCH", body: patch },
+    );
+  },
+
   /** POST /plan/generate — the Instant 80% Draft (10 items, 6 core). */
   generatePlan(tripId: string): Promise<{ items: Item[] }> {
     return request<{ items: Item[] }>(`/api/trips/${tripId}/plan/generate`, {
@@ -330,6 +364,17 @@ export const api = {
     return request<{ subscribed: true; id: string }>("/api/push/subscribe", {
       method: "POST",
       body: subscription,
+    });
+  },
+
+  /** POST /api/trips/:tripId/voice — active Trip walkie-talkie command. */
+  sendTripVoice(
+    tripId: string,
+    input: { text?: string; audioBase64?: string; lang: "id" | "en" },
+  ): Promise<TripVoiceResult> {
+    return request<TripVoiceResult>(`/api/trips/${tripId}/voice`, {
+      method: "POST",
+      body: input,
     });
   },
 

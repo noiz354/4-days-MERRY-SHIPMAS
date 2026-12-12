@@ -52,6 +52,20 @@ export function getPowerFeatures(): PowerFeatures {
   return readFeatures();
 }
 
+/** Re-reads localStorage so tests or `/settings` edits take effect immediately. */
+export function isPowerFeatureEnabled(key: PowerFeatureKey): boolean {
+  if (typeof window === "undefined") return DEFAULT_POWER_FEATURES[key];
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return DEFAULT_POWER_FEATURES[key];
+    const stored = JSON.parse(raw) as Partial<PowerFeatures>;
+    if (typeof stored[key] === "boolean") return stored[key];
+  } catch {
+    /* ignore malformed storage */
+  }
+  return DEFAULT_POWER_FEATURES[key];
+}
+
 export function setPowerFeature(key: PowerFeatureKey, on: boolean) {
   cached = { ...readFeatures(), [key]: on };
   try {

@@ -1,19 +1,20 @@
 "use client";
 
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { Item, Member, Trip } from "@/lib/types";
 
 /**
  * Local trip cache + the offline action queue (clientActionId dedupe).
- * Replayed actions reuse their original clientActionId, so a sync after
- * reconnect can never double-apply a tap.
+ * Queue behaviour adapted from
+ * `adopt/smarts-uz-js-next-pwa-serwist/.../BackgroundSyncExample.tsx` L272–339:
+ * one sequential flush, per-item outcomes, and a hard stop on network failure.
  */
 export type QueuedAction = {
   clientActionId: string;
   tripId: string;
   itemId: string;
   action: "DONE" | "LATER";
-  createdAt: string;
+  at: string;
 };
 
 export type CachedTrip = {
@@ -23,6 +24,15 @@ export type CachedTrip = {
   /** Optional extras so `/plan` can rebuild offline; older caches still work. */
   members?: Member[];
   me?: Pick<Member, "id" | "displayName" | "role" | "ageGroup">;
+};
+
+export type FlushOptions = {
+  /** Skip (and drop) an action whose item is already PACKED locally. */
+  isPacked?: (itemId: string) => boolean;
+  /** An action was dropped instead of sent (`gone` = 404 ITEM_NOT_FOUND). */
+  onDrop?: (action: QueuedAction, reason: "gone" | "packed") => void;
+  /** Fires after every persistence change, with the current queue. */
+  onChange?: (queue: QueuedAction[]) => void;
 };
 
 const QUEUE_KEY = "pb.queue";
@@ -45,15 +55,37 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-export function readQueue(): QueuedAction[] {
-  return readJson<QueuedAction[]>(QUEUE_KEY, []);
+function isQueuedAction(value: unknown): value is QueuedAction {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.clientActionId === "string" &&
+    typeof candidate.tripId === "string" &&
+    typeof candidate.itemId === "string" &&
+    (candidate.action === "DONE" || candidate.action === "LATER")
+  );
 }
 
-export function enqueueAction(action: QueuedAction) {
-  const queue = readQueue();
-  if (!queue.some((item) => item.clientActionId === action.clientActionId)) {
-    writeJson(QUEUE_KEY, [...queue, action]);
-  }
+/** Corrupt or non-array storage resets to `[]`. */
+export function readQueue(): QueuedAction[] {
+  if (typeof window === "undefined") return [];
+  const raw = readJson<unknown>(QUEUE_KEY, []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(isQueuedAction);
+}
+
+function writeQueue(queue: QueuedAction[]) {
+  writeJson(QUEUE_KEY, queue);
+}
+
+/** Last-wins per `itemId`, so a DONE after a LATER cannot replay the LATER. */
+export function enqueueAction(action: QueuedAction): QueuedAction[] {
+  const next = [
+    ...readQueue().filter((queued) => queued.itemId !== action.itemId),
+    action,
+  ];
+  writeQueue(next);
+  return next;
 }
 
 export function cacheTrip(cached: CachedTrip) {
@@ -67,28 +99,52 @@ export function readCachedTrip(tripId: string): CachedTrip | null {
 
 let flushing = false;
 
-/** Replays queued taps in order; stops at the first network failure. */
-export async function flushQueue() {
-  if (flushing || typeof window === "undefined") return;
-  if (!window.navigator.onLine) return;
+/**
+ * Replays queued taps in order with their original `clientActionId`.
+ * `deduped: true` counts as success; `404 ITEM_NOT_FOUND` drops and continues;
+ * network / 5xx stops the loop so nothing is lost.
+ */
+export async function flushQueue(options: FlushOptions = {}): Promise<number> {
+  if (flushing || typeof window === "undefined") return 0;
+  if (!window.navigator.onLine) return 0;
   flushing = true;
+  let sent = 0;
+  let queue = readQueue();
+  const remove = (action: QueuedAction) => {
+    queue = queue.filter(
+      (queued) => queued.clientActionId !== action.clientActionId,
+    );
+    writeQueue(queue);
+    options.onChange?.(queue);
+  };
+  const drop = (action: QueuedAction, reason: "gone" | "packed") => {
+    remove(action);
+    options.onDrop?.(action, reason);
+  };
+
   try {
-    for (const action of readQueue()) {
+    for (const action of queue) {
+      if (options.isPacked?.(action.itemId)) {
+        drop(action, "packed");
+        continue;
+      }
       try {
         await api.pushAction(action);
-        writeJson(
-          QUEUE_KEY,
-          readQueue().filter(
-            (queued) => queued.clientActionId !== action.clientActionId,
-          ),
-        );
-      } catch {
+        sent += 1;
+        remove(action);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) {
+          drop(action, "gone");
+          continue;
+        }
         break;
       }
     }
   } finally {
     flushing = false;
+    options.onChange?.(readQueue());
   }
+  return sent;
 }
 
 let installed = false;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { PhaseT } from "@/lib/types";
 
 export type Lang = "en" | "id";
 
@@ -224,6 +225,99 @@ type Dict = {
   planPendingSync: string;
   planQuantity: string;
   planDeleteItem: string;
+  phaseDraft: string;
+  phasePreDeparture: string;
+  phaseTransit: string;
+  phaseArrivalOffloading: string;
+  phaseStay: string;
+  phasePreCheckout: string;
+  phaseFinalSweep: string;
+  phaseCompleted: string;
+  tripLater: string;
+  tripDone: string;
+  tripHoldToTalk: string;
+  tripOpenVision: string;
+  tripTransitionTitle: string;
+  tripTransitionBody: string;
+  tripTransitionCta: string;
+  tripTransitionVision: string;
+  tripMoving: string;
+  tripPerishable: string;
+  tripPerishableShort: string;
+  tripQueued: string;
+  tripCountdown: string;
+  tripCritical: string;
+  tripAtLocation: string;
+  tripQuantity: string;
+  tripLiveLost: string;
+  tripItemGone: string;
+  tripPhaseFailed: string;
+  tripRoleFilterTitle: string;
+  tripAllMembers: string;
+  tripOpenFamily: string;
+  tripNoActiveStop: string;
+  tripAddStop: string;
+  tripResumeTrip: string;
+  tripQuickStop: string;
+  tripEmptyFilter: string;
+  tripShowAll: string;
+  tripLoading: string;
+  tripErrorTitle: string;
+  tripErrorBody: string;
+  tripDemo: string;
+  tripSettings: string;
+  tripTalkSoon: string;
+  tripDemoSoon: string;
+  tripCabinCheck: string;
+  tripCabinNote: string;
+  tripOwner: string;
+  tripZone: string;
+  tripOwnerLabel: string;
+  tripZoneLabel: string;
+  tripFlip: string;
+  tripFlipBack: string;
+  tripHudUnloading: string;
+  tripHudDeparture: string;
+  tripHudOnRoad: string;
+  tripHudStay: string;
+  tripHudCheckout: string;
+  tripHudFinalSweep: string;
+  pttTitle: string;
+  pttReady: string;
+  pttHoldLonger: string;
+  pttMemorySaved: string;
+  pttFallbackHint: string;
+  pttSend: string;
+  pttListening: string;
+  pttProcessing: string;
+  pttExamples: string;
+  pttMicDenied: string;
+  pttMicUnavailable: string;
+  pttWhisperActive: string;
+  pttWhisperLoading: string;
+  pttOfflineQueued: string;
+  pttOfflineNeedNet: string;
+  pttUseThumbDeck: string;
+  pttClose: string;
+  pttErrorToast: string;
+  pttReplay: string;
+  pttStopAudio: string;
+  pttMicIdle: string;
+  pttMicAcquiring: string;
+  pttMicActive: string;
+  pttMicDeniedShort: string;
+  pttMicUnavailableShort: string;
+  pttMicErrorShort: string;
+  pttChipMemory: string;
+  pttChipAddItem: string;
+  pttChipStop: string;
+  pttActionUpdated: string;
+  pttActionCreated: string;
+  pttActionMemory: string;
+  pttActionStop: string;
+  pttActionPhase: string;
+  pttHeardLabel: string;
+  pttMeterLabel: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -455,6 +549,101 @@ export const DICT: Record<Lang, Dict> = {
     planPendingSync: "Waiting to sync",
     planQuantity: "Quantity",
     planDeleteItem: "Delete {name}",
+    phaseDraft: "Draft plan",
+    phasePreDeparture: "Before departure",
+    phaseTransit: "On the road",
+    phaseArrivalOffloading: "Unloading",
+    phaseStay: "Staying",
+    phasePreCheckout: "Checkout soon",
+    phaseFinalSweep: "Final sweep",
+    phaseCompleted: "Done",
+    tripLater: "LATER",
+    tripDone: "DONE",
+    tripHoldToTalk: "HOLD TO TALK",
+    tripOpenVision: "Open Vision Sweep",
+    tripTransitionTitle: "All essentials checked!",
+    tripTransitionBody: "This phase is clear. One tap moves on.",
+    tripTransitionCta: "Move to {phase}",
+    tripTransitionVision: "Run quick camera sweep",
+    tripMoving: "Moving…",
+    tripPerishable: "Perishable — take first",
+    tripPerishableShort: "Perishable",
+    tripQueued: "{n} actions queued — syncing when online",
+    tripCountdown: "T-{h}h {m}m",
+    tripCritical: "Critical",
+    tripAtLocation: "At: {note}",
+    tripQuantity: "×{n}",
+    tripLiveLost: "Live connection lost — retrying.",
+    tripItemGone: "That item is already gone.",
+    tripPhaseFailed: "Couldn't move to the next phase.",
+    tripRoleFilterTitle: "Filter by family member",
+    tripAllMembers: "All",
+    tripOpenFamily: "Open family view",
+    tripNoActiveStop: "No active Stop yet.",
+    tripAddStop: "+ Stop",
+    tripResumeTrip: "Resume Trip",
+    tripQuickStop: "Quick stop",
+    tripEmptyFilter: "No cards for {name} right now.",
+    tripShowAll: "Show everyone",
+    tripLoading: "Loading your trip…",
+    tripErrorTitle: "Couldn't load this trip.",
+    tripErrorBody: "Check your signal and try once more.",
+    tripDemo: "Demo",
+    tripSettings: "Settings",
+    tripTalkSoon: "Voice talk opens in the 10b overlay.",
+    tripDemoSoon: "Demo controls open in the 10c overlay.",
+    tripCabinCheck: "Cabin clean check",
+    tripCabinNote: "Nothing left behind in the cabin?",
+    tripOwner: "Owner: {name}",
+    tripZone: "Zone: {zone}",
+    tripOwnerLabel: "Owner",
+    tripZoneLabel: "Zone",
+    tripFlip: "Location memory",
+    tripFlipBack: "Back to item",
+    tripHudUnloading: "Unloading • {n} items",
+    tripHudDeparture: "Departing • T-{h}h {m}m",
+    tripHudOnRoad: "On the road",
+    tripHudStay: "Staying",
+    tripHudCheckout: "Check-out • T-{h}h {m}m",
+    tripHudFinalSweep: "Final check",
+    pttTitle: "Voice Co-Pilot",
+    pttReady: "Hold to speak a command",
+    pttHoldLonger: "Hold a little longer.",
+    pttMemorySaved: "Location saved",
+    pttFallbackHint: "Couldn't hear you — type it",
+    pttSend: "Send",
+    pttListening: "Listening… release to send",
+    pttProcessing: "Understanding your request…",
+    pttExamples:
+      'Try: "Put medicine bag in middle seat" or "Add flashlight"',
+    pttMicDenied: "Microphone access blocked. Use quick commands below.",
+    pttMicUnavailable: "No microphone found. Use quick commands below.",
+    pttWhisperActive: "On-device Whisper active",
+    pttWhisperLoading: "Loading on-device Whisper ({pct}%)",
+    pttOfflineQueued: "Offline — basic commands queued locally",
+    pttOfflineNeedNet:
+      "Needs internet for full voice. Use Thumb Deck or quick commands.",
+    pttUseThumbDeck: "Use Thumb Deck",
+    pttClose: "Close voice overlay",
+    pttErrorToast: "Voice request failed. Edit or retry below.",
+    pttReplay: "Replay reply",
+    pttStopAudio: "Stop audio",
+    pttMicIdle: "Mic ready",
+    pttMicAcquiring: "Starting mic…",
+    pttMicActive: "Mic live",
+    pttMicDeniedShort: "Mic blocked",
+    pttMicUnavailableShort: "No mic",
+    pttMicErrorShort: "Mic error",
+    pttChipMemory: "Put medicine bag in middle seat",
+    pttChipAddItem: "Add emergency flashlight",
+    pttChipStop: "Stop at rest area 25 min",
+    pttActionUpdated: "Card updated",
+    pttActionCreated: "Item added",
+    pttActionMemory: "Location saved",
+    pttActionStop: "Stop updated",
+    pttActionPhase: "Phase updated",
+    pttHeardLabel: "You said",
+    pttMeterLabel: "Microphone level",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -684,6 +873,101 @@ export const DICT: Record<Lang, Dict> = {
     planPendingSync: "Menunggu sinkron",
     planQuantity: "Jumlah",
     planDeleteItem: "Hapus {name}",
+    phaseDraft: "Rencana",
+    phasePreDeparture: "Sebelum Berangkat",
+    phaseTransit: "Di Jalan",
+    phaseArrivalOffloading: "Bongkar Barang",
+    phaseStay: "Menginap",
+    phasePreCheckout: "Siap Check-Out",
+    phaseFinalSweep: "Sapu Akhir",
+    phaseCompleted: "Selesai",
+    tripLater: "NANTI",
+    tripDone: "SUDAH",
+    tripHoldToTalk: "TAHAN BICARA",
+    tripOpenVision: "Buka Vision Sweep",
+    tripTransitionTitle: "Semua barang wajib beres!",
+    tripTransitionBody: "Fase ini clear. Satu ketukan lanjut.",
+    tripTransitionCta: "Lanjut ke {phase}",
+    tripTransitionVision: "Cek cepat pakai kamera",
+    tripMoving: "Memindahkan…",
+    tripPerishable: "Cepat basi — turunkan dulu",
+    tripPerishableShort: "Cepat basi",
+    tripQueued: "{n} aksi mengantre — tersinkron saat online",
+    tripCountdown: "T-{h}j {m}m",
+    tripCritical: "Kritis",
+    tripAtLocation: "Posisi: {note}",
+    tripQuantity: "×{n}",
+    tripLiveLost: "Koneksi langsung terputus — mencoba lagi.",
+    tripItemGone: "Barang itu sudah tidak ada.",
+    tripPhaseFailed: "Gagal pindah fase.",
+    tripRoleFilterTitle: "Filter per anggota keluarga",
+    tripAllMembers: "Semua",
+    tripOpenFamily: "Buka tampilan keluarga",
+    tripNoActiveStop: "Belum ada Stop aktif.",
+    tripAddStop: "+ Stop",
+    tripResumeTrip: "Lanjut Jalan",
+    tripQuickStop: "Stop cepat",
+    tripEmptyFilter: "Belum ada kartu untuk {name} saat ini.",
+    tripShowAll: "Tampilkan semua",
+    tripLoading: "Memuat perjalanan…",
+    tripErrorTitle: "Gagal memuat perjalanan ini.",
+    tripErrorBody: "Cek sinyal lalu coba sekali lagi.",
+    tripDemo: "Demo",
+    tripSettings: "Pengaturan",
+    tripTalkSoon: "Bicara suara dibuka di overlay 10b.",
+    tripDemoSoon: "Kontrol demo dibuka di overlay 10c.",
+    tripCabinCheck: "Cek kabin bersih",
+    tripCabinNote: "Tidak ada yang tertinggal di kabin?",
+    tripOwner: "Pemilik: {name}",
+    tripZone: "Zona: {zone}",
+    tripOwnerLabel: "Pemilik",
+    tripZoneLabel: "Zona",
+    tripFlip: "Catatan lokasi",
+    tripFlipBack: "Balik ke barang",
+    tripHudUnloading: "Bongkar • {n} barang",
+    tripHudDeparture: "Berangkat • T-{h}j {m}m",
+    tripHudOnRoad: "Di Jalan",
+    tripHudStay: "Menginap",
+    tripHudCheckout: "Check-Out • T-{h}j {m}m",
+    tripHudFinalSweep: "Cek akhir",
+    pttTitle: "Co-Pilot Suara",
+    pttReady: "Tahan untuk bicara",
+    pttHoldLonger: "Tahan sedikit lebih lama.",
+    pttMemorySaved: "Lokasi tersimpan",
+    pttFallbackHint: "Tidak bisa mendengar — ketik saja",
+    pttSend: "Kirim",
+    pttListening: "Mendengarkan… lepas untuk kirim",
+    pttProcessing: "Memahami perintahmu…",
+    pttExamples:
+      'Coba: "Taruh tas obat di jok tengah" atau "Tambah lampu emergency"',
+    pttMicDenied: "Izin mikrofon ditolak. Pakai perintah cepat di bawah.",
+    pttMicUnavailable: "Mikrofon tidak ditemukan. Pakai perintah cepat di bawah.",
+    pttWhisperActive: "Whisper lokal aktif di perangkat",
+    pttWhisperLoading: "Memuat Whisper lokal ({pct}%)",
+    pttOfflineQueued: "Offline — perintah dasar disimpan di antrean lokal",
+    pttOfflineNeedNet:
+      "Butuh internet untuk suara penuh. Pakai Thumb Deck atau perintah cepat.",
+    pttUseThumbDeck: "Pakai Thumb Deck",
+    pttClose: "Tutup overlay suara",
+    pttErrorToast: "Perintah suara gagal. Ubah atau kirim ulang di bawah.",
+    pttReplay: "Putar ulang balasan",
+    pttStopAudio: "Hentikan suara",
+    pttMicIdle: "Mic siap",
+    pttMicAcquiring: "Membuka mic…",
+    pttMicActive: "Mic aktif",
+    pttMicDeniedShort: "Mic ditolak",
+    pttMicUnavailableShort: "Tanpa mic",
+    pttMicErrorShort: "Mic bermasalah",
+    pttChipMemory: "Taruh tas obat di jok tengah",
+    pttChipAddItem: "Tambah lampu emergency",
+    pttChipStop: "Mampir rest area 25 menit",
+    pttActionUpdated: "Kartu diperbarui",
+    pttActionCreated: "Barang ditambah",
+    pttActionMemory: "Lokasi tersimpan",
+    pttActionStop: "Stop diperbarui",
+    pttActionPhase: "Fase diperbarui",
+    pttHeardLabel: "Ucapanmu",
+    pttMeterLabel: "Level mikrofon",
   },
 };
 
@@ -730,6 +1014,22 @@ export function translate(
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     vars[name] ?? match,
   );
+}
+
+const PHASE_KEYS: Readonly<Record<PhaseT, keyof Dict>> = {
+  DRAFT: "phaseDraft",
+  PRE_DEPARTURE: "phasePreDeparture",
+  TRANSIT: "phaseTransit",
+  ARRIVAL_OFFLOADING: "phaseArrivalOffloading",
+  STAY: "phaseStay",
+  PRE_CHECKOUT: "phasePreCheckout",
+  FINAL_SWEEP: "phaseFinalSweep",
+  COMPLETED: "phaseCompleted",
+};
+
+/** Canonical Phase label from the §3 copy table. */
+export function phaseLabel(lang: Lang, phase: PhaseT): string {
+  return DICT[lang][PHASE_KEYS[phase]];
 }
 
 export function useLang() {
