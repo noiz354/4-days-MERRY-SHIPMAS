@@ -318,6 +318,24 @@ type Dict = {
   pttActionPhase: string;
   pttHeardLabel: string;
   pttMeterLabel: string;
+  familyTitle: string;
+  familyReadyPct: string;
+  familyZoneCabin: string;
+  familyZoneTrunk: string;
+  familyZoneRoomBag: string;
+  familyStopsTitle: string;
+  familyEmpty: string;
+  familyOpenFocus: string;
+  familyMembersListLabel: string;
+  familyZonesLabel: string;
+  familyStopDuration: string;
+  familyStartPlan: string;
+  familyBack: string;
+  familyStopActive: string;
+  familyStopPlanned: string;
+  familyRoleBadgeAyah: string;
+  familyRoleBadgeIbu: string;
+  familyRoleBadgeAnak: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -644,6 +662,24 @@ export const DICT: Record<Lang, Dict> = {
     pttActionPhase: "Phase updated",
     pttHeardLabel: "You said",
     pttMeterLabel: "Microphone level",
+    familyTitle: "Family Mission",
+    familyReadyPct: "Ready",
+    familyZoneCabin: "Cabin",
+    familyZoneTrunk: "Trunk",
+    familyZoneRoomBag: "Room/Bag",
+    familyStopsTitle: "Planned & active stops",
+    familyEmpty: "No items checked yet. Start on your Focus Card!",
+    familyOpenFocus: "Open {name}'s Focus",
+    familyMembersListLabel: "Family members",
+    familyZonesLabel: "Packed by zone",
+    familyStopDuration: "{min} min",
+    familyStartPlan: "Start planning",
+    familyBack: "Back",
+    familyStopActive: "Active",
+    familyStopPlanned: "Planned",
+    familyRoleBadgeAyah: "Driver",
+    familyRoleBadgeIbu: "Co-pilot",
+    familyRoleBadgeAnak: "Fun passenger",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -968,6 +1004,24 @@ export const DICT: Record<Lang, Dict> = {
     pttActionPhase: "Fase diperbarui",
     pttHeardLabel: "Ucapanmu",
     pttMeterLabel: "Level mikrofon",
+    familyTitle: "Misi Keluarga",
+    familyReadyPct: "Beres",
+    familyZoneCabin: "Kabin",
+    familyZoneTrunk: "Bagasi",
+    familyZoneRoomBag: "Kamar/Tas",
+    familyStopsTitle: "Daftar stop perjalanan",
+    familyEmpty: "Belum ada barang beres. Mulai dari Kartu Fokus!",
+    familyOpenFocus: "Buka Fokus {name}",
+    familyMembersListLabel: "Anggota keluarga",
+    familyZonesLabel: "Beres per zona",
+    familyStopDuration: "{min} mnt",
+    familyStartPlan: "Mulai rencana",
+    familyBack: "Kembali",
+    familyStopActive: "Aktif",
+    familyStopPlanned: "Rencana",
+    familyRoleBadgeAyah: "Sopir",
+    familyRoleBadgeIbu: "Pendamping",
+    familyRoleBadgeAnak: "Penumpang seru",
   },
 };
 
