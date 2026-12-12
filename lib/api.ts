@@ -208,6 +208,33 @@ export type NewItemInput = {
   quantity?: number;
 };
 
+/** Vision Sweep contexts (brief 11 §1): car offload vs room checkout. */
+export type VisionContext = "VEHICLE_OFFLOAD" | "ROOM_CHECKOUT";
+
+export type VisionDetection = {
+  label: string;
+  owner: string;
+  /** 0–1 model confidence; `>= 0.8` warns, `0.5–0.79` needs HITL. */
+  confidence: number;
+  area: string;
+  /** `[ymin, xmin, ymax, xmax]` on the 0–1000 scale. */
+  box_2d: [number, number, number, number];
+  action: "WARNING_FOUND" | "NEEDS_CONFIRMATION";
+  matchedItemId: string | null;
+};
+
+export type VisionResult = {
+  scanId: string;
+  status: "WARNING" | "NEEDS_CONFIRMATION" | "CLEAN";
+  detections: VisionDetection[];
+};
+
+export type VisionInput = {
+  context: VisionContext;
+  imageBase64?: string;
+  sample?: boolean;
+};
+
 /** A PATCH carries exactly one changed field (brief 09 §1). */
 export type ItemPatch = {
   name?: string;
@@ -389,6 +416,24 @@ export const api = {
       method: "POST",
       body: input,
     });
+  },
+
+  /**
+   * POST /api/trips/:tripId/vision — cloud Vision Sweep analysis (brief 11).
+   * The only network door for photo analysis; `413` surfaces as `ApiError`.
+   */
+  analyzeVision(tripId: string, input: VisionInput): Promise<VisionResult> {
+    return request<VisionResult>(`/api/trips/${tripId}/vision`, {
+      method: "POST",
+      body: input,
+    });
+  },
+
+  /** GET /api/trips/:tripId/memories — pgvector memory pins for WebAR. */
+  getTripMemories(tripId: string): Promise<{ memories: Memory[] }> {
+    return request<{ memories: Memory[] }>(
+      `/api/trips/${tripId}/memories`,
+    );
   },
 
   /** GET /api/trips/:tripId/debrief — Garmin summary + analytics payload. */

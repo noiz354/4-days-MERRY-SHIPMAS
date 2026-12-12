@@ -5,6 +5,11 @@ import type { PhaseT } from "@/lib/types";
 
 export type Lang = "en" | "id";
 
+export type DictKey = keyof Dict;
+
+/** Translator signature shared by screens (from `useLang().t`). */
+export type Translate = (key: DictKey, vars?: Record<string, string>) => string;
+
 type Dict = {
   title: string;
   subtitle: string;
@@ -318,6 +323,44 @@ type Dict = {
   pttActionPhase: string;
   pttHeardLabel: string;
   pttMeterLabel: string;
+  visionTitleVehicle: string;
+  visionTitleRoom: string;
+  visionBack: string;
+  visionYoloLabel: string;
+  visionYoloOn: string;
+  visionYoloOff: string;
+  visionWebarLabel: string;
+  visionWebarOn: string;
+  visionWebarOff: string;
+  visionSettingsLink: string;
+  visionModeCanvas: string;
+  visionModeWebar: string;
+  visionModeYolo: string;
+  visionCapture: string;
+  visionUpload: string;
+  visionSample: string;
+  visionScanning: string;
+  visionHitlTitle: string;
+  visionHitlBody: string;
+  visionAddToList: string;
+  visionAllClear: string;
+  visionChecked: string;
+  visionRetake: string;
+  visionFinish: string;
+  visionTooLarge: string;
+  visionAreaClear: string;
+  visionCameraDenied: string;
+  visionCameraDeniedHint: string;
+  visionOfflineScan: string;
+  visionCloudNeedsInternet: string;
+  visionScanFailed: string;
+  visionAddedToast: string;
+  visionYoloLiveHint: string;
+  visionWebarUnsupported: string;
+  visionMemoryPins: string;
+  visionEnterAr: string;
+  visionExitAr: string;
+  visionSceneHint: string;
   debriefTitle: string;
   debriefSummaryTab: string;
   debriefAnalyticsTab: string;
@@ -815,6 +858,45 @@ export const DICT: Record<Lang, Dict> = {
     pttActionPhase: "Phase updated",
     pttHeardLabel: "You said",
     pttMeterLabel: "Microphone level",
+    visionTitleVehicle: "Check Car Trunk & Seats",
+    visionTitleRoom: "Check Room Corners",
+    visionBack: "Back to Trip",
+    visionYoloLabel: "YOLO On-Device",
+    visionYoloOn: "YOLO On-Device on",
+    visionYoloOff: "YOLO On-Device off",
+    visionWebarLabel: "WebAR 3D",
+    visionWebarOn: "WebAR 3D on",
+    visionWebarOff: "WebAR 3D off",
+    visionSettingsLink: "Manage in Settings",
+    visionModeCanvas: "Canvas 2D",
+    visionModeWebar: "WebAR 3D",
+    visionModeYolo: "YOLO Live",
+    visionCapture: "CAPTURE & CHECK",
+    visionUpload: "Upload photo",
+    visionSample: "Use sample photo",
+    visionScanning: "Scanning for forgotten items…",
+    visionHitlTitle: "Is this item yours?",
+    visionHitlBody: 'Detected "{label}" near {area} ({pct}% confidence).',
+    visionAddToList: "Add to Trip List",
+    visionAllClear: "All Clear / Ignore",
+    visionChecked: "I've Checked",
+    visionRetake: "Retake Photo",
+    visionFinish: "Finish",
+    visionTooLarge: "Photo is too large, try again.",
+    visionAreaClear: "Area clear — nothing left behind!",
+    visionCameraDenied: "Camera blocked",
+    visionCameraDeniedHint:
+      "Upload a photo or use the sample photo instead.",
+    visionOfflineScan: "Offline — on-device pre-scan stays available",
+    visionCloudNeedsInternet: "Cloud check needs internet",
+    visionScanFailed: "Photo check didn't work. Try again.",
+    visionAddedToast: "Added to Trip List",
+    visionYoloLiveHint: "Live pre-scan running on this device",
+    visionWebarUnsupported: "WebAR needs an AR-capable device — showing Canvas 2D",
+    visionMemoryPins: "Memory pins",
+    visionEnterAr: "Enter AR",
+    visionExitAr: "Exit AR",
+    visionSceneHint: "AR session couldn't start — showing Canvas 2D",
     debriefTitle: "Trip Debrief",
     debriefSummaryTab: "Summary",
     debriefAnalyticsTab: "Full Analytics",
@@ -1317,6 +1399,45 @@ export const DICT: Record<Lang, Dict> = {
     pttActionPhase: "Fase diperbarui",
     pttHeardLabel: "Ucapanmu",
     pttMeterLabel: "Level mikrofon",
+    visionTitleVehicle: "Cek Bagasi & Jok Mobil",
+    visionTitleRoom: "Cek Sudut Kamar",
+    visionBack: "Kembali ke Trip",
+    visionYoloLabel: "YOLO On-Device",
+    visionYoloOn: "YOLO On-Device aktif",
+    visionYoloOff: "YOLO On-Device nonaktif",
+    visionWebarLabel: "WebAR 3D",
+    visionWebarOn: "WebAR 3D aktif",
+    visionWebarOff: "WebAR 3D nonaktif",
+    visionSettingsLink: "Atur di Pengaturan",
+    visionModeCanvas: "Canvas 2D",
+    visionModeWebar: "WebAR 3D",
+    visionModeYolo: "YOLO Live",
+    visionCapture: "AMBIL FOTO CEK",
+    visionUpload: "Unggah foto",
+    visionSample: "Pakai foto contoh",
+    visionScanning: "Memeriksa barang tertinggal…",
+    visionHitlTitle: "Apakah benda ini milik keluarga?",
+    visionHitlBody: 'Terdeteksi "{label}" di {area} (keyakinan {pct}%).',
+    visionAddToList: "Masukkan ke Daftar",
+    visionAllClear: "Sudah Aman / Abaikan",
+    visionChecked: "Saya sudah cek",
+    visionRetake: "Ulangi Foto",
+    visionFinish: "Selesai",
+    visionTooLarge: "Foto terlalu besar, coba lagi.",
+    visionAreaClear: "Area aman — tidak ada barang tertinggal!",
+    visionCameraDenied: "Kamera diblokir",
+    visionCameraDeniedHint:
+      "Unggah foto atau pakai foto contoh saja.",
+    visionOfflineScan: "Offline — pra-pindai on-device tetap tersedia",
+    visionCloudNeedsInternet: "Cek cloud butuh internet",
+    visionScanFailed: "Cek foto belum berhasil. Coba lagi.",
+    visionAddedToast: "Ditambahkan ke Daftar Trip",
+    visionYoloLiveHint: "Pra-pindai live berjalan di perangkat ini",
+    visionWebarUnsupported: "WebAR butuh perangkat AR — menampilkan Canvas 2D",
+    visionMemoryPins: "Pin memori",
+    visionEnterAr: "Masuk AR",
+    visionExitAr: "Keluar AR",
+    visionSceneHint: "Sesi AR tidak bisa dimulai — menampilkan Canvas 2D",
     debriefTitle: "Ringkasan Perjalanan",
     debriefSummaryTab: "Ringkasan",
     debriefAnalyticsTab: "Analitik Lengkap",
