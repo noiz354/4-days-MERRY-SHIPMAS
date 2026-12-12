@@ -92,10 +92,13 @@ export type Memory = {
   tags?: string[];
 };
 
+/** ADHD escalation tier (GLOSSARY: Alert Level). */
+export type AlertLevel = 1 | 2 | 3;
+
 export type Alert = {
   id: string;
   tripId: string;
-  level: 1 | 2 | 3;
+  level: AlertLevel;
   title: string;
   message: string;
   itemId?: string;

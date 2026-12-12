@@ -177,6 +177,53 @@
   }
 }
 
+@keyframes pb-ripple-out {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* L3 takeover backdrop: `--alert-missing` ↔ `#991B1B` (DESIGN-SYSTEM §5.8). */
+@keyframes pb-alarm-pulse {
+  0%,
+  100% {
+    background-color: #dc2626;
+  }
+  50% {
+    background-color: #991b1b;
+  }
+}
+
+.pb-ripple-ring {
+  animation: pb-ripple-out 1400ms linear infinite;
+}
+
+.pb-ripple-ring-late {
+  animation-delay: 700ms;
+}
+
+.pb-alarm-pulse {
+  animation: pb-alarm-pulse 1600ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-ripple-ring {
+    animation: none !important;
+    transform: scale(1.15);
+    opacity: 0.3;
+  }
+
+  .pb-alarm-pulse {
+    animation: none !important;
+    background-color: #dc2626;
+  }
+}
+
 /* Keep fixed bottom actions (wizard Prev/Next) clickable while the install banner shows. */
 body:has([data-install-banner]) main {
   padding-bottom: calc(168px + env(safe-area-inset-bottom));

@@ -66,14 +66,38 @@ export function isPowerFeatureEnabled(key: PowerFeatureKey): boolean {
   return DEFAULT_POWER_FEATURES[key];
 }
 
-export function setPowerFeature(key: PowerFeatureKey, on: boolean) {
-  cached = { ...readFeatures(), [key]: on };
+function persistFeatures(features: PowerFeatures): void {
+  cached = features;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(cached));
+    window.localStorage.setItem(KEY, JSON.stringify(features));
   } catch {
     /* storage unavailable: keep in-memory state */
   }
   listeners.forEach((listener) => listener());
+}
+
+export function setPowerFeature(key: PowerFeatureKey, on: boolean) {
+  persistFeatures({ ...readFeatures(), [key]: on });
+}
+
+/** One atomic write for `/settings` "Turn off all heavy features" (Panel 3). */
+export function setAllPowerFeatures(on: boolean): void {
+  const next: PowerFeatures = {
+    onDeviceYolo: on,
+    webar3d: on,
+    webPush: on,
+    webBluetooth: on,
+    localWhisper: on,
+    shaderAmbience: on,
+  };
+  persistFeatures(next);
+}
+
+/** Writes the effective defaults to `pb.powerFeatures` when storage is clean. */
+export function ensurePowerFeaturesStored(): PowerFeatures {
+  const features = readFeatures();
+  persistFeatures(features);
+  return features;
 }
 
 export function usePowerFeatures() {
