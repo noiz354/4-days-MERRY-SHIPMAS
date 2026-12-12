@@ -87,3 +87,13 @@ Primitif UI dasar (`Input`, `Card`, `Select`, `Button`) **bebas dipilih coding a
 - **Satu Pintu Data:** panggilan suara lewat `lib/api.ts`; data roster lokal hanya lewat `lib/setup-draft.ts`.
 - **Degradasi Mulus:** tanpa mic atau saat offline, seluruh pengelolaan roster manual berjalan 100% normal.
 - **Kosakata Kanonik:** gunakan `Member`, `Trip`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek kartu host terkunci, tambah 2 **Member** + chip `mabuk-darat` + persistensi reload di `pb.setup`, hapus 1 **Member** + perpindahan fokus aman, batas maksimal 8 **Member**, solo host tetap bisa `Next` → `/setup/3`, `Prev` → `/setup/1`, mode `Offline`, dan `0` console error).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (chip punya `aria-pressed`/`aria-selected`, tombol hapus ≥ `44×44 px`, `scrollWidth <= 360`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Pengisian roster via suara asli (`VoiceSetupButton`) dengan bahasa Indonesia campuran di mikrofon fisik:** uji otomatis cukup verifikasi jalur request/response mock `POST /api/voice`; akurasi ekstraksi suara nyata dieskalasikan ke user.

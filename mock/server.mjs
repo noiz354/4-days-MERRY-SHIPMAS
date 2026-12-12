@@ -759,7 +759,8 @@ route('POST', /^\/api\/trips\/([^/]+)\/plan\/generate$/, async (req, res, [tripI
   if (!trip || !requireOwnership(res, sess, trip)) return;
   if (sess.member.ageGroup !== 'ADULT') return fail(res, 403, 'ROLE_LOCKED', 'Hanya anggota ADULT yang boleh mengubah rencana.');
   if (trip.phase !== 'DRAFT') return fail(res, 409, 'NOT_DRAFT', 'Rencana hanya bisa dibuat saat fase DRAFT.');
-  if (itemsOf(trip.id).length) return fail(res, 409, 'ALREADY_GENERATED', 'Draft sudah punya item.');
+  if (trip.planGenerated) return fail(res, 409, 'ALREADY_GENERATED', 'Draft sudah pernah dibuat.');
+  trip.planGenerated = true;
   const items = PLAN_TEMPLATE.map((t) => addItem(trip.id, sess.member.id, t));
   emit(trip.id, 'plan.generated', { tripId: trip.id, count: items.length });
   send(res, 201, { items });

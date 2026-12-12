@@ -1,0 +1,141 @@
+import { readSession, saveSession } from "@/lib/session";
+import type { VoiceDraft } from "@/lib/setup-draft";
+import type { Item, SessionInfo, TripBundle } from "@/lib/types";
+
+/**
+ * Single door to the network (STACK-CONTRACT §5).
+ * `NEXT_PUBLIC_API_MODE=mock` (default) talks to mock/server.mjs on :4001;
+ * `live` talks to the app's own `/api` routes. No Screen may fetch a URL directly.
+ */
+export const API_MODE =
+  process.env.NEXT_PUBLIC_API_MODE === "live" ? "live" : "mock";
+
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE ??
+  (API_MODE === "mock" ? "http://localhost:4001" : "");
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  auth?: boolean;
+};
+
+async function request<T>(
+  path: string,
+  { method = "GET", body, auth = true }: RequestOptions = {},
+): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = auth ? readSession()?.token : undefined;
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK", "Network request failed.");
+  }
+
+  if (response.status === 204) return undefined as T;
+
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = (data as { error?: { code?: string; message?: string } } | null)
+      ?.error;
+    throw new ApiError(
+      response.status,
+      error?.code ?? "INTERNAL",
+      error?.message ?? "Request failed.",
+    );
+  }
+  return data as T;
+}
+
+type DemoSession = {
+  tripId: string;
+  token: string;
+  member: SessionInfo["member"];
+};
+
+export type ActionPayload = {
+  tripId: string;
+  itemId: string;
+  action: "DONE" | "LATER";
+  clientActionId: string;
+};
+
+export type VoiceInput = {
+  text?: string;
+  audioBase64?: string;
+  lang?: "id" | "en";
+};
+
+export type VoiceSetupResult = {
+  transcript: string;
+  draft: VoiceDraft;
+  reply: string;
+  lang: "id" | "en";
+};
+
+export const api = {
+  mode: API_MODE,
+
+  /** GET /api/session — `null` means the mock answered 204 (no active session). */
+  getSession(): Promise<SessionInfo | null> {
+    return request<SessionInfo | undefined>("/api/session").then(
+      (session) => session ?? null,
+    );
+  },
+
+  /** GET /api/demo/trip — no auth; stores the returned token as the session. */
+  async startDemo(): Promise<DemoSession> {
+    const demo = await request<DemoSession>("/api/demo/trip", { auth: false });
+    saveSession({ tripId: demo.tripId, code: "", token: demo.token });
+    return demo;
+  },
+
+  /** POST /api/voice — pre-trip wizard auto-fill; no session needed. */
+  voiceSetupFill(input: VoiceInput): Promise<VoiceSetupResult> {
+    return request<VoiceSetupResult>("/api/voice", {
+      method: "POST",
+      body: input,
+      auth: false,
+    });
+  },
+
+  /** GET /api/trips/:tripId — trip, roster, items, stops, progress. */
+  getTrip(tripId: string): Promise<TripBundle> {
+    return request<TripBundle>(`/api/trips/${tripId}`);
+  },
+
+  /** POST /api/trips/:tripId/actions — offline queue replay keeps `clientActionId`. */
+  pushAction(payload: ActionPayload): Promise<{ item: Item; deduped: boolean }> {
+    return request<{ item: Item; deduped: boolean }>(
+      `/api/trips/${payload.tripId}/actions`,
+      {
+        method: "POST",
+        body: {
+          itemId: payload.itemId,
+          action: payload.action,
+          clientActionId: payload.clientActionId,
+        },
+      },
+    );
+  },
+};

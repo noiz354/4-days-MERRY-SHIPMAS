@@ -93,3 +93,13 @@ Primitif UI dasar (`Card`, `Button`) **bebas dipilih coding agent** (ADR-0003). 
 - **Satu Pintu Data:** `getTripByCode()` & `joinTrip()` hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** kode dengan spasi/bullet (`482 • 910`) dinormalisasi otomatis; kegagalan jaringan bisa dicoba ulang tanpa mengetik ulang kode.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 0 request untuk 0–5 digit, paste `"482-910"` / `"482 • 910"` mengisi 6 slot + tepat 1 `GET /by-code/482910`, leading zero `"004821"` tidak hilang, `404 CODE_NOT_FOUND` mengembalikan fokus `selectionStart === 0` + `aria-invalid="true"`, `404 MEMBER_NOT_FOUND`, `Join` disabled sebelum pilih radio, redirect `Ibu` → `/trip`/`/plan` & `Anak` → `/kid`, `pb.session` tepat 3 kunci tanpa menyentuh `pb.setup`, serta auto-lookup saat `Offline → Online` pada `?join=482910`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (navigasi panah radio, 6 kotak OTP muat 1 baris di `360px` tanpa scroll horizontal, border kontras ≥ 3:1).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Demo nyata 2 HP berbeda (Host membuat kode → HP pasangan membuka link `?join=...` dari WhatsApp/Telegram):** alur lintas-tab bisa diuji otomatis, tetapi alur buka tautan lintas perangkat fisik (khususnya keyboard numerik & autofill OTP iOS/Android) dilaporkan ke user bila perlu verifikasi fisik.

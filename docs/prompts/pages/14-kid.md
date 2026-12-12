@@ -88,3 +88,13 @@ Primitif UI dasar (`Button`, `Card`) **bebas dipilih coding agent** (ADR-0003). 
 - **Satu Pintu Data:** seluruh baca/tulis misi anak hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** offline atau tanpa haptic/CDN emoji, seluruh alur misi anak tetap berjalan 100% lokal.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Focus Card`, `Thumb Deck`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` dengan **2 tab browser** (cek guard tanpa sesi → `/`, `ADULT`/`SENIOR` → `/trip`; isolasi ketat hanya item milik `KID` tanpa item dewasa/tombol kamera/**Phase**/pengaturan; double-tap `SUDAH!` hanya kirim 1 `POST /actions` + switch ≤ `300 ms` + sinkron SSE ke tab orang tua; `NANTI` naikkan `remindCount` persisten lintas reload; mode `TODDLER` read-only 0 request tanpa `NANTI`; state Empty `total === 0` vs Perayaan; `Keluar` menjaga `pb.session` utuh; fallback huruf pertama saat CDN emoji diblokir; serta antrean `Offline`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (tombol ramah anak ≥ `64px`, `aria-live="polite"`, `scrollWidth <= 360`, nol `transition-property: all`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Swipe jari sentuh pada kartu misi anak (`kibo/deck`) & getar haptic `[30]` di HP fisik:** uji otomatis memverifikasi tombol tap `SUDAH!`/`NANTI` & panggilan API; gestur sentuh jari + getar motor fisik dieskalasikan ke user.

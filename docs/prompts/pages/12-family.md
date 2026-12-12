@@ -80,3 +80,13 @@ Primitif UI dasar (`Card`, `Button`) **bebas dipilih coding agent** (ADR-0003). 
 - **Satu Pintu Data:** baca **Trip** & SSE hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** saat offline, seluruh kartu Bento tetap dirender dari cache lokal terakhir tanpa layar kosong.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Zone`, `Stop`, `Focus Card`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` dengan **2 tab browser** (cek `GaugeChart` + `Counter` `25%`, `RingChart` 3 **Zone**, 3 kartu **Member** `tabular-nums`, update live SSE saat tab kedua menekan `SUDAH` di `/trip`, Role Switcher filter `Ibu` + navigasi `/trip?member=...`, mode `Offline` dari cache, `prefers-reduced-motion: reduce` menghentikan spring/shimmer `Counter`/`AvatarList`, dan Bento grid penuh lebar tanpa sisa `w-fit`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (`scrollWidth <= 360`, kontras badge/ring ≥ 4.5:1, kontrol ≥ `44px`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Tidak ada blocker perangkat keras khusus** — seluruh AC `/family` wajib lulus 100% secara otomatis; bila ada ketidaksesuaian visual halus pada grafik SVG di layar fisik DPR 3, laporkan tangkapan layar ke user untuk tinjauan visual cepat.

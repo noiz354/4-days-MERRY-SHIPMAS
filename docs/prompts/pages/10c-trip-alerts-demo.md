@@ -94,3 +94,14 @@ Primitif UI dasar (`Button`, `Drawer`, `Dialog`) **bebas dipilih coding agent** 
 - **Satu Pintu Data:** pemicu alert & SSE melalui `lib/api.ts`.
 - **Degradasi Mulus:** bila browser memblokir autoplay `AudioContext` sebelum gesture, tampilkan tombol "Bunyikan / Bisukan" tanpa exception; bila `NEXT_PUBLIC_PHOENIX_URL` belum diisi, tautan Phoenix menampilkan info konfigurasi.
 - **Kosakata Kanonik:** gunakan `Alert Level`, `Overlay`, `Trip`, `Phase`, `Stop`, `Power Feature` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek Level 1 toast `role="status"` ≥ 5 dtk, Level 2 banner + simulasi Mi Band saat Telegram off, Level 3 fullscreen takeover: `Escape` & klik backdrop **diblokir**, `[Pause / Mute]` menghentikan denyut & audio, hanya `[SAYA SADAR]` yang menutup **Overlay**; `DemoControlsOverlay`: `Escape` menutup drawer dan seluruh 6 pintasan juri berjalan tanpa console error; serta uji Level 3 saat `Offline`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (WCAG 2.2.2 `[Pause / Mute]`, kontras tombol `SAYA SADAR` ≥ 4.5:1, tinggi ≥ `64px`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Kenyaringan, pola nada Web Audio API, dan pola getar darurat `[250,100,250,100,400]` di speaker & motor HP fisik:** uji otomatis memverifikasi state `AudioContext`/oscillator & pemanggilan `navigator.vibrate`, sedangkan pengalaman audio/getar nyata wajib diuji manual oleh user.
+- **Keterkiriman notifikasi Telegram → getar fisik Xiaomi Mi Band:** wajib uji manual oleh user saat backend/bot live aktif.

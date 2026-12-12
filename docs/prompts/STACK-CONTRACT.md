@@ -8,6 +8,7 @@ Rujukan keputusan arsitektur:
 - [ADR-0001](../adr/0001-unrestricted-adopt-reuse.md) — pemakaian ulang seluruh `adopt/*` tanpa blokir lisensi.
 - [ADR-0002](../adr/0002-power-features-default-on-with-settings-toggles.md) — seluruh **Power Feature** bawaannya `ON` dan dapat dimatikan di `/settings`.
 - [ADR-0003](../adr/0003-defer-ui-primitives-to-implementing-agent.md) — pilihan primitif UI dasar diserahkan ke coding agent pelaksana.
+- [ADR-0004](../adr/0004-typescript-compile-and-bundle-guardrails.md) — dual `tsc 5.9` + `tsgo` (`typecheck:fast`), strictness `tsconfig.json`, `dependency-cruiser`, dan optimasi bundle 68 paket.
 
 ## 1. Baseline
 
@@ -16,7 +17,7 @@ Rujukan keputusan arsitektur:
 | Next.js | 16.x (App Router, `output: "standalone"`) | baseline dari `docs/adopt-audit/SUMMARY.md` §1 |
 | React | 19.3.x | |
 | Tailwind | 4.x (CSS-first, tanpa `tailwind.config.ts`) | token ditulis di `app/globals.css` |
-| TypeScript | 5.x | |
+| TypeScript | 5.9.x (`tsc` gerbang resmi) + `tsgo` (`typecheck:fast`) | `tsconfig.json` & `.dependency-cruiser.cjs` sudah terpasang (ADR-0004) |
 | Node | 22+ (runtime lokal 24.x) | |
 | `ai` | 7.x + `@ai-sdk/provider` 4.x | pakai `telemetry:`, `stopWhen`, `toUIMessageStreamResponse` |
 
@@ -117,7 +118,7 @@ lib/i18n.ts                   kamus & state bahasa EN/ID (pb.lang)
 mock/server.mjs               mock server kontrak (port 4001)
 ```
 
-## 8. Guardrail Mutu & Degradasi (DoD per brief)
+## 8. Guardrail Mutu, Verifikasi Agent Skills & Eskalasi Uji Manual (DoD per brief)
 
 1. `npx tsc --noEmit` bersih dan `npm run dev` menampilkan **Screen** tanpa error console.
 2. Kelima state berjalan: ideal, loading, error, offline, dan empty.
@@ -125,3 +126,41 @@ mock/server.mjs               mock server kontrak (port 4001)
 4. Semua `fetch` dan SSE melalui `lib/api.ts` (berfungsi di mode `mock` maupun `live`).
 5. Setiap **Power Feature** dimuat *lazy* per **Screen**/gesture dan terdegradasi mulus tanpa crash bila izin/hardware/jaringan tidak tersedia atau toggle-nya dimatikan di `/settings`.
 6. Setiap Acceptance Criteria di brief lulus dengan aksi yang dapat diulang, dan memakai istilah kanonik `GLOSSARY.md`.
+
+### 8.0 Arsitektur Frontend, Modularitas Anti-God-Component & Skill Saat Implementasi
+
+Sebelum dan selama menulis kode di setiap brief `01`–`15`, coding agent **wajib** memakai skill arsitektur & frontend berikut agar tidak pernah lahir komponen/kelas *God-mode*:
+
+| Fase Coding | Agent Skills Wajib | Fokus |
+|---|---|---|
+| **Desain Modul & Komposisi React** | `codebase-design`, `vercel-composition-patterns`, `vercel-react-best-practices`, `writing-plans`, `setup-ts-deep-modules` | Deep modules, batas seam jelas, komposisi React bersih, anti-circular (`dependency-cruiser`), nol komponen monolitik |
+| **TypeScript & Optimasi Next 16** | `typescript-patterns`, `typescript-advanced-types`, `nextjs-turbopack`, `nextjs-app-router-patterns`, `react-performance` | Type-safety ketat tanpa `any`, kompilasi cepat `tsgo`/`tsc`, batas Server vs Client Component ramping, optimasi bundle 68 paket |
+| **Kualitas Frontend UI/UX** | `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` | 1 komponen fisik per file, tata letak 360px, radius konsentris, `tabular-nums`, motion aman, copy EN/ID konsisten, nol CSS global bocor |
+
+**Pagar keras anti-God-component & optimasi TypeScript/bundle (berlaku untuk seluruh 17 brief, ADR-0004):**
+1. `app/<route>/page.tsx` wajib Server Component tipis (**≤ 30 baris**), hanya merender komponen **Screen** utama.
+2. **1 file komponen = 1 tanggung jawab** (batas sehat **≤ 180 baris**; jika melewati ~200 baris, wajib pecah menjadi sub-komponen terfokus).
+3. **Pisahkan lapisan:** side-effect/subscription/media (`MediaRecorder`, `EventSource`, `WakeLock`, WebXR, YOLO Worker) masuk ke custom hook (`use*.ts`), logika domain/validasi/kalkulasi murni masuk ke `lib/*.ts`, dan komponen JSX hanya merakit UI + event handler tipis. `lib/` dilarang mengimpor `components/`/`app/` (ditegakkan otomatis oleh `npm run deps:check`).
+4. **Disiplin compile & bundle:**
+   - Wajib `import type` (`verbatimModuleSyntax: true`) dan **explicit return type** pada seluruh fungsi publik `lib/*.ts` & custom hooks `use*.ts` agar beban inferensi `tsc` tetap kecil.
+   - **Nol barrel file raksasa** (`index.ts` yang re-export seluruh folder `components/`).
+   - Di `next.config.ts`: wajib set `experimental.optimizePackageImports` untuk `lucide-react`, `recharts`, `date-fns`, `@lobehub/icons`, `antd`, `radix-ui`, serta `serverExternalPackages` untuk `postgres`, `web-push` (dan `dynamic(..., { ssr: false })` untuk `three`, `@react-three/*`, `onnxruntime-web`, `@huggingface/transformers`, `leaflet`, `maplibre-gl`).
+   - Jalankan `npm run typecheck:fast` (`tsgo`) saat iterasi cepat, lalu wajib lulus `npm run typecheck` (`tsc`), `npm run deps:check`, `npm run lint`, dan `npm run build` sebelum selesai (jalankan `npx tsc --extendedDiagnostics` bila waktu type-check > 5 detik).
+
+### 8.1 Protokol Verifikasi Wajib Berbasis Agent Skills
+
+Coding agent **wajib** memuat dan menjalankan kombinasi agent skills berikut sebelum menyatakan satu brief selesai (tidak boleh mengklaim "berhasil" tanpa bukti command/DOM/Network/console nyata):
+
+| Lapisan Verifikasi | Agent Skills Wajib | Peran |
+|---|---|---|
+| **Ketajaman & Cakupan AC** | `eval-plan`, `plan-eng-review`, `plan-design-review` (`garrytan/gstack`), `writing-plans` (`obra/superpowers`) | Audit celah AC, race condition, edge case, dan state yang belum teruji sebelum/sesudah implementasi |
+| **Eksekusi Browser & E2E** | `webapp-testing` (`anthropics/skills`), `qa-only` (`garrytan/gstack`) | Jalankan browser nyata (`360×740`, `Offline`, `prefers-reduced-motion`, Network payload, console 0 error) untuk membuktikan setiap AC |
+| **Audit UI/UX & Aksesibilitas** | `web-design-guidelines` (`vercel-labs/agent-skills`), `better-interface`, `better-accessibility` | Cek kontras ≥ 4.5:1, target sentuh ≥ 44px, urutan fokus keyboard, ARIA, copy, dan motion |
+| **Gerbang Bukti Akhir** | `verification-before-completion` (`obra/superpowers`), `verification-methodology`, `code-review` | Wajib lampirkan bukti langsung (output command, exit code, assertion DOM/Network, screenshot) per AC sebelum status `PASS` |
+
+### 8.2 Aturan Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED`)
+
+Jika suatu kriteria **sulit atau tidak mungkin diverifikasi secara andal/otomatis** oleh coding agent (mis. getar fisik Mi Band/Telegram, motor haptic HP, speaker audio Safari iOS, izin kamera/mic/GPS nyata di HP, Web Bluetooth ke perangkat BLE fisik, WebXR ARCore/ARKit nyata, `beforeinstallprompt`/iOS Add-to-Home-Screen, atau performa model ONNX/Whisper pada GPU HP):
+1. **DILARANG mengarang status `PASS`** atau menulis klaim samar ("sepertinya jalan", "looks right").
+2. Tandai kriteria tersebut secara eksplisit sebagai **`MANUAL-TEST-REQUIRED`** (verifikasi jalur kode & fallback-nya tetap wajib otomatis `PASS`).
+3. **Langsung beri tahu user** di akhir laporan brief dengan format ringkas: `(a) Kriteria`, `(b) Alasan tidak bisa diuji otomatis`, `(c) Langkah uji manual (1-2-3)` dan `(d) Hasil yang diharapkan`.

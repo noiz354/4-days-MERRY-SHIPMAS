@@ -104,3 +104,14 @@ Primitif UI dasar (`Button`, `Badge`, `Sheet`) **bebas dipilih coding agent** (A
 - **Satu Pintu Data:** semua panggilan suara ke `POST /api/trips/:tripId/voice` lewat `lib/api.ts`.
 - **Degradasi Mulus:** mic tidak ada/ditolak → chip perintah cepat 1-tap; WebGPU/Whisper gagal → kirim blob langsung ke server; Edge TTS gagal/offline → fallback `window.speechSynthesis` atau teks saja.
 - **Kosakata Kanonik:** gunakan `Trip`, `Overlay`, `Thumb Deck`, `Power Feature`, `Stop` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` dengan flag fake media stream Chromium pada viewport `360×740` (cek tahan `< 300 ms` batal + 0 request, `pointercancel` batal diam-diam, tahan ≥ `1 dtk` → 1 `POST /api/trips/:tripId/voice`, dispatch `item.updated`/`item.created`/`memory.created`, urutan `speechSynthesis.cancel()` → `speak()` dengan `.lang` mengikuti `res.lang`, fallback input terisi transkrip saat gagal/timeout 8 dtk/mic ditolak, toggle `localWhisper: false` mencegah muat worker, cleanup `MediaStream` track pada `Escape`/unmount, dan `prefers-reduced-motion`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (akses keyboard `Space`/`Enter` dengan guard `e.repeat`, `DbReadout` `tabular-nums`, status `role="status"`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Audio unlock TTS Safari iOS & suara bilingual ID/EN di speaker fisik HP:** browser headless tidak memutar audio fisik dan tidak meniru kebijakan autoplay Safari iOS — wajib dilaporkan ke user untuk uji langsung di iPhone/Android.
+- **Performa & akurasi `localWhisper` (`Transformers.js` WebGPU/WASM) dengan suara lingkungan kabin mobil/kamar nyata:** wajib uji manual oleh user.

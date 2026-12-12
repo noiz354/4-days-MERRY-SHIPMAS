@@ -119,3 +119,14 @@ Primitif UI dasar (`Button`, `Card`, `Badge`, `Drawer`/`Sheet`) **bebas dipilih 
 - **Satu Pintu Data:** seluruh mutasi item, fase, **Stop**, dan SSE hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** tanpa dukungan Wake Lock, Vibration API, atau jaringan internet, antrean **Focus Card** tetap berfungsi 100% lokal tanpa error console.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Focus Card`, `Transition Card`, `Thumb Deck`, `Zone`, `Offload Policy`, `Stop`, `Overlay`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `plan-design-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` dengan **2 tab browser paralel** (cek seluruh guard mount, prioritas `isPerishable` di `ARRIVAL_OFFLOADING`, filter `ROOM`/`CHECKOUT_ONLY` di `PRE_CHECKOUT`/`FINAL_SWEEP`, latensi ganti kartu ≤ `300 ms`, double-tap guard, sinkronisasi SSE `SUDAH`/`NANTI` antar 2 tab via `?token=` dalam ≤ `1 dtk`, `pb.queue` offline 2 aksi → auto-flush deduped + penanganan `404 ITEM_NOT_FOUND`, `<TransitionCard />` + visibilitas `Cek Kamera` hanya di `ARRIVAL_OFFLOADING`/`FINAL_SWEEP`, `409 INVALID_TRANSITION`, HUD **Stop**, Role Switcher, dan `prefers-reduced-motion: reduce`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (tinggi **Thumb Deck** `58–74px`, tombol alternatif keyboard untuk swipe, nol `transition-property: all`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Gestur drag/swipe sentuh jari di `motion`/`kibo/deck`:** seperti tercatat di `RUNTIME-VERIFIED.md` §6, `PointerEvent` sintetis sering ditolak oleh `motion` — pastikan tombol `SUDAH`/`NANTI` & ambang `±96px` terverifikasi di unit/kode, lalu laporkan uji swipe jari nyata di HP/touchscreen sebagai `MANUAL-TEST-REQUIRED`.
+- **Getar fisik motor haptic HP (`navigator.vibrate`) & Screen Wake Lock mencegah layar mati selama ≥ 2 menit di HP fisik:** uji otomatis cukup memverifikasi pemanggilan API/mock; sensasi fisik & wake lock nyata dilaporkan ke user.

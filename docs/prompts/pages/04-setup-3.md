@@ -87,3 +87,13 @@ Primitif UI dasar (`Input`, `Select`, `Button`) **bebas dipilih coding agent** (
 - **Satu Pintu Data:** panggilan suara lewat `lib/api.ts`; koordinat dan **Stop** tersimpan di `pb.setup`.
 - **Degradasi Mulus:** bila geocode/peta tidak tersedia (offline), host tetap bisa mengetik asal & tujuan secara manual dan melanjutkan ke `/setup/4`.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Stop`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek kalkulasi `durationDays` otomatis, error validasi `checkoutAt <= departureAt`, navigasi `/map?return=/setup/3` + pemulihan `origin`/`destination`/`stops`/`distanceKm` saat kembali, masuk lewat `/setup/3?from=debrief` menampilkan banner prefill, persistensi `pb.setup`, dan `0` console error).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (`tabular-nums` pada tanggal/durasi/jarak, tinggi input & chip kendaraan ≥ `48px`, `scrollWidth <= 360`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Interaksi native date/time picker di iOS Safari vs Android Chrome:** bila coding agent memadukan input native mobile, verifikasi keyboard/tap picker di HP fisik dieskalasikan ke user.

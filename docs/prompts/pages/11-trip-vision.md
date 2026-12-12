@@ -107,3 +107,14 @@ Primitif UI dasar (`Button`, `Card`, `Badge`, `AlertDialog`) **bebas dipilih cod
 - **Satu Pintu Data:** analisis foto, tambah item, dan baca memori hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** kamera ditolak → `Dropzone` & foto contoh; WebXR tak didukung → Canvas 2D; model ONNX gagal/dimatikan → langsung cloud/mock vision.
 - **Kosakata Kanonik:** gunakan `Vision Sweep`, `Trip`, `Member`, `Zone`, `Overlay`, `Power Feature`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek guard sesi/`KID`/fase non-vision, `POST /api/trips/:tripId/vision` dengan `sample=1`, presisi kotak `box_2d` `30%/18%/31%/24%` & `9%/51%/25%/19%` di dalam rasio pratinjau, `Saya sudah cek` ubah kotak jadi hijau `--action-done` dengan 0 request, `Masukkan ke Daftar` kirim tepat 5 kunci tanpa `imageBase64`, gate `Selesai` baru aktif setelah seluruh deteksi `handled`, `Ulangi Foto` reset bersih 0 request, error `413 PAYLOAD_TOO_LARGE`, fallback `Dropzone` saat kamera ditolak, fallback Canvas 2D saat `immersive-ar` false, `onDeviceYolo: false` tidak memuat worker, dan `imageBase64` tidak pernah tertulis ke `localStorage`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (daftar deteksi terbaca screen reader, kontras `--alert-missing`/`--warn-hitl` ≥ 4.5:1, tombol ≥ `44px`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Sesi WebXR `immersive-ar` (`webar3d`) nyata & penempatan pin hologram 3D:** butuh HP Android ARCore / iOS WebXR — uji otomatis hanya memverifikasi deteksi kapabilitas & fallback mulus ke Canvas 2D; sesi AR nyata wajib dieskalasikan ke user.
+- **Kamera belakang fisik (`facingMode: "environment"`) & FPS/akurasi model ONNX YOLO (`onDeviceYolo`) pada objek bagasi/kamar asli:** wajib uji manual oleh user di HP nyata (HTTPS).

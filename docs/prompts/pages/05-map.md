@@ -85,3 +85,13 @@ Primitif UI dasar **bebas dipilih coding agent** (ADR-0003). Komponen spesialisa
 - **Satu Pintu Data:** panggilan cuaca & penyimpanan **Stop** hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** tile map gagal/offline → otomatis beralih ke `<OfflineRouteSvg />`; izin GPS ditolak → tetap bisa ketik/geser manual.
 - **Kosakata Kanonik:** gunakan `Stop`, `Trip`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek nol error SSR/hydration saat memuat peta dinamis `ssr: false`, Pin A/C + polyline `#EA580C` tampil, `+ Add Stop` menambah Pin B, `Confirm Route` menyimpan ke `pb.setup` atau `POST /api/trips/:tripId/stops` lalu kembali ke `?return`, mode `Offline` menampilkan `<OfflineRouteSvg />` tanpa blank, simulasi izin geolokasi ditolak menampilkan toast tanpa crash).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (seluruh Pin A/B/C bisa disunting lewat keyboard tanpa wajib drag, tombol ≥ `44px`, `scrollWidth <= 360`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Akurasi GPS perangkat nyata & kelancaran pinch-zoom / drag pin dengan jari di layar sentuh HP:** Playwright hanya bisa memverifikasi geolokasi tiruan & aksi klik/keyboard; gestur sentuh peta & GPS fisik dieskalasikan ke user.

@@ -1,0 +1,114 @@
+export const PHASES = [
+  "DRAFT",
+  "PRE_DEPARTURE",
+  "TRANSIT",
+  "ARRIVAL_OFFLOADING",
+  "STAY",
+  "PRE_CHECKOUT",
+  "FINAL_SWEEP",
+  "COMPLETED",
+] as const;
+
+export type PhaseT = (typeof PHASES)[number];
+
+export type AgeGroup = "ADULT" | "KID" | "TODDLER" | "SENIOR";
+
+export type Member = {
+  id: string;
+  tripId: string;
+  displayName: string;
+  role: string;
+  ageGroup: AgeGroup;
+  roleTag?: string;
+  specialNeeds?: string[];
+  joined?: boolean;
+};
+
+export type Place = { id: string; name: string; lat: number; lng: number };
+
+export type Trip = {
+  id: string;
+  familyKey: string;
+  familyName: string;
+  code: string;
+  origin: Place;
+  destination: Place;
+  departureAt: string;
+  checkoutAt: string;
+  vehicleType: string;
+  phase: PhaseT;
+  distanceKm: number;
+  createdAt: string;
+  completedAt?: string;
+};
+
+export type ItemStatus = "PENDING" | "PACKED";
+export type OffloadPolicy = "MUST_OFFLOAD" | "STAY_IN_VEHICLE" | "CHECKOUT_ONLY";
+export type StorageZone = "CABIN" | "TRUNK" | "PERSONAL_BAG" | "ROOM";
+
+export type Item = {
+  id: string;
+  tripId: string;
+  name: string;
+  assignedTo: string;
+  category: string;
+  storageZone: StorageZone;
+  offloadPolicy: OffloadPolicy;
+  isPerishable: boolean;
+  priority: string;
+  iconKey: string;
+  quantity: number;
+  status: ItemStatus;
+  locationNote: string | null;
+  remindCount: number;
+  updatedAt: string;
+};
+
+export type Stop = {
+  id: string;
+  tripId: string;
+  name: string;
+  stopType: string;
+  lat: number;
+  lng: number;
+  plannedDurationMin: number;
+  startedAt: string | null;
+  completedAt: string | null;
+  status: "ACTIVE" | "COMPLETED" | "PLANNED";
+};
+
+export type Memory = {
+  id: string;
+  content: string;
+  scope: "TRIP_ACTIVE" | "FAMILY_EPISODE";
+  similarity: number;
+  createdAt: string;
+  tags?: string[];
+};
+
+export type Alert = {
+  id: string;
+  tripId: string;
+  level: 1 | 2 | 3;
+  title: string;
+  message: string;
+  itemId?: string;
+  createdAt: string;
+};
+
+export type SessionInfo = {
+  tripId: string;
+  member: Member;
+  phase: PhaseT;
+};
+
+export type TripProgress = { done: number; total: number; percent: number };
+
+export type TripBundle = {
+  trip: Trip;
+  me: Pick<Member, "id" | "displayName" | "role" | "ageGroup">;
+  members: Member[];
+  items: Item[];
+  stops: Stop[];
+  progress: TripProgress;
+};

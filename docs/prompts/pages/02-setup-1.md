@@ -102,3 +102,13 @@ Primitif UI dasar (`Input`, `ToggleGroup`, `Button`) **bebas dipilih coding agen
 - **Satu Pintu Data:** panggilan suara hanya lewat `lib/api.ts` (`voiceSetupFill()` → `POST /api/voice`), berfungsi identik di mode `mock` maupun `live`.
 - **Degradasi Mulus:** izin mikrofon ditolak, perangkat tanpa WebGPU/Whisper, atau mode offline tidak pernah memblokir host mengetik manual dan melanjutkan wizard.
 - **Persistensi Aman:** `pb.setup` tidak dihapus saat unmount, `Escape`, atau reload; hanya dibersihkan di `/setup/4` setelah `POST /api/trips` sukses.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek validasi kosong & 41 karakter + pindah fokus ke field salah pertama, persistensi `pb.setup` lintas reload, `Prev` → `/`, `Next` → `/setup/2`, simulasi `POST /api/voice` dengan fake media stream Chrome, penolakan izin mic, mode `Offline`, `prefers-reduced-motion: reduce`, dan `0` console error).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (semua input/tombol ≥ 44px, `role="alert"` pada error inline, urutan `Tab`, kontras ≥ 4.5:1).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Kualitas rekaman mikrofon nyata & transkripsi `localWhisper` (WebGPU/WASM) di HP/Safari iOS:** uji otomatis memakai fake media stream & mock `POST /api/voice`; akurasi penangkapan suara asli dan kecepatan unduh/inferensi Whisper di perangkat fisik wajib dilaporkan ke user untuk uji manual.

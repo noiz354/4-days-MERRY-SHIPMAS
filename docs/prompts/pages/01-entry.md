@@ -123,3 +123,14 @@ Primitif UI dasar (`Button`, `Card`, `ToggleGroup`, `Dialog`/sheet) **bebas dipi
 - **Satu Pintu Data:** seluruh `fetch` lewat `lib/api.ts` (berfungsi di `mock` maupun `live`); tidak ada URL API keras di komponen.
 - **Degradasi Mulus:** bila WebGL2, Service Worker, atau `beforeinstallprompt` tidak tersedia, **Screen** tetap berjalan penuh tanpa error console.
 - **Kosakata Kanonik:** semua simbol, copy, dan catatan memakai istilah `GLOSSARY.md` (`Screen`, `Overlay`, `Trip`, `Phase`, `Power Feature`).
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & implementasi:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 3 CTA, toggle `EN`/`ID` + `<html lang>` + reload `pb.lang`, 1 request `GET /api/demo/trip` → `/trip`, **Overlay** gate resume + `Tab`/`Escape`, simulasi `Offline`, `prefers-reduced-motion: reduce`, `scrollWidth <= 360`, dan `0` console error).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (kontras ≥ 4.5:1, tinggi CTA ≥ 58px / kontrol ≥ 44px, urutan `Tab` + ring fokus `2px`, nol `transition-property: all`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Banner `beforeinstallprompt` (PWA Install):** event browser native tidak selalu terpicu di Chromium headless — pastikan wiring komponen terverifikasi di kode, lalu minta user uji manual di Chrome Android/desktop HTTPS.
+- **Kelancaran FPS & tampilan WebGL2 `shaderAmbience` di HP nyata:** uji otomatis cukup memastikan kanvas ter-render tanpa error dan berhenti saat `prefers-reduced-motion` / toggle `OFF`; kehalusan visual di layar HP dilaporkan sebagai `MANUAL-TEST-REQUIRED`.

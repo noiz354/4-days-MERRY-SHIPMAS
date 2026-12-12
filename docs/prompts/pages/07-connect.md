@@ -86,3 +86,14 @@ Primitif UI dasar (`Card`, `Switch`, `Button`) **bebas dipilih coding agent** (A
 - **Satu Pintu Data:** semua panggilan `GET /trips/:id`, `PATCH /connect`, `POST /push/subscribe`, dan SSE lewat `lib/api.ts`.
 - **Degradasi Mulus:** tanpa Telegram, Mi Band, Push, atau Web Bluetooth, host selalu bisa melanjutkan ke `/plan` memakai In-App Alert bawaan.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Power Feature`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek format `482 • 910` `tabular-nums`, klik `Salin kode` + toast, mutasi `PATCH /connect` + persistensi reload, fallback ramah saat `navigator.bluetooth` / Push tak tersedia tanpa error console, klik `Lewati dulu` → `/plan`, redirect `KID` → `/kid`, dan update status **Member** via SSE).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (semua toggle & tombol ≥ `44px`, `scrollWidth <= 360`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Pairing Web Bluetooth (`webBluetooth`) ke perangkat BLE fisik & getar nyata Telegram → Mi Band:** tidak dapat disimulasikan secara fisik di browser headless — pastikan jalur kode & fallback tak-didukung lulus otomatis, lalu laporkan pairing BLE + getar Mi Band nyata ke user untuk uji manual.
+- **Native Web Share Sheet di HP & izin Push Notification nyata di HTTPS mobile:** laporkan ke user untuk uji di perangkat fisik.

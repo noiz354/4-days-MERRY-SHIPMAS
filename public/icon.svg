@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Family Travel Co-Pilot">
+  <rect width="512" height="512" rx="112" fill="#F7F6F2"/>
+  <rect x="96" y="150" width="320" height="212" rx="28" fill="#FFFFFF" stroke="#948F86" stroke-width="6"/>
+  <rect x="128" y="186" width="116" height="16" rx="8" fill="#C2410C"/>
+  <rect x="128" y="222" width="220" height="14" rx="7" fill="#232325"/>
+  <rect x="128" y="252" width="164" height="14" rx="7" fill="#8C867B"/>
+  <rect x="128" y="300" width="256" height="36" rx="12" fill="#C2410C"/>
+  <circle cx="382" cy="112" r="34" fill="#FFF3EB"/>
+  <path d="M368 112l10 10 18-20" stroke="#9A3412" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

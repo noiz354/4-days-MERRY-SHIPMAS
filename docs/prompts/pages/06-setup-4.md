@@ -101,3 +101,13 @@ Primitif UI dasar (`Card`, `Badge`, `Button`) **bebas dipilih coding agent** (AD
 - **Satu Pintu Data:** semua panggilan (`weather`, `flashback`, `trips`) hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** kegagalan cuaca, TTS, atau CDN ikon `FluentEmoji` tidak pernah memblokir pembuatan **Trip**.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Flashback`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 0 request bila `isSetupComplete` false, tepat 2 request paralel `GET /weather` & `GET /flashback` saat lengkap, **Flashback** `81%` untuk `Lembang` vs Cold-Start bersih tanpa `%`/cerita untuk `Surabaya`, urutan kanonik `snacks`, toggle Telegram + `Lewati dulu`, double-click CTA hanya mengirim 1 `POST /api/trips`, `pb.session` tepat 3 kunci, pemulihan reload `404`/`401`, dan mode `Offline`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (kontras badge cuaca/flashback ≥ 4.5:1, `tabular-nums`, tombol ≥ `44px`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Kejelasan pemutaran suara cerita Flashback (TTS) di speaker fisik Safari iOS / Android:** uji otomatis memverifikasi trigger pemutar/API tanpa error; kualitas audio di speaker HP nyata dilaporkan sebagai `MANUAL-TEST-REQUIRED`.

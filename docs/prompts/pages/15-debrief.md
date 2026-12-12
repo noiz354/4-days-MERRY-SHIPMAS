@@ -89,3 +89,13 @@ Primitif UI dasar (`Card`, `Button`, `Tabs`) **bebas dipilih coding agent** (ADR
 - **Satu Pintu Data:** seluruh pembacaan debrief & simpan memori hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** tanpa koordinat atau saat offline → `<OfflineRouteSvg />`; tanpa koneksi Telegram → tombol bagikan menyediakan fallback salin ringkasan teks ke clipboard.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Stop`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `plan-design-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek `GET /api/trips/:tripId/debrief` menampilkan peta rute `#EA580C` tanpa error SSR, metrik `154 km`/`210 min`/`2 stops`/skor `87`, 3 item `Saved by Co-Pilot`, `Timeline`, 3 pembelajaran AI; pindah ke Tab `Analitik Lengkap` me-render `Gantt`, `Table` sortable, `ContributionGraph` gradasi oranye, dan `Calendar` 30 hari tanpa `scrollWidth > 360` dan `0` console error; klik `Use these learnings for next trip` mengisi `pb.setup` Step 1–2 lalu navigasi ke `/setup/3?from=debrief`; serta mode `Offline` menampilkan `<OfflineRouteSvg />`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (`tabular-nums`, ringkasan ARIA grafik, tabel/gantt bergulir di dalam wadahnya sendiri, `prefers-reduced-motion`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Pengiriman ringkasan ke grup Telegram nyata (`Bagikan ke Telegram`) & kelancaran zoom/pan peta tile di HP fisik:** uji otomatis memverifikasi fallback clipboard/request API & `<OfflineRouteSvg />`; pengiriman ke bot Telegram live + gestur peta sentuh dieskalasikan ke user.

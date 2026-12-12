@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* 12 visual tokens — STACK-CONTRACT §3 / DESIGN-SYSTEM §3. Do not add surface colours elsewhere. */
+:root {
+  --bg-canvas: #f7f6f2;
+  --surface-card: #ffffff;
+  --surface-card-border: #948f86;
+  --surface-card-shadow: #d4cfc5;
+  --border-input: #8c867b;
+  --hud-pill: #232325;
+  --accent-voice: #c2410c;
+  --accent-voice-soft: #fff3eb;
+  --accent-voice-soft-text: #9a3412;
+  --action-done: #157f54;
+  --action-later: #e6e5e0;
+  --action-later-text: #2d2d30;
+  --action-camera: #2c2c2e;
+  --alert-missing: #dc2626;
+  --warn-hitl: #b45309;
+  --info-weather: #0369a1;
+
+  --ink: #18181b;
+  --ink-muted: #57534e;
+
+  /* Bridge aliases so copied adopt/* components (shadcn-style tokens) inherit the 12 tokens. */
+  --background: var(--bg-canvas);
+  --foreground: var(--ink);
+  --card: var(--surface-card);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent-voice);
+  --primary-foreground: #ffffff;
+  --secondary: var(--action-later);
+  --secondary-foreground: var(--action-later-text);
+  --muted: #efede7;
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--accent-voice-soft);
+  --accent-foreground: var(--accent-voice-soft-text);
+  --destructive: var(--alert-missing);
+  --destructive-foreground: #ffffff;
+  --border: var(--border-input);
+  --input: var(--border-input);
+  --ring: var(--hud-pill);
+  --radius: 16px;
+}
+
+@theme inline {
+  --color-bg-canvas: var(--bg-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-border-input: var(--border-input);
+  --color-hud-pill: var(--hud-pill);
+  --color-accent-voice: var(--accent-voice);
+  --color-accent-voice-soft: var(--accent-voice-soft);
+  --color-action-done: var(--action-done);
+  --color-action-later: var(--action-later);
+  --color-action-camera: var(--action-camera);
+  --color-alert-missing: var(--alert-missing);
+  --color-warn-hitl: var(--warn-hitl);
+  --color-info-weather: var(--info-weather);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--hud-pill);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes pb-sheet-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pb-sheet-enter {
+  animation: pb-sheet-up 150ms ease-out;
+}
+
+.pb-backdrop-enter {
+  animation: pb-fade-in 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-sheet-enter,
+  .pb-backdrop-enter {
+    animation: pb-fade-in 1ms linear;
+  }
+}

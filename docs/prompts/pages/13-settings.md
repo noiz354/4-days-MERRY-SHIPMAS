@@ -85,3 +85,15 @@ Primitif UI dasar (`Switch`, `Button`, `Card`) **bebas dipilih coding agent** (A
 - **Satu Pintu Data:** seluruh mutasi koneksi, push subscribe, dan pemicu alert hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** setiap browser API (`bluetooth`, `wakeLock`, `setAppBadge`, `Notification`, `connection`) dicek keberadaannya sebelum dipanggil sehingga nol exception di Safari/Firefox/Chrome desktop maupun mobile.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Alert Level`, `Power Feature`, `Overlay`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 6 toggle **Power Feature** default `ON` di `pb.powerFeatures`, mematikan `onDeviceYolo` & `shaderAmbience` persisten lintas reload & efeknya terasa di `/` dan `/trip/vision`, tombol `Turn off all heavy features` mematikan keenamnya serentak, `Test Level 3 Alarm` memicu `POST /alerts/trigger` + `Level3AlarmOverlay`, guard API tak-didukung tanpa console error, toggle bahasa `EN`↔`ID`, `Leave current trip` menghapus `pb.session` → `/`, dan `KID` → `/kid`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (semua switch punya `aria-label`/label jelas, target sentuh ≥ `44×44 px`, `tabular-nums`, `scrollWidth <= 360`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Web Bluetooth (`webBluetooth`) pairing nyata & baca karakteristik baterai perangkat BLE fisik:** wajib uji manual oleh user di Chrome Android/desktop dengan perangkat BLE asli.
+- **Web Push (`webPush`) VAPID end-to-end, App Badge ikon home screen, Panduan Brave, & iOS Add-to-Home-Screen:** tidak bisa diuji penuh di browser headless; laporkan ke user beserta langkah uji HTTPS di perangkat nyata.
+- **Telegram `Test Getar Sekarang` → Xiaomi Mi Band fisik & Screen Wake Lock jangka panjang:** wajib uji manual oleh user.

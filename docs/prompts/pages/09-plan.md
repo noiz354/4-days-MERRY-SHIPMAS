@@ -105,3 +105,13 @@ Primitif UI dasar (`Card`, `Input`, `Select`, `Button`, `Badge`) **bebas dipilih
 - **Satu Pintu Data:** semua mutasi draft & SSE hanya lewat `lib/api.ts`.
 - **Degradasi Mulus:** bila AI brain-dump atau mikrofon gagal, input tambah manual 1 baris tetap bekerja penuh tanpa hambatan.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Zone`, `Offload Policy`, `Screen` sesuai `GLOSSARY.md`.
+
+## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+
+Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+- **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
+- **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 4 guard mount: tanpa sesi → `/`, `KID` → `/kid`, `PRE_DEPARTURE` → `/trip`, `COMPLETED` → `/debrief`; `POST /plan/generate` menghasilkan hitungan tepat 5 tab `6 / 5 / 5 / 4 / 1` + pemulihan `409 ALREADY_GENERATED`; Brain-Dump `"colokan dan popok bayi"` menaikkan total `10 → 12`; single-field optimistic `PATCH` + revert saat gagal; batas kuantitas `1–99`; konfirmasi hapus inline 2 langkah → `204`; sinkronisasi SSE 2 tab + handoff toast; dan `Mulai Packing` → `PRE_DEPARTURE` → `/trip`).
+- **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (`role="tablist"`/`role="tab"`/`role="progressbar"`, semua tombol `-/+`/hapus ≥ `44×44 px`, `scrollWidth <= 360`).
+
+**Eskalasi Uji Manual (`MANUAL-TEST-REQUIRED` — langsung beri tahu user bila tidak bisa diuji otomatis):**
+- **Voice Brain-Dump dari ucapan bebas multi-barang di mikrofon HP fisik (termasuk mode offline `localWhisper`):** uji otomatis memverifikasi payload teks/fake-audio ke `/plan/brain-dump`; pengucapan alami di HP nyata dilaporkan sebagai `MANUAL-TEST-REQUIRED`.
