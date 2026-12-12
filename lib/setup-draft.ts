@@ -106,6 +106,17 @@ function stop(value: unknown): SetupStop | null {
   return result;
 }
 
+/** Keep map coordinates while the typed name is unchanged. */
+export function namedPlace(
+  name: string,
+  previous: SetupPlace | null,
+): SetupPlace | null {
+  const trimmed = name.trim();
+  if (!trimmed) return null;
+  if (previous?.name === trimmed) return previous;
+  return { name: trimmed };
+}
+
 function member(value: unknown): SetupMember | null {
   if (!isRecord(value) || typeof value.displayName !== "string") return null;
   const ageGroup = AGE_GROUPS.find((group) => group === value.ageGroup) ?? "ADULT";
@@ -357,6 +368,39 @@ export function computeDurationDays(
     checkout.getDate(),
   );
   return Math.round((end - start) / 86_400_000) + 1;
+}
+
+export type Step3Initial = {
+  familyName: string;
+  memberCount: number;
+  origin: SetupPlace | null;
+  destination: SetupPlace | null;
+  stops: SetupStop[];
+  distanceKm: number;
+  originName: string;
+  destinationName: string;
+  departureAt: string;
+  checkoutAt: string;
+  vehicle: VehicleType;
+};
+
+/** Seed Step 3 from `pb.setup`; a debrief entry drops the old destination. */
+export function readStep3Initial(fromDebrief: boolean): Step3Initial {
+  const draft = loadDraft();
+  const schedule = defaultSchedule();
+  return {
+    familyName: draft.familyName || draft.displayName,
+    memberCount: draft.members.length,
+    origin: draft.origin,
+    destination: fromDebrief ? null : draft.destination,
+    stops: fromDebrief ? [] : draft.stops,
+    distanceKm: fromDebrief ? 0 : draft.distanceKm,
+    originName: draft.origin?.name ?? "",
+    destinationName: fromDebrief ? "" : (draft.destination?.name ?? ""),
+    departureAt: draft.departureAt || schedule.departureAt,
+    checkoutAt: draft.checkoutAt || schedule.checkoutAt,
+    vehicle: isVehicleType(draft.vehicleType) ? draft.vehicleType : "MPV",
+  };
 }
 
 export type Step3Field =
