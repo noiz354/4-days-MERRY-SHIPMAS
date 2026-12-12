@@ -1,0 +1,179 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
+import { useRouter } from "next/navigation";
+import { api, ApiError, type TripLookup } from "@/lib/api";
+import { resolveJoinRedirect } from "@/lib/join-utils";
+import { saveSession } from "@/lib/session";
+import { normalizeTripCode } from "@/lib/trip-code";
+import { useOnlineStatus } from "@/lib/use-online-status";
+
+export type JoinLookup =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; trip: TripLookup }
+  | { status: "code-error" }
+  | { status: "network" };
+
+export type UseJoinFlow = {
+  code: string;
+  memberId: string | null;
+  lookup: JoinLookup;
+  joining: boolean;
+  memberError: boolean;
+  online: boolean;
+  otpRef: RefObject<HTMLInputElement | null>;
+  onCodeChange: (next: string) => void;
+  selectMember: (id: string) => void;
+  join: () => void;
+  retry: () => void;
+};
+
+const subscribeLocation = (): (() => void) => () => undefined;
+
+/** `?join=` is an external store: SSR/hydration read `""`, then the URL wins. */
+const readJoinQuery = (): string =>
+  normalizeTripCode(new URLSearchParams(window.location.search).get("join") ?? "");
+
+/**
+ * `/join` side effects: `?join=` mount read, one lookup per 6-digit code,
+ * offline → online auto-lookup, focus reset on `CODE_NOT_FOUND`, join guard.
+ */
+export function useJoinFlow(): UseJoinFlow {
+  const router = useRouter();
+  const online = useOnlineStatus();
+  const otpRef = useRef<HTMLInputElement | null>(null);
+  const lastLookupRef = useRef<string | null>(null);
+  const joinRef = useRef(false);
+  const mountedRef = useRef(true);
+  const queryCode = useSyncExternalStore(subscribeLocation, readJoinQuery, () => "");
+  const [editedCode, setEditedCode] = useState<string | null>(null);
+  const code = editedCode ?? queryCode;
+  const [memberId, setMemberId] = useState<string | null>(null);
+  const [lookup, setLookup] = useState<JoinLookup>({ status: "idle" });
+  const [joining, setJoining] = useState(false);
+  const [memberError, setMemberError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const focusCodeStart = useCallback(() => {
+    requestAnimationFrame(() => {
+      const input = otpRef.current;
+      if (!input) return;
+      input.focus();
+      input.setSelectionRange(0, 0);
+    });
+  }, []);
+
+  useEffect(() => {
+    otpRef.current?.focus();
+  }, []);
+
+  const lookupCode = useCallback(
+    (value: string) => {
+      lastLookupRef.current = value;
+      setMemberId(null);
+      setLookup({ status: "loading" });
+      void api.getTripByCode(value).then(
+        (trip) => {
+          if (!mountedRef.current || lastLookupRef.current !== value) return;
+          setLookup({ status: "ready", trip });
+        },
+        (error: unknown) => {
+          if (!mountedRef.current || lastLookupRef.current !== value) return;
+          if (error instanceof ApiError && error.code === "CODE_NOT_FOUND") {
+            setLookup({ status: "code-error" });
+            focusCodeStart();
+            return;
+          }
+          setLookup({ status: "network" });
+        },
+      );
+    },
+    [focusCodeStart],
+  );
+
+  useEffect(() => {
+    if (code.length < 6) {
+      lastLookupRef.current = null;
+      return;
+    }
+    if (!online || code === lastLookupRef.current) return;
+    lookupCode(code);
+  }, [attempt, code, lookupCode, online]);
+
+  const onCodeChange = useCallback((next: string) => {
+    const digits = normalizeTripCode(next);
+    setEditedCode(digits);
+    setMemberId(null);
+    setMemberError(false);
+    if (digits.length < 6) {
+      lastLookupRef.current = null;
+      setLookup({ status: "idle" });
+    }
+  }, []);
+  const selectMember = useCallback((id: string) => {
+    setMemberId(id);
+    setMemberError(false);
+  }, []);
+
+  const join = useCallback(() => {
+    if (!online || !memberId || joinRef.current) return;
+    joinRef.current = true;
+    setJoining(true);
+    setMemberError(false);
+    void api.joinTrip({ code, memberId }).then(
+        (result) => {
+          saveSession({ tripId: result.tripId, code, token: result.token });
+          router.replace(
+            resolveJoinRedirect(result.member.ageGroup, result.phase),
+          );
+        },
+        (error: unknown) => {
+          if (!mountedRef.current) return;
+          if (error instanceof ApiError && error.code === "MEMBER_NOT_FOUND") {
+            setMemberError(true);
+            setMemberId(null);
+            return;
+          }
+          setLookup({ status: "network" });
+        },
+      )
+      .finally(() => {
+        joinRef.current = false;
+        if (mountedRef.current) setJoining(false);
+      });
+  }, [code, memberId, online, router]);
+
+  const retry = useCallback(() => {
+    if (!online) return;
+    lastLookupRef.current = null;
+    setLookup({ status: "loading" });
+    setAttempt((value) => value + 1);
+  }, [online]);
+
+  return {
+    code,
+    memberId,
+    lookup,
+    joining,
+    memberError,
+    online,
+    otpRef,
+    onCodeChange,
+    selectMember,
+    join,
+    retry,
+  };
+}

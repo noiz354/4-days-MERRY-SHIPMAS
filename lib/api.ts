@@ -1,6 +1,15 @@
 import { readSession, saveSession } from "@/lib/session";
 import type { VoiceDraft } from "@/lib/setup-draft";
-import type { Item, SessionInfo, Stop, TripBundle } from "@/lib/types";
+import type {
+  AgeGroup,
+  Item,
+  Member,
+  PhaseT,
+  Place,
+  SessionInfo,
+  Stop,
+  TripBundle,
+} from "@/lib/types";
 
 /**
  * Single door to the network (STACK-CONTRACT §5).
@@ -116,6 +125,33 @@ export type NewStopInput = {
   plannedDurationMin?: number;
 };
 
+export type TripLookupMember = {
+  id: string;
+  displayName: string;
+  role: string;
+  ageGroup: AgeGroup;
+};
+
+/** `GET /api/trips/by-code/:code` — public roster preview, no token yet. */
+export type TripLookup = {
+  tripId: string;
+  code: string;
+  phase: PhaseT;
+  origin: Place;
+  destination: Place;
+  members: TripLookupMember[];
+};
+
+export type JoinTripInput = { code: string; memberId: string };
+
+/** `POST /api/trips/join` — the token this Member's phone keeps. */
+export type JoinResult = {
+  tripId: string;
+  token: string;
+  member: Member;
+  phase: PhaseT;
+};
+
 export type ConnectPatch = { telegram?: boolean; miband?: boolean };
 
 export type ConnectFlags = { telegram: boolean; miband: boolean };
@@ -156,6 +192,23 @@ export const api = {
   /** GET /api/trips/:tripId — trip, roster, items, stops, progress. */
   getTrip(tripId: string): Promise<TripBundle> {
     return request<TripBundle>(`/api/trips/${tripId}`);
+  },
+
+  /** GET /api/trips/by-code/:code — public; the code is always a string. */
+  getTripByCode(code: string): Promise<TripLookup> {
+    return request<TripLookup>(
+      `/api/trips/by-code/${encodeURIComponent(code)}`,
+      { auth: false },
+    );
+  },
+
+  /** POST /api/trips/join — public; returns this Member's session token. */
+  joinTrip(input: JoinTripInput): Promise<JoinResult> {
+    return request<JoinResult>("/api/trips/join", {
+      method: "POST",
+      body: input,
+      auth: false,
+    });
   },
 
   /** GET /api/weather — deterministic route weather, no auth. */

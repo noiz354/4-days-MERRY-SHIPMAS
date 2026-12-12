@@ -163,6 +163,18 @@ type Dict = {
   connectSaveFailed: string;
   connectNeedsInternet: string;
   offlineToggleNote: string;
+  joinTitle: string;
+  joinSubtitle: string;
+  joinIdentityTitle: string;
+  joinCodeLabel: string;
+  joinCta: string;
+  joinBusy: string;
+  joinCodeNotFound: string;
+  joinMemberNotFound: string;
+  joinNetworkError: string;
+  joinStep: string;
+  joinOffline: string;
+  joinBack: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -330,6 +342,19 @@ export const DICT: Record<Lang, Dict> = {
     connectNeedsInternet: "Needs internet. The code above still works.",
     offlineToggleNote:
       "Toggles need internet. Your cached code and In-App Alert still work.",
+    joinTitle: "Join a family trip",
+    joinSubtitle: "Enter the 6-digit code from the trip host.",
+    joinIdentityTitle: "Who are you in this family?",
+    joinCodeLabel: "6-digit trip code",
+    joinCta: "Join Trip",
+    joinBusy: "Joining…",
+    joinCodeNotFound:
+      "Code not found. Ask the host for the latest 6-digit code.",
+    joinMemberNotFound: "That person left the trip. Pick another name.",
+    joinNetworkError: "Couldn't reach the trip. Try again.",
+    joinStep: "Step {step} of 8",
+    joinOffline: "Connect to the internet to join this trip.",
+    joinBack: "Back",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -494,6 +519,20 @@ export const DICT: Record<Lang, Dict> = {
     connectNeedsInternet: "Butuh internet. Kode di atas tetap bisa dipakai.",
     offlineToggleNote:
       "Sakelar butuh internet. Kode cache dan In-App Alert tetap jalan.",
+    joinTitle: "Gabung perjalanan keluarga",
+    joinSubtitle: "Masukkan kode 6 digit dari host perjalanan.",
+    joinIdentityTitle: "Siapa kamu di keluarga ini?",
+    joinCodeLabel: "Kode perjalanan 6 digit",
+    joinCta: "Gabung Perjalanan",
+    joinBusy: "Bergabung…",
+    joinCodeNotFound:
+      "Kode tidak ditemukan. Minta kode 6 digit terbaru ke host.",
+    joinMemberNotFound:
+      "Anggota itu sudah keluar dari trip. Pilih nama lain.",
+    joinNetworkError: "Gagal menghubungi trip. Coba lagi.",
+    joinStep: "Langkah {step} dari 8",
+    joinOffline: "Hubungkan ke internet untuk bergabung dengan perjalanan ini.",
+    joinBack: "Kembali",
   },
 };
 
