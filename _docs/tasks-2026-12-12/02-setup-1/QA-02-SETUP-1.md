@@ -1,83 +1,72 @@
-# QA — 02 Setup Step 1 (`/setup/1`)
+# QA — 02 Onboarding Step 1 (`/setup/1`)
 
-Tanggal: 2026-12-12
-Brief: `docs/prompts/pages/02-setup-1.md`
-Build: Next 16.5.1 (webpack) · viewport 360×740 · EN + ID
-Target: `http://172.24.20.69:3917/setup/1` (WSL dev) + mock `http://172.24.20.69:4001`
-Metode: Chrome CDP 9227 (Windows) + fake media device, evaluasi DOM langsung, axe-core 4.x, bukan hanya unit test.
+Tanggal: 2026-12-12 · Brief: `docs/prompts/pages/02-setup-1.md`
+Build diverifikasi: produksi `next build` (Next 16.5.1, webpack, SW Serwist aktif) + dev untuk iterasi.
+Viewport: `360×740` DPR 2 (Chrome Windows via CDP 9227; fake media device).
+Server: mock `http://172.24.20.69:4001`, app `http://172.24.20.69:3917`.
 
-## Ringkasan verdict
+## Ringkasan
 
 | Kategori | Hasil |
 |---|---|
-| Acceptance Criteria | 8 PASS · 1 BLOCKED (`AC8` navigasi offline) |
-| Gate statis | typecheck 0 · deps:check 0 · lint 0 · build 0 |
-| axe-core (WCAG 2.0/2.1/2.2 A+AA) | 0 violations |
-| Console error aplikasi | 0 (hanya info React/HMR; 404 `/setup/2` berasal dari route yang belum ada) |
-| Temuan baru | 1 layout/a11y (install banner menutup `Prev`/`Next`) |
+| Acceptance Criteria | **9 / 9 PASS** (AC6/AC7 dengan fake mic + mock API; AC8 di build produksi dengan SW) |
+| Gate statis | typecheck 0 · deps 0 · lint 0 · build 0 |
+| Console (load online) | 0 error |
+| Layout F1 (install banner) | **FIXED** — nav 24 px di atas banner |
+| MANUAL-TEST-REQUIRED | kualitas mic nyata + `localWhisper` WebGPU di iOS/Safari |
+
+## Perubahan pada sesi ini
+
+| File | Perubahan |
+|---|---|
+| `components/InstallBanner.tsx` | root banner diberi `data-install-banner` |
+| `app/globals.css` | `body:has([data-install-banner]) main { padding-bottom: calc(168px + env(safe-area-inset-bottom)) }` |
+| `app/setup/2/page.tsx` | placeholder 33 baris agar AC5/AC8 punya tujuan navigasi; brief 03 menggantikannya |
 
 ## Acceptance Criteria
 
-| AC | Status | Bukti |
+| AC | Verdict | Bukti langsung |
 |---|---|---|
-| 1. Stepper + default role + console bersih | PASS | Header `1 / 4`, 4 batang, batang 1 `rgb(194, 65, 12)`, tombol `Dad` `aria-pressed="true"`; console 0 error (2 info + 1 log). |
-| 2. `Prev` → `/` | PASS | Klik `Prev`; `location.pathname` = `/`. |
-| 3. Dua field kosong → 2 alert + fokus field 1 | PASS | `[role=alert]` = `["Enter a name.","Enter a name."]`; URL tetap `/setup/1`; `document.activeElement.id = setup-family-name`. |
-| 4. 41 karakter → hanya error maksimum + fokus | PASS | Satu alert `Use 40 characters or fewer.`; fokus `setup-family-name`; nilai field 2 tetap valid. |
-| 5. Valid → `/setup/2` + `pb.setup` + restore | PASS | Klik nyata (setelah banner ditutup) → `/setup/2`; `pb.setup` = `{familyName:"Keluarga Pratama",displayName:"Ayah",role:"ayah",lastStep:1}`; reload memulihkan kedua field + `Dad` terpilih. |
-| 6. PTT → waveform + **1** `POST /api/voice` + isi draft + toast | PASS | Fake media device: label `Listening… release to fill 0:01`, 9 bar (tinggi 14–22px saat bicara, 6px saat senyap), tepat 1 request `POST http://172.24.20.69:4001/api/voice [200]`; field `Keluarga Pratama`/`Ayah`/`Dad`; members 2 (Ibu ADULT, Anak KID `mabuk-darat`), Jakarta→Lembang, `MPV`, snacks `["susu","buah","snack_gurih"]`; toast `Voice filled your trip details. Change anything you like.`; state `Filling…` menampilkan `disabled=true` + `aria-busy`. Keyboard `Space` juga menghasilkan 1 POST + fill. |
-| 7. Izin mic ditolak → toast, input manual tetap jalan | PASS | `getUserMedia` reject `NotAllowedError` → toast `Microphone blocked. You can type your details below.`; tombol kembali idle; isi manual + `Next` → `/setup/2`. |
-| 8. Offline: draft tersimpan + `Next` → `/setup/2` | BLOCKED (sebagian PASS) | `Offline — saved on this phone` tampil, `navigator.onLine=false`, isian manual tersimpan (`pb.setup.familyName="Keluarga Offline"`) dan pulih setelah reload. Navigasi ke `/setup/2` tidak dapat diuji: route `/setup/2` masih 404 (brief 03) dan service worker dev OFF, sehingga RSC fetch offline gagal. |
-| 9. 360×740 tanpa h-scroll, target ≥44, Tab logis, ring 2px, tanpa `transition-all` | PASS | `scrollWidth=360`; 0 kontrol <44px; urutan Tab: family → display → Dad → Mom → Other adult → voice → Prev → Next; ring `box-shadow` 2px (`rgb(35,35,37)`); 0 elemen dengan `transition-property: all` + durasi > 0; `prefers-reduced-motion: reduce` → durasi transisi `0.01ms` dan waveform statis. |
+| 1. Stepper + default role + console bersih | PASS | Header `1 / 4`; 4 batang; batang 1 `rgb(194, 65, 12)`; `aria-pressed="true"` pada `Dad`; console 0 error (produksi, load online). |
+| 2. `Prev` → `/` | PASS | Klik `Prev`, settle → `location.pathname = "/"`, h1 entry ID. |
+| 3. Dua field kosong → 2 alert + fokus field 1 | PASS | `[role=alert] = ["Isi nama.","Isi nama."]`; path tetap `/setup/1`; `document.activeElement.id = setup-family-name`; `aria-invalid` di kedua input. |
+| 4. 41 karakter → hanya error maksimum + fokus | PASS | Satu alert `Maksimal 40 karakter.`; fokus `setup-family-name`; field 2 tetap `Ayah`. |
+| 5. Valid → `/setup/2` + `pb.setup` + restore | PASS | Klik nyata `Next` → `/setup/2`; `pb.setup` berisi `familyName`, `displayName`, `role:"ayah"`, `lastStep:1`; reload `/setup/1` memulihkan nilai + `Ayah` terpilih. |
+| 6. PTT → waveform + 1 `POST /api/voice` + draft + toast | PASS | Recording: label `Mendengarkan… lepas untuk isi`, 9 bar 19–24 px, timer `0:04`; tepat 1 `POST /api/voice [200]` (reqid 678, produksi); draft → `Keluarga Pratama`/`Ayah`/`ayah` + members 2, Jakarta→Lembang, `MPV`, snacks `susu/buah/snack_gurih`; toast sukses ID tampil. |
+| 7. Mic ditolak → toast, input manual jalan | PASS | `getUserMedia` reject `NotAllowedError` → toast `Izin mikrofon ditolak. Isi manual di bawah.`; input tetap bisa diisi (`Keluarga Manual`); tombol kembali idle. |
+| 8. Offline → draft tersimpan + `Next` → `/setup/2` tanpa error | PASS | Build produksi + SW mengontrol. Context terisolasi (storage/cache kosong): isi `Keluarga Dingin`, emulate Offline (`navigator.onLine=false`), klik `Next` → `location.pathname="/setup/2"`, h1 `Who is coming along?`, RSC `GET /setup/2?_rsc=… [200]`, `pb.setup` tersimpan. Satu-satunya console error = request injeksi Kaspersky (`gc.kis.v2.scr.kaspersky-labs.com`, `ERR_INTERNET_DISCONNECTED`), bukan resource aplikasi. |
+| 9. `360×740`: no h-scroll, target ≥44, Tab logis, ring 2px, tanpa `transition-all` | PASS | `scrollWidth=360=innerWidth`; 0 kontrol <44 px; Tab: family → display → Ayah → Ibu → Dewasa Lainnya → voice → Prev → Next; `:focus-visible` true, ring `#232325` 2 px + offset 2 px; 0 elemen `transition-property:all`; `prefers-reduced-motion: reduce` → durasi `1e-05s`, bar waveform statis `11px` (2 sampel sama). |
 
-## Temuan
+## Screenshot (semua > 64 KB, diperiksa visual)
 
-### F1 — Install banner menutup baris `Prev`/`Next` (MEDIUM, WCAG 2.4.11)
+| File | State |
+|---|---|
+| `docs/qa-screenshots/02-setup-1/01-ideal-en.png` | ideal EN, Next aktif, nav terlihat |
+| `docs/qa-screenshots/02-setup-1/02-ideal-id.png` | ideal ID (`Nama kamu dan keluarga`, `Ayah/Ibu/Dewasa Lainnya`) |
+| `docs/qa-screenshots/02-setup-1/03-active-or-loading.png` | recording: waveform 9 bar + timer |
+| `docs/qa-screenshots/02-setup-1/04-error-state.png` | dua error inline + ring fokus di field pertama |
+| `docs/qa-screenshots/02-setup-1/05-offline-state.png` | banner `Mode Offline — tersimpan di HP ini`, input bisa diisi |
+| `docs/qa-screenshots/02-setup-1/06-empty-or-overlay.png` | empty + install banner; nav tetap 24 px di atas banner (F1) |
+| `docs/qa-screenshots/02-setup-1/07-mic-denied.png` | toast izin ditolak + input manual terisi |
+| `docs/qa-screenshots/02-setup-1/08-focus-ring.png` | ring fokus keyboard 2 px pada field nama keluarga |
 
-`components/InstallBanner.tsx` fixed `bottom-4` setinggi ~104px. Pada 360×740 ia menutupi seluruh baris navigasi (`y≈620–724`), sehingga `Next` tidak terlihat/terklik sampai banner ditutup lewat `Dismiss`. `StepShell` hanya memberi `pb-24px` sesuai brief. Ini komponen global di luar file brief, jadi tidak diubah; rekomendasi: beri ruang bawah kondisional saat `beforeinstallprompt` tampil, atau pindahkan banner di atas nav.
-Bukti: `/tmp/opencode/setup1-ideal.png`, `/tmp/opencode/setup1-recording.png`.
-Dampak uji: klik `Next` pada AC5 harus lewat klik nyata setelah `Dismiss`; test berbasis JS yang menembus overlay tidak dihitung sebagai bukti klik.
+## Gate statis
 
-### F2 — `/setup/2` belum ada (BLOCKED dependency)
-
-`GET /setup/2` = 404 (console error hanya dari ini). Semua AC yang berhenti di URL `/setup/2` tetap lulus karena URL berubah, tetapi isi halaman tujuan tidak dapat dinilai. AC8 offline menunggu brief 03 + service worker.
-
-## Audit a11y & UI
-
-- axe-core pada `/setup/1` (state ideal): 0 violations untuk `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`.
-- Semua input punya `<label for>`; error `role="alert"` + `aria-describedby` + `aria-invalid`; fokus pindah ke field salah pertama.
-- Grup peran `role="group"` berlabel, tombol `aria-pressed`; target 56px.
-- Teks input 16px (mencegah zoom iOS); kontras teks/latar lolos axe.
-- `prefers-reduced-motion` mematikan animasi waveform/transisi (0.01ms); tidak ada `transition-all` aktif.
-- Copy EN/ID diverifikasi: `Nama kamu dan keluarga`, `Nama keluarga`, `Nama kamu`, `Ayah/Ibu/Dewasa Lainnya`; `html lang="id"` saat `pb.lang=id`.
-- Tidak ada h-scroll; safe-area bawah terpasang.
-
-## Perintah & hasil
-
-| Perintah | Exit | Catatan |
+| Perintah | Exit | Waktu |
 |---|---|---|
-| `npm run typecheck` | 0 | `tsc --noEmit` |
-| `npm run deps:check` | 0 | 38 modul, 68 dependency, no violations |
-| `npm run lint` | 0 | 1 warning pre-existing `mock/server.mjs:164 memoriesOf` unused |
-| `npm run build` | 0 | compiled 23.3s, TypeScript 2.0s, 7 static pages, `/setup/1` static |
-| axe-core di halaman | 0 violations | via CDP `axe.run()` |
+| `npx tsc --noEmit --extendedDiagnostics` | 0 | total 1.78 s (wall 2.11 s) |
+| `npm run deps:check` | 0 | 39 modul, 68 dependency, 0 violation |
+| `npm run lint` | 0 | 1 warning pre-existing `mock/server.mjs:164 memoriesOf` |
+| `npm run build` | 0 | compiled 2.6 s, TypeScript 1.9 s, 8 static pages, `/setup/1` + `/setup/2` static, SW ter-bundle |
 
-## MANUAL-TEST-REQUIRED
+## MANUAL-TEST-REQUIRED (bukan AC otomatis)
 
-1. **Kualitas mic nyata + localWhisper (iOS/Safari, WebGPU/WASM)** — otomatis hanya memakai fake media device. Langkah: buka `/setup/1` di iPhone, tahan `Hold to fill by voice`, ucapkan "Keluarga Pratama, saya Ayah", lepas; cek transcript/draft terisi dan waktu inferensi.
-2. **Navigasi offline AC8** — setelah brief 03 ada: buka `/setup/1` online, DevTools → Offline, isi manual, klik `Next`; harapkan `/setup/2` tampil dari cache SW tanpa error.
-3. **Install banner di perangkat nyata** — buka 360×740, cek apakah banner menutupi nav; jika ya, tutup dan catat perilaku.
-
-## Lampiran — perbaikan Chrome CDP di Windows
-
-Mic diblokir karena `http://172.24.20.69:3917` bukan secure context. Tambahkan flag saat launch:
-
-```powershell
-"--unsafely-treat-insecure-origin-as-secure=http://172.24.20.69:3917"
-```
-
-Matikan semua `chrome.exe` dulu, lalu jalankan ulang dengan `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream`. Jika masih `Block`, reset site permission di `chrome://settings/content/siteDetails?site=http%3A%2F%2F172.24.20.69%3A3917` atau hapus `C:\chrome-cdp`.
+1. **(a)** Kualitas rekaman mikrofon nyata + transkripsi `localWhisper` (WebGPU/WASM) di iPhone/Safari. **(b)** Otomatis hanya memakai fake media device + mock `POST /api/voice`; WebGPU iOS tidak tersedia headless. **(c)** Buka `http://<ip>:3917/setup/1` di iPhone, tahan tombol suara, ucapkan "Keluarga Pratama, saya Ayah", lepas. **(d)** Draft terisi, toast sukses, waktu inferensi/unduh model tercatat.
+2. **(a)** Native install prompt/`beforeinstallprompt` di perangkat nyata. **(b)** Event ini tidak bisa dipicu deterministik headless. **(c)** Buka di Android Chrome, cek banner tidak menutup `Prev`/`Next`. **(d)** Banner tampil dan nav tetap terklik.
 
 ## Catatan lingkungan
 
-Dev server dijalankan sementara dengan `NEXT_PUBLIC_API_BASE=http://172.24.20.69:4001` karena Chrome Windows tidak bisa menjangkau `localhost:4001` milik WSL. Nilai ini tidak di-commit; default kode tetap `http://localhost:4001`.
+- `.env.local` (gitignored) berisi `DEV_ORIGIN=172.24.20.69`, `NEXT_PUBLIC_API_BASE=http://172.24.20.69:4001`, `NEXT_PUBLIC_API_MODE=mock`.
+- Chrome Windows: CDP 9227 di-bridge `socat` ke `172.24.16.1:9227`; app diuji di port `3917` agar flag secure-origin mic yang sudah ada berlaku.
+- Server produksi `npx next start -p 3917` dan mock `:4001` masih berjalan untuk walkthrough.
+- `localWhisper` worker belum diimplementasikan (shortcut di `useVoiceFill`): offline menampilkan toast `voiceOffline` dan input manual tetap aktif. Tidak ada AC yang menguji worker.

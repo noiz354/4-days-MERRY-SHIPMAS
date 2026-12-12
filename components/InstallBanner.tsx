@@ -47,7 +47,10 @@ export function InstallBanner() {
   if (!showPrompt) return null;
 
   return (
-    <div className="fixed inset-x-6 bottom-4 z-40 mx-auto max-w-[432px] pb-[env(safe-area-inset-bottom)]">
+    <div
+      data-install-banner
+      className="fixed inset-x-6 bottom-4 z-40 mx-auto max-w-[432px] pb-[env(safe-area-inset-bottom)]"
+    >
       <div className="flex items-center gap-3 rounded-[16px] border border-[#948F86]/40 bg-surface-card p-4 shadow-[0_6px_0_0_#D4CFC5,0_12px_24px_rgba(24,24,27,0.06)]">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-voice-soft">
           <Download aria-hidden className="size-5 text-[#9A3412]" strokeWidth={2.5} />

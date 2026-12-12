@@ -149,3 +149,8 @@
     animation: pb-fade-in 1ms linear;
   }
 }
+
+/* Keep fixed bottom actions (wizard Prev/Next) clickable while the install banner shows. */
+body:has([data-install-banner]) main {
+  padding-bottom: calc(168px + env(safe-area-inset-bottom));
+}
