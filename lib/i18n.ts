@@ -336,6 +336,27 @@ type Dict = {
   familyRoleBadgeAyah: string;
   familyRoleBadgeIbu: string;
   familyRoleBadgeAnak: string;
+  alertL3Badge: string;
+  alertL3Title: string;
+  alertL3Body: string;
+  alertL3Item: string;
+  alertL3Owner: string;
+  alertL3Place: string;
+  alertL3Cta: string;
+  alertMute: string;
+  alertMutedNote: string;
+  alertSoundToggle: string;
+  alertL2Title: string;
+  alertL2Item: string;
+  alertGotIt: string;
+  alertMiBandSim: string;
+  alertL1Title: string;
+  demoTitle: string;
+  demoClose: string;
+  demoPhoenixOpen: string;
+  demoPhoenixUnset: string;
+  demoReset: string;
+  demoResetDone: string;
 };
 
 export const DICT: Record<Lang, Dict> = {
@@ -680,6 +701,28 @@ export const DICT: Record<Lang, Dict> = {
     familyRoleBadgeAyah: "Driver",
     familyRoleBadgeIbu: "Co-pilot",
     familyRoleBadgeAnak: "Fun passenger",
+    alertL3Badge: "CRITICAL ALERT — T-5m",
+    alertL3Title: "Critical item may be left behind",
+    alertL3Body: "Charger HP milik Ayah masih di jok tengah.",
+    alertL3Item: "Charger HP",
+    alertL3Owner: "Owner: Ayah",
+    alertL3Place: "Last seen: middle seat",
+    alertL3Cta: "I'M AWAKE — CHECK NOW",
+    alertMute: "Pause / Mute",
+    alertMutedNote: "Sound and vibration paused. The alert stays until you check.",
+    alertSoundToggle: "Sound / Mute",
+    alertL2Title: "T-15m check-out prep",
+    alertL2Item: "Check-out prep",
+    alertGotIt: "Got it",
+    alertMiBandSim:
+      "Mi Band alert (in-app simulation — connect Telegram in Settings)",
+    alertL1Title: "Weather & trip rhythm",
+    demoTitle: "Demo Controls",
+    demoClose: "Close demo controls",
+    demoPhoenixOpen: "Open Arize Phoenix traces",
+    demoPhoenixUnset: "Phoenix traces: set NEXT_PUBLIC_PHOENIX_URL",
+    demoReset: "Reset demo",
+    demoResetDone: "Demo trip reset.",
   },
   id: {
     title: "Perjalanan keluarga, satu kartu sekali waktu.",
@@ -1022,6 +1065,28 @@ export const DICT: Record<Lang, Dict> = {
     familyRoleBadgeAyah: "Sopir",
     familyRoleBadgeIbu: "Pendamping",
     familyRoleBadgeAnak: "Penumpang seru",
+    alertL3Badge: "PERINGATAN KRITIS — T-5m",
+    alertL3Title: "Barang kritis mungkin tertinggal",
+    alertL3Body: "Charger HP milik Ayah masih di jok tengah.",
+    alertL3Item: "Charger HP",
+    alertL3Owner: "Milik Ayah",
+    alertL3Place: "Terakhir di: jok tengah",
+    alertL3Cta: "SAYA SADAR — CEK SEKARANG",
+    alertMute: "Jeda / Bisukan",
+    alertMutedNote: "Suara dan getar dijeda. Peringatan tetap ada sampai kamu cek.",
+    alertSoundToggle: "Bunyikan / Bisukan",
+    alertL2Title: "Persiapan check-out T-15m",
+    alertL2Item: "Persiapan check-out",
+    alertGotIt: "Mengerti",
+    alertMiBandSim:
+      "Getar Mi Band (simulasi in-app — hubungkan Telegram di Pengaturan)",
+    alertL1Title: "Cuaca & ritme perjalanan",
+    demoTitle: "Kontrol Demo Juri",
+    demoClose: "Tutup kontrol demo",
+    demoPhoenixOpen: "Buka Arize Phoenix traces",
+    demoPhoenixUnset: "Phoenix traces: isi NEXT_PUBLIC_PHOENIX_URL",
+    demoReset: "Reset demo",
+    demoResetDone: "Trip demo direset.",
   },
 };
 
