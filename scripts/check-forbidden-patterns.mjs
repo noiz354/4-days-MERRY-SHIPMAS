@@ -33,8 +33,8 @@ for (const root of ROOTS) {
           violations.push(`${file}:${index + 1} ${pattern.label}`);
         }
       }
-      if (file !== "lib/api.ts" && line.includes("fetch(")) {
-        violations.push(`${file}:${index + 1} fetch( outside lib/api.ts`);
+      if (file !== "lib/api.ts" && file !== "lib/server/http.ts" && line.includes("fetch(")) {
+        violations.push(`${file}:${index + 1} fetch( outside lib/api.ts/lib/server/http.ts`);
       }
     });
   }

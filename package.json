@@ -18,6 +18,11 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "mock": "node mock/server.mjs",
     "mock:watch": "node --watch mock/server.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:seed": "tsx lib/server/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
     "qa:join": "python3 scripts/qa/join_e2e.py",
     "qa:preflight": "bash scripts/qa-preflight.sh"
   },

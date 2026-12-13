@@ -1,0 +1,10 @@
+// The single server-side fetch door (STACK-CONTRACT hygiene exception).
+export type ServerFetchInit = RequestInit & { timeoutMs?: number };
+
+export async function serverFetch(url: string, init: ServerFetchInit = {}): Promise<Response> {
+  const { timeoutMs, ...rest } = init;
+  const signal = timeoutMs
+    ? AbortSignal.timeout(timeoutMs)
+    : rest.signal;
+  return fetch(url, { ...rest, signal });
+}
