@@ -7,7 +7,13 @@ import { normName } from "@/lib/server/services/trips";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export type FlashbackResult = { matched: boolean; similarity: number; tripId: string | null; story: string | null };
+export type FlashbackResult = {
+  matched: boolean;
+  similarity: number;
+  tripId: string | null;
+  story: string | null;
+  source?: "lightrag" | "postgres";
+};
 
 function postgresScore(base: number, haystack: string, destinationNorm: string | null, familyMatched: boolean): number {
   if (!familyMatched) return round2(base * 0.4);
@@ -39,6 +45,7 @@ export async function flashbackByFamilyName(familyName: string, destination: str
     similarity: best.score,
     tripId: matched ? (best.memory.tripId ?? null) : null,
     story: matched ? (lr?.context || best.memory.content) : null,
+    source: lrHit ? "lightrag" : "postgres",
   };
 }
 

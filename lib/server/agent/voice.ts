@@ -1,15 +1,17 @@
-// SOURCE: written new — voice-draft parsing deterministik + run-agent (adopt/PankajKumardev-ai-voice-agent tanpa LICENSE: pola saja, nol copy baris).
+// SOURCE: written new — multimodal voice STT + trip context injection + tool-calling via run-agent.
 import { z } from "zod";
 import { db } from "@/lib/server/db/client";
-import { items as itemsTable } from "@/lib/server/db/schema";
+import { items as itemsTable, members as membersTable, trips as tripsTable } from "@/lib/server/db/schema";
 import { eq } from "drizzle-orm";
 import { ApiError, errors } from "@/lib/server/errors";
 import { hasGoogleKey, hasOpenRouterKey } from "@/lib/server/agent/model";
-import { runAgent } from "@/lib/server/agent/run-agent";
+import { parseAudioBase64 } from "@/lib/server/agent/media";
+import { runAgent, type AgentAttachment } from "@/lib/server/agent/run-agent";
+import { recordFallbackTrace } from "@/lib/server/agent/telemetry";
 import { buildTools } from "@/lib/server/agent/tools";
+import { resolveIconKey } from "@/lib/icon-keys";
 import { createItem } from "@/lib/server/services/items";
 import { createMemory } from "@/lib/server/services/memories";
-// createStop used via tools (log_trip_stop); kept for parity import checks removed below
 import { makePlace } from "@/lib/server/services/trips";
 import type { AuthContext } from "@/lib/server/auth";
 
@@ -21,7 +23,10 @@ const voiceSetupOutput = z.object({
     displayName: z.string().optional(),
     role: z.string().optional(),
     members: z.array(z.object({
-      displayName: z.string(), role: z.string(), ageGroup: z.string(), specialNeeds: z.array(z.string()).optional(),
+      displayName: z.string(),
+      role: z.string(),
+      ageGroup: z.string(),
+      specialNeeds: z.array(z.string()).optional(),
     })).optional(),
     origin: z.object({ name: z.string(), lat: z.number().optional(), lng: z.number().optional() }).optional(),
     destination: z.object({ name: z.string(), lat: z.number().optional(), lng: z.number().optional() }).optional(),
@@ -40,13 +45,31 @@ function aiConfigured(): boolean {
 }
 
 const SETUP_SYSTEM = [
-  "Kamu mengekstrak data trip keluarga dari transkrip menjadi draft JSON dengan key INGGRIS persis:",
-  "familyName (string, mis. 'Keluarga Pratama'), displayName (mis. 'Ayah'), role ('ayah'|'ibu'),",
+  "Kamu adalah asisten voice setup trip keluarga.",
+  "Jika audio dilampirkan, transkripsikan ucapan pengguna secara akurat ke field `transcript` (jangan mengarang).",
+  "Ekstrak data trip keluarga ke `draft` dengan key INGGRIS persis:",
+  "familyName (string), displayName (mis. 'Ayah'/'Ibu'), role ('ayah'|'ibu'),",
   "members: [{displayName, role, ageGroup:'ADULT'|'KID', specialNeeds:string[]}],",
-  "origin:{name,lat,lng}, destination:{name,lat,lng}, vehicleType (MPV/SUV/Sedan/Kereta/Pesawat), snacks subset [susu,buah,snack_gurih].",
-  "Jangan pakai key bahasa Indonesia (nama_keluarga/destinasi/kendaraan TIDAK valid). Balas dalam format terstruktur yang diminta, bukan markdown.",
+  "origin:{name,lat,lng}, destination:{name,lat,lng}, vehicleType (MPV/SUV/Sedan/Kereta/Pesawat),",
+  "snacks subset ['susu','buah','snack_gurih'].",
+  "Jangan pakai key bahasa Indonesia (nama_keluarga/destinasi/kendaraan TIDAK valid).",
+  "Balas dalam format JSON terstruktur dengan `reply` singkat 1 kalimat ramah.",
 ].join(" ");
-const TRIP_SYSTEM = "Kamu asisten packing walkie-talkie. WAJIB gunakan tools (save_memory, update_item_status, add_custom_item, log_trip_stop, trigger_arrival_offloading) untuk setiap aksi yang diminta pengguna — jangan hanya menjawab teks. Balas satu kalimat pendek.";
+
+const TRIP_SYSTEM = [
+  "Kamu adalah asisten packing walkie-talkie keluarga yang cerdas.",
+  "Jika audio dilampirkan, transkripsikan ucapan pengguna apa adanya ke field `transcript`.",
+  "WAJIB panggil tools nyata yang sesuai untuk setiap aksi yang diminta pengguna:",
+  "- update_item_status (WAJIB pakai `itemId` persis dari daftar barang di konteks trip)",
+  "- save_memory (menyimpan lokasi barang, mis. 'tas obat di jok tengah')",
+  "- add_custom_item (menambah barang baru, ADULT only)",
+  "- ask_memory / recall_past_trips (menjawab pertanyaan lokasi barang / pengalaman trip lalu)",
+  "- log_trip_stop (mencatat rest area/SPBU, ADULT only)",
+  "- trigger_arrival_offloading (pindah fase trip, ADULT only)",
+  "- get_live_weather_and_geocode (cek cuaca rute)",
+  "- dispatch_escalation_alert (picu alarm eskalasi, ADULT only)",
+  "Kamu boleh memanggil beberapa tools sekaligus dalam satu perintah. Balas `reply` maksimal 1-2 kalimat singkat yang jelas untuk dibacakan TTS.",
+].join(" ");
 
 function fallbackSetup(text: string, lang: "id" | "en") {
   const lower = text.toLowerCase();
@@ -60,7 +83,7 @@ function fallbackSetup(text: string, lang: "id" | "en") {
       { displayName: "Anak", role: "anak", ageGroup: "KID", specialNeeds: ["mabuk-darat"] },
     ],
     origin: { name: "Jakarta", lat: -6.2088, lng: 106.8456 },
-    destination: text.toLowerCase().includes("lembang")
+    destination: lower.includes("lembang")
       ? { name: "Lembang", lat: -6.8118, lng: 107.6175 }
       : { name: "Bandung", lat: -6.9175, lng: 107.6191 },
     vehicleType: lower.includes("kereta") ? "Kereta" : lower.includes("pesawat") ? "Pesawat" : "MPV",
@@ -69,66 +92,134 @@ function fallbackSetup(text: string, lang: "id" | "en") {
   return {
     transcript: text,
     draft,
-    reply: isEn ? "Filled Pratama family trip to Lembang. Adjust anything you like."
-      : "Data Keluarga Pratama ke Lembang sudah diisi. Ubah bila perlu.",
+    reply: isEn
+      ? "Filled trip details from your note. Adjust anything you like."
+      : "Data perjalanan sudah diisi. Silakan sesuaikan bila perlu.",
     lang,
   };
 }
 
-export async function runSetupVoice(input: { text?: string; audioBase64?: string; lang?: string }) {
+export async function runSetupVoice(input: {
+  text?: string;
+  audioBase64?: string;
+  audioMimeType?: string;
+  lang?: string;
+}) {
   const lang = input.lang === "en" ? ("en" as const) : ("id" as const);
   const text = String(input.text || "").trim();
-  const hasAudio = Boolean(input.audioBase64);
-  if (text.length < 2 && !hasAudio) throw errors.validation("text atau audioBase64 wajib diisi.");
-  const transcript = text || (lang === "en"
-    ? "Pratama family, I am Dad, going to Lembang with Mom and our 6-year-old by MPV"
-    : "Keluarga Pratama, saya Ayah, berangkat ke Lembang bersama Ibu dan anak 6 tahun naik MPV");
-  if (!aiConfigured()) return fallbackSetup(transcript, lang);
+  const parsedAudio = input.audioBase64 ? parseAudioBase64(input.audioBase64, input.audioMimeType) : null;
+  if (text.length < 2 && !parsedAudio) {
+    throw errors.validation("text atau audioBase64 wajib diisi.");
+  }
+
+  if (!aiConfigured()) {
+    if (!text) {
+      recordFallbackTrace("voice-setup", "audio-only-unconfigured");
+      throw new ApiError(
+        503,
+        "AI_NOT_CONFIGURED",
+        lang === "en"
+          ? "Server audio STT requires an AI provider key. Please type your trip details instead."
+          : "Transkripsi audio server membutuhkan API key AI. Silakan isi detail perjalanan secara manual.",
+      );
+    }
+    recordFallbackTrace("voice-setup", "text-fallback-unconfigured");
+    return fallbackSetup(text, lang);
+  }
+
+  const attachments: AgentAttachment[] = parsedAudio && !text
+    ? [{ kind: "file", data: parsedAudio.data, mediaType: parsedAudio.mediaType }]
+    : [];
+
   try {
     const result = await runAgent({
       functionId: "voice-setup",
       schema: voiceSetupOutput,
       system: `${SETUP_SYSTEM} Bahasa: ${lang}.`,
-      prompt: transcript,
-      hasMedia: hasAudio,
+      prompt: text || (lang === "en"
+        ? "Transcribe the attached voice recording accurately and extract the family trip setup draft."
+        : "Transkripsikan rekaman suara terlampir dengan akurat lalu ekstrak draft setup perjalanan keluarga."),
+      attachments,
+      hasMedia: attachments.length > 0,
     });
     const d = result.output.draft as Record<string, unknown>;
     const draftOut = {
-      familyName: typeof d.familyName === "string" && d.familyName.trim() ? d.familyName : (typeof d.nama_keluarga === "string" ? `Keluarga ${String(d.nama_keluarga).replace(/^keluarga\s+/i, "")}` : undefined),
-      displayName: typeof d.displayName === "string" ? d.displayName : (typeof d.sumber_informasi === "string" ? d.sumber_informasi : undefined),
-      role: typeof d.role === "string" ? d.role : undefined,
+      familyName: typeof d.familyName === "string" && d.familyName.trim()
+        ? d.familyName.trim()
+        : (typeof d.nama_keluarga === "string" ? `Keluarga ${String(d.nama_keluarga).replace(/^keluarga\s+/i, "")}` : undefined),
+      displayName: typeof d.displayName === "string" && d.displayName.trim()
+        ? d.displayName.trim()
+        : (typeof d.sumber_informasi === "string" ? d.sumber_informasi : undefined),
+      role: typeof d.role === "string" && d.role.trim() ? d.role.trim().toLowerCase() : undefined,
       members: ((Array.isArray(d.members) ? d.members : (Array.isArray(d.anggota_keluarga) ? d.anggota_keluarga : [])) as unknown[]).map((m: unknown) => {
         const mm = (m && typeof m === "object") ? m as Record<string, unknown> : {};
-        const dn = String(mm.displayName ?? mm.peran ?? "");
-        const roleRaw = String(mm.role ?? mm.peran ?? "").toLowerCase();
+        const dn = String(mm.displayName ?? mm.peran ?? "").trim();
+        const roleRaw = String(mm.role ?? mm.peran ?? "").toLowerCase().trim();
         const ageGroup = String(mm.ageGroup ?? (roleRaw.includes("anak") || roleRaw.includes("kid") ? "KID" : "ADULT"));
-        return { displayName: dn, role: roleRaw || dn.toLowerCase(), ageGroup, specialNeeds: Array.isArray(mm.specialNeeds) ? mm.specialNeeds.map(String) : [] };
+        return {
+          displayName: dn,
+          role: roleRaw || dn.toLowerCase(),
+          ageGroup,
+          specialNeeds: Array.isArray(mm.specialNeeds) ? mm.specialNeeds.map(String) : [],
+        };
       }).filter((m: { displayName: string }) => m.displayName),
-      origin: d.origin ?? (typeof d.destinasi === "string" ? { name: "Jakarta" } : undefined),
-      destination: (d.destination && typeof d.destination === "object") ? d.destination : (typeof d.destinasi === "string" ? { name: d.destinasi } : undefined),
-      vehicleType: typeof d.vehicleType === "string" ? d.vehicleType : (typeof d.kendaraan === "string" ? d.kendaraan : undefined),
-      snacks: Array.isArray(d.snacks) ? d.snacks.map(String) : ["susu", "buah", "snack_gurih"],
+      origin: d.origin && typeof d.origin === "object" && "name" in d.origin
+        ? d.origin
+        : (typeof d.asal === "string" ? { name: d.asal } : undefined),
+      destination: d.destination && typeof d.destination === "object" && "name" in d.destination
+        ? d.destination
+        : (typeof d.destinasi === "string" ? { name: d.destinasi } : undefined),
+      vehicleType: typeof d.vehicleType === "string" && d.vehicleType.trim()
+        ? d.vehicleType.trim()
+        : (typeof d.kendaraan === "string" ? d.kendaraan : undefined),
+      snacks: Array.isArray(d.snacks) && d.snacks.length > 0 ? d.snacks.map(String) : ["susu", "buah", "snack_gurih"],
     };
-    // Fill missing canonical fields from deterministic fallback so wizard never sees empty draft.
-    const fb = fallbackSetup(transcript, lang).draft as Record<string, unknown>;
+
+    const resolvedTranscript = (result.output.transcript || text).trim();
+    const fb = fallbackSetup(resolvedTranscript, lang).draft as Record<string, unknown>;
     const merged = {
-      familyName: draftOut.familyName ?? fb.familyName,
-      displayName: draftOut.displayName ?? fb.displayName,
-      role: draftOut.role ?? fb.role,
+      familyName: draftOut.familyName ?? (typeof fb.familyName === "string" ? fb.familyName : ""),
+      displayName: draftOut.displayName ?? (typeof fb.displayName === "string" ? fb.displayName : ""),
+      role: draftOut.role ?? (typeof fb.role === "string" ? fb.role : ""),
       members: draftOut.members.length ? draftOut.members : fb.members,
-      origin: draftOut.origin && typeof draftOut.origin === "object" && "name" in draftOut.origin ? draftOut.origin : fb.origin,
-      destination: draftOut.destination && typeof draftOut.destination === "object" && "name" in (draftOut.destination as object) ? draftOut.destination : fb.destination,
+      origin: draftOut.origin ?? fb.origin,
+      destination: draftOut.destination ?? fb.destination,
       vehicleType: draftOut.vehicleType ?? fb.vehicleType,
       snacks: draftOut.snacks,
     };
-    return { transcript: result.output.transcript || transcript, draft: merged, reply: result.output.reply, lang };
+    return {
+      transcript: resolvedTranscript,
+      draft: merged,
+      reply: result.output.reply,
+      lang,
+    };
   } catch (err) {
-    if (err instanceof ApiError && err.code === "AI_NOT_CONFIGURED") return fallbackSetup(transcript, lang);
-    return fallbackSetup(transcript, lang);
+    if (!text) {
+      recordFallbackTrace("voice-setup", "audio-stt-failed");
+      if (err instanceof ApiError) throw err;
+      throw new ApiError(
+        502,
+        "AI_STT_FAILED",
+        lang === "en"
+          ? "Could not transcribe audio right now. Please try again or type your details."
+          : "Gagal mentranskripsi audio saat ini. Coba ulangi atau ketik detail perjalanan.",
+      );
+    }
+    recordFallbackTrace("voice-setup", "text-fallback-on-error");
+    return fallbackSetup(text, lang);
   }
 }
 
-type Narrowed = { type: string; itemId?: string; memoryId?: string; status?: string; stop?: unknown; stopId?: string; phase?: string; to?: string };
+type Narrowed = {
+  type: string;
+  itemId?: string;
+  memoryId?: string;
+  status?: string;
+  stop?: unknown;
+  stopId?: string;
+  phase?: string;
+  to?: string;
+};
 
 function translateToolResults(toolResults: Array<{ toolName: string; output: unknown }>): Narrowed[] {
   const out: Narrowed[] = [];
@@ -150,6 +241,26 @@ function translateToolResults(toolResults: Array<{ toolName: string; output: unk
   return out;
 }
 
+export function buildTripVoiceContextPrompt(input: {
+  phase: string;
+  origin: string;
+  destination: string;
+  speaker: { displayName: string; ageGroup: string };
+  items: Array<{ id: string; name: string; status: string; storageZone: string; owner: string; locationNote?: string | null }>;
+}): string {
+  const itemLines = input.items
+    .slice(0, 25)
+    .map((i) => `- ${i.id}: "${i.name}" [${i.status}, ${i.storageZone}, milik ${i.owner}${i.locationNote ? `, catatan: ${i.locationNote}` : ""}]`)
+    .join("\n");
+  return [
+    `Konteks trip saat ini:`,
+    `- Rute: ${input.origin} → ${input.destination} | Fase: ${input.phase}`,
+    `- Pembicara: ${input.speaker.displayName} (${input.speaker.ageGroup})`,
+    `- Daftar barang (WAJIB gunakan itemId persis saat memanggil update_item_status):`,
+    itemLines || "(belum ada barang)",
+  ].join("\n");
+}
+
 async function fallbackTripVoice(text: string, lang: "id" | "en", auth: AuthContext, tripId: string) {
   const actions: Narrowed[] = [];
   let reply = lang === "en" ? "Sorry, I didn't catch that." : "Maaf, belum aku pahami.";
@@ -163,9 +274,14 @@ async function fallbackTripVoice(text: string, lang: "id" | "en", auth: AuthCont
   }
   const addMatch = text.match(/(?:tambah|add)\s+(.+)/i);
   if (addMatch?.[1] && !saveMatch) {
+    const itemName = addMatch[1].trim().slice(0, 40);
     const { item } = await createItem(tripId, {
-      name: addMatch[1].trim().slice(0, 40), assignedTo: auth.memberId, category: "ESSENTIAL",
-      storageZone: "CABIN", offloadPolicy: "MUST_OFFLOAD", iconKey: "box",
+      name: itemName,
+      assignedTo: auth.memberId,
+      category: "ESSENTIAL",
+      storageZone: "CABIN",
+      offloadPolicy: "MUST_OFFLOAD",
+      iconKey: resolveIconKey(undefined, itemName),
     }, by);
     actions.push({ type: "item.created", itemId: item.id });
     reply = lang === "en" ? `Added ${item.name}.` : `${item.name} sudah ditambahkan.`;
@@ -176,7 +292,7 @@ async function fallbackTripVoice(text: string, lang: "id" | "en", auth: AuthCont
     ?? text.match(/(?:sudah|done|packed)\s+(.+)/i)?.[1];
   const doneMatch: string | undefined = danClause;
   const laterMatch = text.match(/(?:nanti|later|tunda)\s+(.+)/i);
-  if ((doneMatch || laterMatch)) {
+  if (doneMatch || laterMatch) {
     const rawNeedle = (doneMatch ?? laterMatch?.[1] ?? "").split(/\s+dan\s+/i)[0] ?? "";
     const needle = rawNeedle.trim().toLowerCase().replace(/\.$/, "");
     const rows = await db.select().from(itemsTable).where(eq(itemsTable.tripId, tripId));
@@ -185,7 +301,10 @@ async function fallbackTripVoice(text: string, lang: "id" | "en", auth: AuthCont
     if (found) {
       const isDone = Boolean(doneMatch);
       const tools = buildTools({ auth, tripId });
-      const res = await tools.update_item_status.execute({ itemId: found.id, action: isDone ? "DONE" : "LATER" }, { toolCallId: "fb", messages: [] } as never);
+      const res = await tools.update_item_status.execute(
+        { itemId: found.id, action: isDone ? "DONE" : "LATER" },
+        { toolCallId: "fb", messages: [] } as never,
+      );
       const ro = res as { itemId?: string; status?: string; error?: string };
       if (ro.itemId) {
         actions.push({ type: "item.updated", itemId: ro.itemId, status: ro.status ?? (isDone ? "PACKED" : "PENDING") });
@@ -198,36 +317,104 @@ async function fallbackTripVoice(text: string, lang: "id" | "en", auth: AuthCont
   return { transcript: text, reply, actions, lang };
 }
 
-export async function runTripVoice(input: { text?: string; audioBase64?: string; lang?: string }, auth: AuthContext, tripId: string) {
+export async function runTripVoice(
+  input: { text?: string; audioBase64?: string; audioMimeType?: string; lang?: string },
+  auth: AuthContext,
+  tripId: string,
+) {
   const lang = input.lang === "en" ? ("en" as const) : ("id" as const);
   const text = String(input.text || "").trim();
-  const fallbackText = input.audioBase64
-    ? (lang === "en" ? "put medicine bag in middle seat" : "taruh tas obat di jok tengah")
-    : "";
-  const transcript = text || fallbackText;
-  if (transcript.length < 2) throw errors.validation("text atau audioBase64 wajib diisi.");
-  if (!aiConfigured()) return fallbackTripVoice(transcript, lang, auth, tripId);
+  const parsedAudio = input.audioBase64 ? parseAudioBase64(input.audioBase64, input.audioMimeType) : null;
+  if (text.length < 2 && !parsedAudio) {
+    throw errors.validation("text atau audioBase64 wajib diisi.");
+  }
+
+  if (!aiConfigured()) {
+    if (!text) {
+      recordFallbackTrace("voice-trip", "audio-only-unconfigured");
+      return {
+        transcript: "",
+        reply: lang === "en"
+          ? "Audio transcription needs a configured AI provider. Please type your command."
+          : "Transkripsi audio membutuhkan API key AI. Silakan ketik perintahmu.",
+        actions: [] as Narrowed[],
+        lang,
+      };
+    }
+    recordFallbackTrace("voice-trip", "text-fallback-unconfigured");
+    return fallbackTripVoice(text, lang, auth, tripId);
+  }
+
+  // Load real trip context so the LLM knows exact itemIds, phase, and owners for tool-calling.
+  const [tripRows, itemRows, memberRows] = await Promise.all([
+    db.select().from(tripsTable).where(eq(tripsTable.id, tripId)).limit(1),
+    db.select().from(itemsTable).where(eq(itemsTable.tripId, tripId)),
+    db.select().from(membersTable).where(eq(membersTable.tripId, tripId)),
+  ]);
+  const trip = tripRows[0];
+  const ownerById = new Map(memberRows.map((m) => [m.id, m.displayName]));
+  const contextBlock = buildTripVoiceContextPrompt({
+    phase: trip?.phase ?? "PRE_DEPARTURE",
+    origin: trip?.origin?.name ?? "Origin",
+    destination: trip?.destination?.name ?? "Destination",
+    speaker: { displayName: auth.displayName, ageGroup: auth.ageGroup },
+    items: itemRows.map((i) => ({
+      id: i.id,
+      name: i.name,
+      status: i.status,
+      storageZone: i.storageZone,
+      owner: ownerById.get(i.assignedTo) ?? "—",
+      locationNote: i.locationNote,
+    })),
+  });
+
+  const attachments: AgentAttachment[] = parsedAudio && !text
+    ? [{ kind: "file", data: parsedAudio.data, mediaType: parsedAudio.mediaType }]
+    : [];
+
   try {
     const tools = buildTools({ auth, tripId });
     const result = await runAgent({
       functionId: "voice-trip",
       schema: voiceTripOutput,
-      system: `${TRIP_SYSTEM} Bahasa: ${lang}.`,
-      prompt: transcript,
+      system: `${TRIP_SYSTEM}\nBahasa respons: ${lang}.\n\n${contextBlock}`,
+      prompt: text || (lang === "en"
+        ? "Listen to the attached voice command, transcribe it into `transcript`, invoke the matching trip tools, and reply briefly."
+        : "Dengarkan perintah suara terlampir, transkripsikan ke `transcript`, panggil tool trip yang sesuai, dan balas singkat."),
+      attachments,
       tools,
       maxSteps: 5,
-      hasMedia: Boolean(input.audioBase64) && !text,
+      hasMedia: attachments.length > 0,
     });
+    const transcript = (result.output.transcript || text).trim();
     const actions = translateToolResults(result.actions as Array<{ toolName: string; output: unknown }>);
-    // Cheap model may answer without (fully) calling tools: supplement with
-    // deterministic execution for missing action types (mock parity, B3-04 bukti).
-    const fb = await fallbackTripVoice(transcript, lang, auth, tripId);
-    const have = new Set(actions.map((a) => a.type));
-    for (const a of fb.actions) if (!have.has(a.type)) actions.push(a);
-    const mergedReply = actions.length && !result.output.reply.trim() ? fb.reply : result.output.reply;
-    return { transcript, reply: mergedReply, actions, lang };
+    // Supplement deterministic execution only if the LLM returned zero actions on a recognizable command.
+    if (actions.length === 0 && transcript.length >= 2) {
+      const fb = await fallbackTripVoice(transcript, lang, auth, tripId);
+      for (const a of fb.actions) actions.push(a);
+      const mergedReply = result.output.reply.trim() || fb.reply;
+      return { transcript, reply: mergedReply, actions, lang };
+    }
+    return {
+      transcript,
+      reply: result.output.reply.trim() || (lang === "en" ? "Done." : "Siap, sudah dicatat."),
+      actions,
+      lang,
+    };
   } catch {
-    return fallbackTripVoice(transcript, lang, auth, tripId);
+    if (!text) {
+      recordFallbackTrace("voice-trip", "audio-stt-failed");
+      return {
+        transcript: "",
+        reply: lang === "en"
+          ? "Could not process the audio right now. Please try again or type your command."
+          : "Maaf, suara belum bisa diproses saat ini. Coba ulangi atau ketik perintah.",
+        actions: [] as Narrowed[],
+        lang,
+      };
+    }
+    recordFallbackTrace("voice-trip", "text-fallback-on-error");
+    return fallbackTripVoice(text, lang, auth, tripId);
   }
 }
 

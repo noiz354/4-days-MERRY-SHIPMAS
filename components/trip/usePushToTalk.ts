@@ -179,6 +179,7 @@ export function usePushToTalk({
     async (payload: {
       text?: string;
       audioBase64?: string;
+      audioMimeType?: string;
     }): Promise<void> => {
       const currentTripId = tripIdRef.current;
       const currentLang = getLang();
@@ -327,8 +328,9 @@ export function usePushToTalk({
       if (!mountedRef.current || stateRef.current !== "processing") return;
 
       if (
-        speechOutcome.status === "timeout" ||
-        speechOutcome.status === "empty"
+        (speechOutcome.status === "timeout" ||
+          speechOutcome.status === "empty") &&
+        !blob
       ) {
         toast.error(translate(getLang(), "pttErrorToast"), STICKY_ERROR);
         openFallback(translate(getLang(), "pttFallbackHint"));
@@ -376,7 +378,7 @@ export function usePushToTalk({
       }
       await dispatchVoice({
         ...(captured ? { text: captured } : {}),
-        ...(audioBase64 ? { audioBase64 } : {}),
+        ...(audioBase64 ? { audioBase64, audioMimeType: blob?.type || undefined } : {}),
       });
     })();
   }, [

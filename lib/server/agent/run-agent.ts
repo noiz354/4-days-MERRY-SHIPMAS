@@ -1,49 +1,102 @@
 // SOURCE: adapted as-is from adopt/devyanshyadav-librenote-ai/src/lib/ai/generate-structured-output.ts:30-90 (MIT)
-// Dropped: retryAsync / extractJsonMiddleware / json-repair. Budget per functionId (B3-01 table).
-import { generateText, Output, stepCountIs, type LanguageModelUsage, type ToolSet } from "ai";
+// Extended: multimodal attachments (ImagePart / FilePart) + live telemetry recording for Demo Drawer.
+import {
+  generateText,
+  Output,
+  stepCountIs,
+  type FilePart,
+  type ImagePart,
+  type LanguageModelUsage,
+  type ModelMessage,
+  type TextPart,
+  type ToolSet,
+} from "ai";
 import type { z } from "zod";
 import { ApiError } from "@/lib/server/errors";
-import { getTextModel, getVisionModel } from "@/lib/server/agent/model";
+import { getTextModel, getVisionModel, primaryProviderName } from "@/lib/server/agent/model";
+import { recordAgentTrace } from "@/lib/server/agent/telemetry";
 
-export type Budget = { timeout: { totalMs: number; stepMs: number; toolMs?: number }; maxOutputTokens: number; temperature: number };
+export type Budget = {
+  timeout: { totalMs: number; stepMs: number; toolMs?: number };
+  maxOutputTokens: number;
+  temperature: number;
+};
+
 export const BUDGETS: Record<string, Budget> = {
-  "voice-setup": { timeout: { totalMs: 12000, stepMs: 12000 }, maxOutputTokens: 800, temperature: 0 },
-  "voice-trip": { timeout: { totalMs: 20000, stepMs: 8000, toolMs: 4000 }, maxOutputTokens: 500, temperature: 0.3 },
-  vision: { timeout: { totalMs: 20000, stepMs: 20000 }, maxOutputTokens: 800, temperature: 0 },
+  "voice-setup": { timeout: { totalMs: 18000, stepMs: 18000 }, maxOutputTokens: 900, temperature: 0 },
+  "voice-trip": { timeout: { totalMs: 22000, stepMs: 10000, toolMs: 4000 }, maxOutputTokens: 600, temperature: 0.2 },
+  vision: { timeout: { totalMs: 25000, stepMs: 25000 }, maxOutputTokens: 1000, temperature: 0 },
   planner: { timeout: { totalMs: 30000, stepMs: 15000 }, maxOutputTokens: 2000, temperature: 0 },
   flashback: { timeout: { totalMs: 15000, stepMs: 15000 }, maxOutputTokens: 1000, temperature: 0 },
   debrief: { timeout: { totalMs: 15000, stepMs: 15000 }, maxOutputTokens: 1000, temperature: 0 },
-  "brain-dump": { timeout: { totalMs: 15000, stepMs: 15000 }, maxOutputTokens: 600, temperature: 0 },
+  "brain-dump": { timeout: { totalMs: 15000, stepMs: 15000 }, maxOutputTokens: 900, temperature: 0 },
+  eval: { timeout: { totalMs: 12000, stepMs: 12000 }, maxOutputTokens: 200, temperature: 0 },
 };
+
+export type AgentAttachment =
+  | { kind: "image"; data: string; mediaType: string }
+  | { kind: "file"; data: string; mediaType: string };
 
 export type AgentRun<O> = {
   functionId: string;
   schema: z.ZodType<O>;
   system: string;
   prompt: string;
+  attachments?: AgentAttachment[];
   tools?: ToolSet;
   maxSteps?: number;
   vision?: boolean;
   hasMedia?: boolean;
 };
 
-export type AgentResult<O> = { output: O; actions: unknown[]; usage: LanguageModelUsage; toolNames: string[] };
+export type AgentResult<O> = {
+  output: O;
+  actions: unknown[];
+  usage: LanguageModelUsage;
+  toolNames: string[];
+  latencyMs: number;
+  provider: string;
+};
+
+export function buildMultimodalMessages(
+  prompt: string,
+  attachments: AgentAttachment[],
+): ModelMessage[] {
+  const parts: Array<TextPart | ImagePart | FilePart> = [
+    { type: "text", text: prompt },
+  ];
+  for (const att of attachments) {
+    if (att.kind === "image") {
+      parts.push({ type: "image", image: att.data, mediaType: att.mediaType });
+    } else {
+      parts.push({ type: "file", data: att.data, mediaType: att.mediaType });
+    }
+  }
+  return [{ role: "user", content: parts }];
+}
 
 export async function runAgent<O>(run: AgentRun<O>): Promise<AgentResult<O>> {
-  const budget = BUDGETS[run.functionId] ?? BUDGETS["voice-trip"] as Budget;
+  const budget = BUDGETS[run.functionId] ?? (BUDGETS["voice-trip"] as Budget);
   const started = Date.now();
+  const provider = primaryProviderName();
+  const hasAttachments = Boolean(run.attachments && run.attachments.length > 0);
+  const hasMedia = Boolean(run.vision || run.hasMedia || hasAttachments);
   const model = run.vision ? getVisionModel() : getTextModel();
-  const withFallback = Boolean(run.tools) || true; // ai-fallback internal: SDK retries off
+  const promptOrMessages =
+    hasAttachments && run.attachments
+      ? { messages: buildMultimodalMessages(run.prompt, run.attachments) }
+      : { prompt: run.prompt };
+
   let result;
   try {
     result = await generateText({
       model: model as never,
       output: Output.object({ schema: run.schema }),
       system: run.system,
-      prompt: run.prompt,
+      ...promptOrMessages,
       tools: run.tools,
       stopWhen: stepCountIs(run.maxSteps ?? 5),
-      maxRetries: withFallback ? 0 : 1,
+      maxRetries: 0,
       timeout: budget.timeout,
       maxOutputTokens: budget.maxOutputTokens,
       temperature: budget.temperature,
@@ -51,23 +104,78 @@ export async function runAgent<O>(run: AgentRun<O>): Promise<AgentResult<O>> {
       telemetry: {
         functionId: run.functionId,
         isEnabled: true,
-        recordInputs: !(run.vision || run.hasMedia),
+        recordInputs: !hasMedia,
         recordOutputs: true,
       },
     });
   } catch (err) {
+    const latencyMs = Date.now() - started;
+    recordAgentTrace({
+      functionId: run.functionId,
+      provider,
+      mode: "live",
+      latencyMs,
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      toolNames: [],
+      finishReason: "error",
+      hasMedia,
+      ok: false,
+      note: err instanceof Error ? err.message.slice(0, 140) : "error",
+    });
     if (err instanceof ApiError) throw err;
     throw new ApiError(502, "AI_BAD_OUTPUT", "Model tidak menghasilkan output terstruktur.");
   }
+
+  const latencyMs = Date.now() - started;
   if (result.output == null) {
+    recordAgentTrace({
+      functionId: run.functionId,
+      provider,
+      mode: "live",
+      latencyMs,
+      inputTokens: result.usage?.inputTokens ?? 0,
+      outputTokens: result.usage?.outputTokens ?? 0,
+      totalTokens: result.usage?.totalTokens ?? 0,
+      toolNames: result.toolResults.map((t) => t.toolName),
+      finishReason: result.finishReason,
+      hasMedia,
+      ok: false,
+      note: "null structured output",
+    });
     throw new ApiError(502, "AI_BAD_OUTPUT", "Model tidak menghasilkan output terstruktur.");
   }
+
   const toolNames = result.toolResults.map((t) => t.toolName);
-  console.log(`[agent] ${run.functionId} ${Date.now() - started}ms finish=${result.finishReason} tools=${toolNames.join(",") || "-"}`);
+  const inputTokens = result.usage?.inputTokens ?? 0;
+  const outputTokens = result.usage?.outputTokens ?? 0;
+  const totalTokens = result.usage?.totalTokens ?? inputTokens + outputTokens;
+
+  recordAgentTrace({
+    functionId: run.functionId,
+    provider,
+    mode: "live",
+    latencyMs,
+    inputTokens,
+    outputTokens,
+    totalTokens,
+    toolNames,
+    finishReason: result.finishReason,
+    hasMedia,
+    ok: true,
+  });
+
+  console.log(
+    `[agent] ${run.functionId} ${latencyMs}ms provider=${provider} tokens=${totalTokens} finish=${result.finishReason} tools=${toolNames.join(",") || "-"}`,
+  );
+
   return {
     output: result.output as O,
     actions: result.toolResults,
     usage: result.usage,
     toolNames,
+    latencyMs,
+    provider,
   };
 }

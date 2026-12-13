@@ -112,6 +112,7 @@ export type ActionPayload = {
 export type VoiceInput = {
   text?: string;
   audioBase64?: string;
+  audioMimeType?: string;
   lang?: "id" | "en";
 };
 
@@ -232,6 +233,60 @@ export type CreateTripResult = {
   member: Member;
   members: Member[];
   items: Item[];
+};
+
+export type AgentTraceSummary = {
+  id: string;
+  functionId: string;
+  provider: string;
+  mode: "live" | "fallback";
+  latencyMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  toolNames: string[];
+  finishReason: string;
+  hasMedia: boolean;
+  ok: boolean;
+  note?: string;
+  at: string;
+};
+
+export type AgentTelemetryPayload = {
+  services: {
+    aiProvider: string;
+    aiConfigured: boolean;
+    textModel: string;
+    visionModel: string;
+    lightrag: { reachable: boolean; keyAccepted: boolean | null };
+    phoenix: boolean;
+    telegram: boolean;
+    neuralTts: string;
+  };
+  stats: {
+    totalRuns: number;
+    liveRuns: number;
+    fallbackRuns: number;
+    avgLatencyMs: number;
+    totalTokens: number;
+  };
+  recent: AgentTraceSummary[];
+};
+
+export type AgentEvalCheck = {
+  id: string;
+  label: string;
+  ok: boolean;
+  latencyMs: number;
+  detail: string;
+};
+
+export type AgentEvalPayload = {
+  passed: number;
+  total: number;
+  provider: string;
+  checks: AgentEvalCheck[];
+  at: string;
 };
 
 export type FlashbackResult = {
@@ -464,7 +519,7 @@ export const api = {
   /** POST /api/trips/:tripId/voice — active Trip walkie-talkie command. */
   sendTripVoice(
     tripId: string,
-    input: { text?: string; audioBase64?: string; lang: "id" | "en" },
+    input: { text?: string; audioBase64?: string; audioMimeType?: string; lang: "id" | "en" },
   ): Promise<TripVoiceResult> {
     return request<TripVoiceResult>(`/api/trips/${tripId}/voice`, {
       method: "POST",
@@ -538,6 +593,42 @@ export const api = {
     return request<FlashbackResult>(
       `/api/families/${encodeURIComponent(familyKey)}/flashback?${query.toString()}`,
     );
+  },
+
+  /** POST /api/tts — Neural TTS audio blob (null on 204/error/mock for browser fallback). */
+  async synthesizeSpeech(
+    text: string,
+    lang: "id" | "en",
+    signal?: AbortSignal,
+  ): Promise<Blob | null> {
+    if (API_MODE === "mock") return null;
+    try {
+      const response = await fetch(`${API_BASE}/api/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, lang }),
+        signal,
+      });
+      if (response.status !== 200) return null;
+      const blob = await response.blob();
+      return blob.size > 0 ? blob : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /** GET /api/agent/telemetry — live AI provider, LightRAG, and recent agent traces. */
+  getAgentTelemetry(): Promise<AgentTelemetryPayload> {
+    return request<AgentTelemetryPayload>("/api/agent/telemetry", { auth: false });
+  },
+
+  /** POST /api/agent/eval — live AI self-eval smoke suite for judges. */
+  runAgentEval(): Promise<AgentEvalPayload> {
+    return request<AgentEvalPayload>("/api/agent/eval", {
+      method: "POST",
+      body: {},
+      auth: false,
+    });
   },
 
   /** SSE cannot set an Authorization header, so the trip token rides in the query. */

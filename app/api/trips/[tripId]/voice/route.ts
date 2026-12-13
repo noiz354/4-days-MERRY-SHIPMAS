@@ -3,7 +3,7 @@ import { apiRoute, json } from "@/lib/server/api-route";
 import { runTripVoice } from "@/lib/server/agent/voice";
 import { errors } from "@/lib/server/errors";
 
-export const POST = apiRoute<{ text?: string; audioBase64?: string; lang?: string }>({
+export const POST = apiRoute<{ text?: string; audioBase64?: string; audioMimeType?: string; lang?: string }>({
   auth: "required",
   ownership: true,
   handler: async (ctx) => {

@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import { RotateCcw, X } from "lucide-react";
 import { Kbd } from "@/components/ui/kbd";
 import { useLang } from "@/lib/i18n";
+import { AiTelemetryPanel } from "./AiTelemetryPanel";
 import type { DemoShortcutId, DemoShortcuts } from "./useDemoShortcuts";
 
 export type DemoControlsOverlayProps = {
@@ -118,6 +119,8 @@ export function DemoControlsOverlay({
             </li>
           ))}
         </ol>
+
+        <AiTelemetryPanel open={open} />
 
         <a
           href={phoenixUrl ?? "#"}

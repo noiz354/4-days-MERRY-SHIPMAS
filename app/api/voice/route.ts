@@ -2,7 +2,7 @@
 import { apiRoute, json } from "@/lib/server/api-route";
 import { runSetupVoice } from "@/lib/server/agent/voice";
 
-export const POST = apiRoute<{ text?: string; audioBase64?: string; lang?: string }>({
+export const POST = apiRoute<{ text?: string; audioBase64?: string; audioMimeType?: string; lang?: string }>({
   auth: "none",
   handler: async (ctx) => json(await runSetupVoice(ctx.body)),
 });

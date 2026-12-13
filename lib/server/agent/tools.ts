@@ -13,6 +13,7 @@ import { getWeather } from "@/lib/server/services/weather";
 import { queryLightRag } from "@/lib/server/integrations/lightrag";
 import { listMemories } from "@/lib/server/services/memories";
 import { advancePhase, uid, wireItem } from "@/lib/server/services/trips";
+import { resolveIconKey } from "@/lib/icon-keys";
 import type { AuthContext } from "@/lib/server/auth";
 
 export type ToolContext = { auth: AuthContext; tripId: string };
@@ -75,7 +76,12 @@ export function buildTools(ctx: ToolContext) {
         const denied = adultOnly(ctx);
         if (denied) return { error: denied };
         const { item } = await createItem(ctx.tripId, {
-          name, assignedTo: ctx.auth.memberId, category, storageZone: "CABIN", offloadPolicy: "MUST_OFFLOAD",
+          name,
+          assignedTo: ctx.auth.memberId,
+          category,
+          storageZone: "CABIN",
+          offloadPolicy: "MUST_OFFLOAD",
+          iconKey: resolveIconKey(undefined, name),
         }, by);
         return { itemId: item.id, name: item.name };
       },

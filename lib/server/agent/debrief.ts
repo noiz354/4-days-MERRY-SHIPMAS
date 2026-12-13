@@ -1,10 +1,13 @@
-// SOURCE: written new — agregasi debrief deterministik dari DB + cache trip_debriefs (tanpa padanan adopt/* yang permisif untuk skema ini).
+// SOURCE: written new — agregasi debrief deterministik dari DB + LLM learnings + LightRAG episode ingestion.
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
-import { items as itemsTable, members, tripDebriefs, trips, tripStops } from "@/lib/server/db/schema";
+import { items as itemsTable, members, memories, tripDebriefs, trips, tripStops } from "@/lib/server/db/schema";
 import { ApiError } from "@/lib/server/errors";
 import { hasGoogleKey, hasOpenRouterKey } from "@/lib/server/agent/model";
 import { runAgent } from "@/lib/server/agent/run-agent";
+import { recordFallbackTrace } from "@/lib/server/agent/telemetry";
+import { insertMemoryDoc } from "@/lib/server/integrations/lightrag";
+import { formatMemoryForLightRag } from "@/lib/server/services/memories";
 import { uid } from "@/lib/server/services/trips";
 import { z } from "zod";
 import type { DebriefPayload } from "@/lib/types";
@@ -22,9 +25,14 @@ export async function getOrCreateDebrief(tripId: string): Promise<DebriefPayload
   const row = stored[0];
   if (row) {
     return {
-      distanceKm: row.distanceKm, durationMin: row.durationMin, stopsCount: row.stopsCount,
-      readinessScore: row.readinessScore, savedItems: row.savedItems, learnings: row.learnings,
-      route: row.route, phases: row.phases,
+      distanceKm: row.distanceKm,
+      durationMin: row.durationMin,
+      stopsCount: row.stopsCount,
+      readinessScore: row.readinessScore,
+      savedItems: row.savedItems,
+      learnings: row.learnings,
+      route: row.route,
+      phases: row.phases,
     };
   }
   const tripRows = await db.select().from(trips).where(eq(trips.id, tripId)).limit(1);
@@ -46,29 +54,78 @@ export async function getOrCreateDebrief(tripId: string): Promise<DebriefPayload
       const result = await runAgent({
         functionId: "debrief",
         schema: learningsOut,
-        system: "Tulis 3 pelajaran perjalanan keluarga singkat dalam bahasa Indonesia.",
+        system: "Tulis 3 pelajaran perjalanan keluarga singkat dan konkret dalam bahasa Indonesia berdasarkan barang yang dibawa, belum dikemas, dan pemberhentian.",
         prompt: JSON.stringify({
-          packed: packed.map((i) => i.name), pending: itemRows.filter((i) => i.status !== "PACKED").map((i) => i.name),
+          route: `${trip.origin.name} -> ${trip.destination.name}`,
+          vehicleType: trip.vehicleType,
+          packed: packed.map((i) => i.name),
+          pending: itemRows.filter((i) => i.status !== "PACKED").map((i) => i.name),
           stops: stopRows.map((s) => s.place.name),
         }),
       });
       const ls = (result.output.learnings ?? []).filter((s) => typeof s === "string" && s.trim());
-      if (ls[0]) learnings = ls.slice(0, 4);
-    } catch { /* fallback learnings */ }
+      if (ls[0]) {
+        learnings = ls.slice(0, 4);
+      } else {
+        recordFallbackTrace("debrief", "empty-learnings");
+      }
+    } catch {
+      recordFallbackTrace("debrief", "fallback-on-error");
+    }
+  } else {
+    recordFallbackTrace("debrief", "fallback-unconfigured");
   }
+
   const payload: DebriefPayload = {
-    distanceKm: trip.distanceKm, durationMin, stopsCount: stopRows.length,
+    distanceKm: trip.distanceKm,
+    durationMin,
+    stopsCount: stopRows.length,
     readinessScore: readiness,
     savedItems: packed.map((i) => i.name).slice(0, 3),
     learnings,
     route: { origin: trip.origin, destination: trip.destination, stops: stopRows.map((s) => s.place) },
     phases: phases as DebriefPayload["phases"],
   };
+
   await db.insert(tripDebriefs).values({
-    id: uid("debrief"), tripId, distanceKm: payload.distanceKm, durationMin: payload.durationMin,
-    stopsCount: payload.stopsCount, readinessScore: payload.readinessScore,
-    savedItems: payload.savedItems, learnings: payload.learnings, route: payload.route, phases: payload.phases,
+    id: uid("debrief"),
+    tripId,
+    distanceKm: payload.distanceKm,
+    durationMin: payload.durationMin,
+    stopsCount: payload.stopsCount,
+    readinessScore: payload.readinessScore,
+    savedItems: payload.savedItems,
+    learnings: payload.learnings,
+    route: payload.route,
+    phases: payload.phases,
   }).onConflictDoNothing({ target: tripDebriefs.tripId });
+
+  // Persist debrief episode into Postgres memories + LightRAG for cross-trip Flashback recall.
+  const episodeContent = `Debrief ${trip.origin.name} → ${trip.destination.name} (readiness ${readiness}%): ${learnings.join(" ")}`;
+  const episodeTags = [trip.destination.name.toLowerCase(), trip.vehicleType.toLowerCase(), "debrief"];
+  await db.insert(memories).values({
+    id: `memory_debrief_${tripId}`,
+    familyKey: trip.familyKey,
+    tripId,
+    scope: "FAMILY_EPISODE",
+    content: episodeContent,
+    tags: episodeTags,
+    similarity: 0.86,
+  }).onConflictDoNothing();
+
+  void insertMemoryDoc({
+    text: formatMemoryForLightRag({
+      familyName: trip.familyName,
+      familyKey: trip.familyKey,
+      origin: trip.origin.name,
+      destination: trip.destination.name,
+      scope: "FAMILY_EPISODE",
+      tags: episodeTags,
+      content: episodeContent,
+    }),
+    fileSource: `debrief:${trip.familyKey}:${tripId}`,
+  }).catch(() => undefined);
+
   return payload;
 }
 

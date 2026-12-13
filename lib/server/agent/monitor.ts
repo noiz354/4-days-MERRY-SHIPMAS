@@ -42,10 +42,20 @@ export async function dispatchEscalationAlert(input: {
   emit(input.tripId, "alert.triggered", { tripId: input.tripId, alert, at: alert.createdAt });
 
   let enrichedMsg = message;
-  if (input.itemId) {
-    const rows = await db.select().from(itemsTable).where(eq(itemsTable.id, input.itemId)).limit(1);
+  let targetItemId = input.itemId ?? undefined;
+  if (!targetItemId) {
+    const pendingRows = await db.select().from(itemsTable)
+      .where(and(eq(itemsTable.tripId, input.tripId), eq(itemsTable.status, "PENDING")))
+      .limit(5);
+    const chosen = pendingRows.find((r) => r.priority === "CRITICAL")
+      ?? pendingRows.find((r) => r.priority === "HIGH")
+      ?? pendingRows[0];
+    if (chosen) targetItemId = chosen.id;
+  }
+  if (targetItemId) {
+    const rows = await db.select().from(itemsTable).where(eq(itemsTable.id, targetItemId)).limit(1);
     const item = rows[0];
-    if (item) {
+    if (item && input.itemId) {
       const owners = await db.select({ displayName: members.displayName }).from(members).where(eq(members.id, item.assignedTo)).limit(1);
       const owner = owners[0]?.displayName ?? "";
       enrichedMsg = `${item.name} milik ${owner}${item.locationNote ? ` masih di ${item.locationNote}` : ""}.`;
@@ -53,7 +63,7 @@ export async function dispatchEscalationAlert(input: {
   }
   const text = `[L${level}] ${title}\n${enrichedMsg}`;
   await Promise.allSettled([
-    sendTelegram(text),
+    sendTelegram(text, undefined, targetItemId ? { itemId: targetItemId } : undefined),
     sendAlertPush({ title, body: enrichedMsg, tripId: input.tripId }),
   ]);
   return alert;

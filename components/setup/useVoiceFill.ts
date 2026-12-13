@@ -80,6 +80,7 @@ export function useVoiceFill({ lang, onFilled, onError }: Options): VoiceFill {
       try {
         const result = await api.voiceSetupFill({
           audioBase64: await toBase64(blob),
+          audioMimeType: blob.type || undefined,
           lang: handlers.current.lang,
         });
         handlers.current.onFilled(result);

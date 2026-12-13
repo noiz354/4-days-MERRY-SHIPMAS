@@ -2,6 +2,7 @@
 // SOURCE: written new from mock/server.mjs:202-294 seed parity + DATABASE-SPEC §7.
 import { db } from "@/lib/server/db/client";
 import { items, members, memories, sessions, tripDebriefs, trips, tripStops } from "@/lib/server/db/schema";
+import { syncFamilyMemoriesToLightRag } from "@/lib/server/services/memories";
 import type { Place } from "@/lib/types";
 
 const JAKARTA: Place = { id: "plc_jakarta", name: "Jakarta", lat: -6.2088, lng: 106.8456 };
@@ -91,6 +92,9 @@ export async function ensureDemoSeed(): Promise<void> {
     ] as const,
     createdAt: CREATED,
   }).onConflictDoNothing();
+
+  // Best-effort LightRAG backfill for seeded family episodes when configured.
+  void syncFamilyMemoriesToLightRag(DEMO_TRIP_ID).catch(() => undefined);
 }
 
 async function main(): Promise<void> {
