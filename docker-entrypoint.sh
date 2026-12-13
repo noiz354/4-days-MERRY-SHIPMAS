@@ -24,10 +24,11 @@ let tries = 0;
 "
 
 # --- Migrate + seed (idempotent) ---------------------------------------------
+# Call package entries directly: .bin/* are symlinks COPY would dereference.
 echo "[entrypoint] running migrations ..."
-./node_modules/.bin/drizzle-kit migrate
+node node_modules/drizzle-kit/bin.cjs migrate
 echo "[entrypoint] seeding jury demo (idempotent) ..."
-./node_modules/.bin/tsx scripts/db/seed-standalone.ts
+node node_modules/tsx/dist/cli.mjs scripts/db/seed-standalone.ts
 
 echo "[entrypoint] starting app (single node process) ..."
 exec gosu nextjs node server.js
