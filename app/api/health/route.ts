@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import { apiRoute, json } from "@/lib/server/api-route";
 import { conn } from "@/lib/server/db/client";
 import { checkLightRagHealth } from "@/lib/server/integrations/lightrag";
