@@ -1,0 +1,45 @@
+# Family Travel Co-Pilot — Caddy HTTPS reverse proxy (single compression layer).
+# SOURCE: written new following skill caddy-reverse-proxy patterns
+# (handle blocks, @matcher, flush_interval -1 for SSE, security headers).
+#
+# Compression policy: Next.js (standalone) compresses HTML/JS/CSS itself, so
+# Caddy must NOT enable its own `encode` directive — exactly ONE layer.
+# SSE routes are served identity-encoded by Next and flushed immediately by
+# `flush_interval -1` below; no buffering anywhere on /api/*/events.
+#
+# HTTPS is automatic (Let's Encrypt) — required for Mic / Camera /
+# Geolocation / Web Push APIs on phones. Replace the domain below, or use
+# `localhost { tls internal }` for local testing.
+{
+	email {$CADDY_EMAIL:admin@example.com}
+}
+
+{$APP_DOMAIN:travel.example.com} {
+	# --- SSE: never buffer, never compress, flush every frame instantly ---
+	@events path /api/*/events
+	handle @events {
+		reverse_proxy family-travel-app:3000 {
+			flush_interval -1
+		}
+	}
+
+	# --- Service worker: always revalidate so updates land immediately ---
+	@sw path /sw.js
+	handle @sw {
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		reverse_proxy family-travel-app:3000
+	}
+
+	# --- Everything else: plain reverse proxy (Next compresses) ---
+	handle {
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "SAMEORIGIN"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			# Allow sensors on same-origin only — do not block camera/mic/geo.
+			Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)"
+		}
+		reverse_proxy family-travel-app:3000
+	}
+}
