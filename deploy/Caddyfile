@@ -7,6 +7,13 @@
 }
 
 {$APP_DOMAIN:travel.example.com} {
+	# Subpath variant (shared hostname, e.g. Funnel): build the image with
+	# NEXT_PUBLIC_BASE_PATH=/trippack and strip the prefix here:
+	#   handle_path /trippack/* {
+	#       header X-Accel-Buffering "no"
+	#       reverse_proxy app:3000 { flush_interval -1 }
+	#   }
+	# Leave the root site below untouched for the dedicated-domain deploy.
 	# --- Security headers on every response ---
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"

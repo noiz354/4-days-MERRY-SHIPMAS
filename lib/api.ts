@@ -24,9 +24,16 @@ import type {
 export const API_MODE =
   process.env.NEXT_PUBLIC_API_MODE === "live" ? "live" : "mock";
 
+/**
+ * Same-origin app mounted under a subpath (NEXT_PUBLIC_BASE_PATH, e.g.
+ * `/trippack` behind a shared-hostname proxy that strips the prefix).
+ * Empty in mock mode and in root deployments.
+ */
+const APP_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE ??
-  (API_MODE === "mock" ? "http://localhost:4001" : "");
+  (API_MODE === "mock" ? "http://localhost:4001" : APP_BASE_PATH);
 
 export class ApiError extends Error {
   readonly status: number;

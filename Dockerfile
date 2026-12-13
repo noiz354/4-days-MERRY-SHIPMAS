@@ -20,6 +20,9 @@ ARG NEXT_PUBLIC_API_BASE=""
 ARG NEXT_PUBLIC_APP_URL=https://travel.example.com
 ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY=""
 ARG NEXT_PUBLIC_PHOENIX_URL=""
+# Optional subpath mount (e.g. /trippack behind a prefix-stripping proxy).
+# Empty = app served at root (default). Never a secret — public build value.
+ARG NEXT_PUBLIC_BASE_PATH=""
 # Dummy DATABASE_URL only so `next build` page-data collection can import the
 # db client (requireDatabaseUrl). Build-stage only, never copied to runner.
 ARG DATABASE_URL=postgresql://build:build@localhost:5432/build_only
@@ -28,6 +31,7 @@ ENV NEXT_PUBLIC_API_MODE=$NEXT_PUBLIC_API_MODE \
     NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY \
     NEXT_PUBLIC_PHOENIX_URL=$NEXT_PUBLIC_PHOENIX_URL \
+    NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH \
     DATABASE_URL=$DATABASE_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN npm run build

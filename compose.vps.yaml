@@ -17,6 +17,11 @@ services:
     # Docker-internal service names — set them in .env, never public hosts.
     # e.g. LIGHTRAG_BASE_URL=http://100.x.y.z:9621
     #      PHOENIX_COLLECTOR_ENDPOINT=http://100.x.y.z:6006
+    # Subpath mount: set NEXT_PUBLIC_BASE_PATH=/trippack in .env (build-time
+    # arg, baked at image build) and strip the prefix in the host proxy:
+    #   handle_path /trippack/* { reverse_proxy 127.0.0.1:3917 }
+    # The app container binds loopback only (127.0.0.1:3917:3000) so the
+    # host Caddy can reach it without opening a public port.
   # db/caddy stay defined (app depends_on db) but are not started in VPS mode:
   # app joins the existing external networks where a real Postgres lives.
   db:

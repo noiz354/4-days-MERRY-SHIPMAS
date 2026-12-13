@@ -22,7 +22,14 @@ const withSerwist = withSerwistInit({
 });
 
 const devOrigin = process.env.DEV_ORIGIN;
+// Subpath mount (empty = root, deployment default). `/trippack` is for the
+// shared-hostname VPS: Caddy strips `/trippack` before proxying to the app,
+// so the app itself still serves at root paths. Client code prefixes fetch
+// URLs with NEXT_PUBLIC_BASE_PATH (see lib/api.ts).
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
+  ...(basePath ? { basePath } : {}),
   output: "standalone",
   // Single compression layer: Caddy (deploy/Caddyfile) owns `encode zstd gzip`.
   compress: false,
