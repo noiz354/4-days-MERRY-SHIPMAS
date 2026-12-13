@@ -58,9 +58,12 @@ Primitif UI dasar **bebas dipilih coding agent** (ADR-0003). Komponen spesialisa
 
 | Kebutuhan | Sumber | Catatan adopsi |
 |---|---|---|
-| Peta rute interaktif (`#36`) | Default anjuran: `leaflet` + OSM/Carto Positron (sesuai `SPEC.md` §3); alternatif sah: `@mapcn` (MapLibre, jejak `adopt/shadcn-ui-ui/apps/v4/registry/directory.json#L2299-L2301`) | Wajib `dynamic(..., { ssr: false })`, 0 API key, polyline `#EA580C`, pin draggable, `auto-fitBounds`, CSS tidak bocor global |
-| Skeleton loading | `adopt/audiocn-ui/components/ui/skeleton.tsx#L1-L13` | Placeholder saat tile peta / cuaca dimuat |
-| Toast & feedback | `adopt/emilkowalski-sonner/src/index.tsx#L604-L899` | Feedback izin GPS / konfirmasi rute |
+| Peta rute interaktif (`#36`) | Default anjuran: `leaflet` + OSM/Carto Positron (sesuai `SPEC.md` §3); alternatif sah: `@mapcn` (MapLibre, jejak `adopt/shadcn-ui-ui/apps/v4/registry/directory.json#L2299-L2301`) | Wajib `dynamic(..., { ssr: false })`, 0 API key, polyline `#EA580C`, pin draggable, `auto-fitBounds`, CSS tidak bocor global (`VERIFIED.md` §5 membuktikan 0 file peta di `adopt/*`) |
+| Input pencarian rute + tombol bersihkan | `adopt/shadcn-ui-ui/apps/v4/registry/new-york-v4/ui/input-group.tsx#L11-L170` | Adaptasi ke 12 token `STACK-CONTRACT.md` §3 (atau reuse langsung dari `04-setup-3`) |
+| Angka jarak `km` (`tabular-nums`) | `adopt/codse-animata/animata/text/counter.tsx#L50-L88` | Langsung tampilkan angka akhir tanpa animasi saat `prefers-reduced-motion` |
+| Indikator status peta online/offline | `adopt/shadcnblocks-kibo/packages/status/index.tsx#L5-L62`, `adopt/smarts-uz-js-next-pwa-serwist/components/NetworkStatus.tsx#L36-L68` | Menandai peta live vs fallback SVG offline |
+| Pil cuaca & badge Pin A/B/C | `adopt/keenthemes-reui/registry-reui/bases/radix/reui/badge.tsx#L80-L97` | Aksen `--action-done` (A), `--info-weather` (B/cuaca), `--accent-voice` (C) |
+| Skeleton loading & toast | `adopt/audiocn-ui/components/ui/skeleton.tsx#L1-L13`, `adopt/emilkowalski-sonner/src/index.tsx#L604-L899` | Placeholder saat tile/cuaca dimuat + feedback izin GPS / konfirmasi rute |
 
 ## 5. Yang ditulis sendiri
 
@@ -86,9 +89,13 @@ Primitif UI dasar **bebas dipilih coding agent** (ADR-0003). Komponen spesialisa
 - **Degradasi Mulus:** tile map gagal/offline → otomatis beralih ke `<OfflineRouteSvg />`; izin GPS ditolak → tetap bisa ketik/geser manual.
 - **Kosakata Kanonik:** gunakan `Stop`, `Trip`, `Screen` sesuai `GLOSSARY.md`.
 
-## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+## 8. Protokol Implementasi, Verifikasi Agent Skills & Eskalasi Uji Manual
 
-Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+Coding agent **wajib** mematuhi `STACK-CONTRACT.md` §8.0–§8.2 secara penuh:
+- **Skill implementasi (anti-God-mode & anti-AI-slop):** `writing-plans`, `codebase-design`, `setup-ts-deep-modules`, `vercel-composition-patterns`, `vercel-react-best-practices`, `typescript-patterns`, `typescript-advanced-types`, `nextjs-app-router-patterns`, `react-performance`, `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` (plus `nextjs-turbopack` bila mengubah `next.config.ts`).
+- **Gerbang statis & scan anti-AI-slop:** `npm run typecheck:fast` (`tsgo`) saat iterasi, lalu wajib exit `0` untuk `npm run typecheck`, `npm run deps:check`, `npm run lint`, `npm run build`, cek `wc -l` (`page.tsx` ≤ 30 baris, komponen UI ≤ 180 baris), dan `rg` 0 hit (`\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, `fetch(` di luar `lib/api.ts`), plus `code-review`.
+- **Screenshot wajib & Paket Verifikasi Manusia:** simpan 6 PNG state wajib (`360×740`, DPR 2, > 5 KB, ditinjau visual) di `docs/qa-screenshots/05-map/` (`01-ideal-en.png` s.d. `06-empty-or-overlay.png`) dan serahkan Paket Verifikasi Manusia 5 blok di akhir laporan.
+- **Skill verifikasi khusus Screen ini:**
 - **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
 - **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek nol error SSR/hydration saat memuat peta dinamis `ssr: false`, Pin A/C + polyline `#EA580C` tampil, `+ Add Stop` menambah Pin B, `Confirm Route` menyimpan ke `pb.setup` atau `POST /api/trips/:tripId/stops` lalu kembali ke `?return`, mode `Offline` menampilkan `<OfflineRouteSvg />` tanpa blank, simulasi izin geolokasi ditolak menampilkan toast tanpa crash).
 - **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (seluruh Pin A/B/C bisa disunting lewat keyboard tanpa wajib drag, tombol ≥ `44px`, `scrollWidth <= 360`).

@@ -94,9 +94,13 @@ Primitif UI dasar (`Card`, `Button`) **bebas dipilih coding agent** (ADR-0003). 
 - **Degradasi Mulus:** kode dengan spasi/bullet (`482 • 910`) dinormalisasi otomatis; kegagalan jaringan bisa dicoba ulang tanpa mengetik ulang kode.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Screen` sesuai `GLOSSARY.md`.
 
-## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+## 8. Protokol Implementasi, Verifikasi Agent Skills & Eskalasi Uji Manual
 
-Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+Coding agent **wajib** mematuhi `STACK-CONTRACT.md` §8.0–§8.2 secara penuh:
+- **Skill implementasi (anti-God-mode & anti-AI-slop):** `writing-plans`, `codebase-design`, `setup-ts-deep-modules`, `vercel-composition-patterns`, `vercel-react-best-practices`, `typescript-patterns`, `typescript-advanced-types`, `nextjs-app-router-patterns`, `react-performance`, `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` (plus `nextjs-turbopack` bila mengubah `next.config.ts`).
+- **Gerbang statis & scan anti-AI-slop:** `npm run typecheck:fast` (`tsgo`) saat iterasi, lalu wajib exit `0` untuk `npm run typecheck`, `npm run deps:check`, `npm run lint`, `npm run build`, cek `wc -l` (`page.tsx` ≤ 30 baris, komponen UI ≤ 180 baris), dan `rg` 0 hit (`\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, `fetch(` di luar `lib/api.ts`), plus `code-review`.
+- **Screenshot wajib & Paket Verifikasi Manusia:** simpan 6 PNG state wajib (`360×740`, DPR 2, > 5 KB, ditinjau visual) di `docs/qa-screenshots/08-join/` (`01-ideal-en.png` s.d. `06-empty-or-overlay.png`) dan serahkan Paket Verifikasi Manusia 5 blok di akhir laporan.
+- **Skill verifikasi khusus Screen ini:**
 - **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
 - **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 0 request untuk 0–5 digit, paste `"482-910"` / `"482 • 910"` mengisi 6 slot + tepat 1 `GET /by-code/482910`, leading zero `"004821"` tidak hilang, `404 CODE_NOT_FOUND` mengembalikan fokus `selectionStart === 0` + `aria-invalid="true"`, `404 MEMBER_NOT_FOUND`, `Join` disabled sebelum pilih radio, redirect `Ibu` → `/trip`/`/plan` & `Anak` → `/kid`, `pb.session` tepat 3 kunci tanpa menyentuh `pb.setup`, serta auto-lookup saat `Offline → Online` pada `?join=482910`).
 - **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (navigasi panah radio, 6 kotak OTP muat 1 baris di `360px` tanpa scroll horizontal, border kontras ≥ 3:1).

@@ -90,9 +90,13 @@ Primitif UI dasar (`Card`, `Button`, `Tabs`) **bebas dipilih coding agent** (ADR
 - **Degradasi Mulus:** tanpa koordinat atau saat offline → `<OfflineRouteSvg />`; tanpa koneksi Telegram → tombol bagikan menyediakan fallback salin ringkasan teks ke clipboard.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Stop`, `Screen` sesuai `GLOSSARY.md`.
 
-## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+## 8. Protokol Implementasi, Verifikasi Agent Skills & Eskalasi Uji Manual
 
-Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+Coding agent **wajib** mematuhi `STACK-CONTRACT.md` §8.0–§8.2 secara penuh:
+- **Skill implementasi (anti-God-mode & anti-AI-slop):** `writing-plans`, `codebase-design`, `setup-ts-deep-modules`, `vercel-composition-patterns`, `vercel-react-best-practices`, `typescript-patterns`, `typescript-advanced-types`, `nextjs-app-router-patterns`, `react-performance`, `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` (plus `nextjs-turbopack` bila mengubah `next.config.ts`).
+- **Gerbang statis & scan anti-AI-slop:** `npm run typecheck:fast` (`tsgo`) saat iterasi, lalu wajib exit `0` untuk `npm run typecheck`, `npm run deps:check`, `npm run lint`, `npm run build`, cek `wc -l` (`page.tsx` ≤ 30 baris, komponen UI ≤ 180 baris), dan `rg` 0 hit (`\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, `fetch(` di luar `lib/api.ts`), plus `code-review`.
+- **Screenshot wajib & Paket Verifikasi Manusia:** simpan 6 PNG state wajib (`360×740`, DPR 2, > 5 KB, ditinjau visual) di `docs/qa-screenshots/15-debrief/` (`01-ideal-en.png` s.d. `06-empty-or-overlay.png`) dan serahkan Paket Verifikasi Manusia 5 blok di akhir laporan.
+- **Skill verifikasi khusus Screen ini:**
 - **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `plan-design-review` + `verification-before-completion` + `verification-methodology`.
 - **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek `GET /api/trips/:tripId/debrief` menampilkan peta rute `#EA580C` tanpa error SSR, metrik `154 km`/`210 min`/`2 stops`/skor `87`, 3 item `Saved by Co-Pilot`, `Timeline`, 3 pembelajaran AI; pindah ke Tab `Analitik Lengkap` me-render `Gantt`, `Table` sortable, `ContributionGraph` gradasi oranye, dan `Calendar` 30 hari tanpa `scrollWidth > 360` dan `0` console error; klik `Use these learnings for next trip` mengisi `pb.setup` Step 1–2 lalu navigasi ke `/setup/3?from=debrief`; serta mode `Offline` menampilkan `<OfflineRouteSvg />`).
 - **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (`tabular-nums`, ringkasan ARIA grafik, tabel/gantt bergulir di dalam wadahnya sendiri, `prefers-reduced-motion`).

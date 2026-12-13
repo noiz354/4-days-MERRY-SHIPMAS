@@ -141,11 +141,22 @@ Sebelum dan selama menulis kode di setiap brief `01`–`15`, coding agent **waji
 1. `app/<route>/page.tsx` wajib Server Component tipis (**≤ 30 baris**), hanya merender komponen **Screen** utama.
 2. **1 file komponen = 1 tanggung jawab** (batas sehat **≤ 180 baris**; jika melewati ~200 baris, wajib pecah menjadi sub-komponen terfokus).
 3. **Pisahkan lapisan:** side-effect/subscription/media (`MediaRecorder`, `EventSource`, `WakeLock`, WebXR, YOLO Worker) masuk ke custom hook (`use*.ts`), logika domain/validasi/kalkulasi murni masuk ke `lib/*.ts`, dan komponen JSX hanya merakit UI + event handler tipis. `lib/` dilarang mengimpor `components/`/`app/` (ditegakkan otomatis oleh `npm run deps:check`).
-4. **Disiplin compile & bundle:**
+4. **Disiplin compile, bundle & anti-AI-slop:**
    - Wajib `import type` (`verbatimModuleSyntax: true`) dan **explicit return type** pada seluruh fungsi publik `lib/*.ts` & custom hooks `use*.ts` agar beban inferensi `tsc` tetap kecil.
    - **Nol barrel file raksasa** (`index.ts` yang re-export seluruh folder `components/`).
+   - Hitung *derived state* langsung saat render (tanpa rantai `useEffect` sinkron), persempit tipe lewat *type guard* (tanpa `any`/`as unknown as`), pakai ulang helper di `lib/` & `components/`, styling hanya lewat 12 token §3, dan tulis komentar hanya untuk invarian non-trivial.
    - Di `next.config.ts`: wajib set `experimental.optimizePackageImports` untuk `lucide-react`, `recharts`, `date-fns`, `@lobehub/icons`, `antd`, `radix-ui`, serta `serverExternalPackages` untuk `postgres`, `web-push` (dan `dynamic(..., { ssr: false })` untuk `three`, `@react-three/*`, `onnxruntime-web`, `@huggingface/transformers`, `leaflet`, `maplibre-gl`).
    - Jalankan `npm run typecheck:fast` (`tsgo`) saat iterasi cepat, lalu wajib lulus `npm run typecheck` (`tsc`), `npm run deps:check`, `npm run lint`, dan `npm run build` sebelum selesai (jalankan `npx tsc --extendedDiagnostics` bila waktu type-check > 5 detik).
+5. **Gerbang Mekanis Anti-God-Mode & Anti-AI-Slop (wajib sebelum klaim selesai):**
+   - Cek panjang file (`wc -l`): `app/**/page.tsx` ≤ 30 baris; setiap file komponen UI ≤ 180 baris.
+   - Scan pola (`rg`) pada seluruh file yang dibuat/diubah di `app/`, `components/`, `lib/`: **0 hit** untuk `\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, dan `fetch(` di luar `lib/api.ts` (bila terpaksa oleh tipe library pihak ketiga, wajib tulis justifikasi 1 baris `file:line`).
+6. **Gerbang Wajib Reuse `adopt/*` (Nol *Reinvent the Wheel*):**
+   - Sebelum membuat komponen UI, hook, atau utilitas baru, coding agent **wajib** mengecek `docs/ui-component-map/INDEX.md`, `docs/adopt-codegraph/SUMMARY.md`, dan membaca file sumber aktual di `adopt/*` (semua repo boleh disalin/diadaptasi per ADR-0001).
+   - Hanya tulis dari nol bila benar-benar tidak ada di 59 repo `adopt/*` (mis. `#36` peta rute) atau merupakan komposisi/logika domain khusus proyek ini.
+   - Setiap laporan penutup wajib menyertakan **Adopt Reuse Table** (`component | adopt/* source read & adapted | reason if written fresh`).
+7. **Screenshot Wajib & Paket Verifikasi Manusia:**
+   - Simpan bukti PNG di `docs/qa-screenshots/<brief-slug>/` pada viewport `360×740` (DPR 2) minimal untuk state: `01-ideal-en.png`, `02-ideal-id.png`, `03-active-or-loading.png`, `04-error-state.png`, `05-offline-state.png`, `06-empty-or-overlay.png` (tiap PNG > 5 KB dan ditinjau visual sebelum selesai).
+   - Tutup setiap brief dengan **Paket Verifikasi Manusia**: (1) Static gates + hasil scan `wc -l`/`rg` + **Adopt Reuse Table**, (2) Galeri path PNG + catatan cek visual, (3) Tabel bukti AC (`PASS`/`MANUAL-TEST-REQUIRED`), dan (4) Checklist 3–6 langkah uji manual untuk user.
 
 ### 8.1 Protokol Verifikasi Wajib Berbasis Agent Skills
 

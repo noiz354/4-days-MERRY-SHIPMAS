@@ -86,9 +86,13 @@ Primitif UI dasar (`Switch`, `Button`, `Card`) **bebas dipilih coding agent** (A
 - **Degradasi Mulus:** setiap browser API (`bluetooth`, `wakeLock`, `setAppBadge`, `Notification`, `connection`) dicek keberadaannya sebelum dipanggil sehingga nol exception di Safari/Firefox/Chrome desktop maupun mobile.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Alert Level`, `Power Feature`, `Overlay`, `Screen` sesuai `GLOSSARY.md`.
 
-## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+## 8. Protokol Implementasi, Verifikasi Agent Skills & Eskalasi Uji Manual
 
-Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+Coding agent **wajib** mematuhi `STACK-CONTRACT.md` §8.0–§8.2 secara penuh:
+- **Skill implementasi (anti-God-mode & anti-AI-slop):** `writing-plans`, `codebase-design`, `setup-ts-deep-modules`, `vercel-composition-patterns`, `vercel-react-best-practices`, `typescript-patterns`, `typescript-advanced-types`, `nextjs-app-router-patterns`, `react-performance`, `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` (plus `nextjs-turbopack` bila mengubah `next.config.ts`).
+- **Gerbang statis & scan anti-AI-slop:** `npm run typecheck:fast` (`tsgo`) saat iterasi, lalu wajib exit `0` untuk `npm run typecheck`, `npm run deps:check`, `npm run lint`, `npm run build`, cek `wc -l` (`page.tsx` ≤ 30 baris, komponen UI ≤ 180 baris), dan `rg` 0 hit (`\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, `fetch(` di luar `lib/api.ts`), plus `code-review`.
+- **Screenshot wajib & Paket Verifikasi Manusia:** simpan 6 PNG state wajib (`360×740`, DPR 2, > 5 KB, ditinjau visual) di `docs/qa-screenshots/13-settings/` (`01-ideal-en.png` s.d. `06-empty-or-overlay.png`) dan serahkan Paket Verifikasi Manusia 5 blok di akhir laporan.
+- **Skill verifikasi khusus Screen ini:**
 - **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
 - **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 6 toggle **Power Feature** default `ON` di `pb.powerFeatures`, mematikan `onDeviceYolo` & `shaderAmbience` persisten lintas reload & efeknya terasa di `/` dan `/trip/vision`, tombol `Turn off all heavy features` mematikan keenamnya serentak, `Test Level 3 Alarm` memicu `POST /alerts/trigger` + `Level3AlarmOverlay`, guard API tak-didukung tanpa console error, toggle bahasa `EN`↔`ID`, `Leave current trip` menghapus `pb.session` → `/`, dan `KID` → `/kid`).
 - **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (semua switch punya `aria-label`/label jelas, target sentuh ≥ `44×44 px`, `tabular-nums`, `scrollWidth <= 360`).

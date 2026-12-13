@@ -120,9 +120,13 @@ Primitif UI dasar (`Button`, `Card`, `Badge`, `Drawer`/`Sheet`) **bebas dipilih 
 - **Degradasi Mulus:** tanpa dukungan Wake Lock, Vibration API, atau jaringan internet, antrean **Focus Card** tetap berfungsi 100% lokal tanpa error console.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Focus Card`, `Transition Card`, `Thumb Deck`, `Zone`, `Offload Policy`, `Stop`, `Overlay`, `Screen` sesuai `GLOSSARY.md`.
 
-## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+## 8. Protokol Implementasi, Verifikasi Agent Skills & Eskalasi Uji Manual
 
-Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+Coding agent **wajib** mematuhi `STACK-CONTRACT.md` §8.0–§8.2 secara penuh:
+- **Skill implementasi (anti-God-mode & anti-AI-slop):** `writing-plans`, `codebase-design`, `setup-ts-deep-modules`, `vercel-composition-patterns`, `vercel-react-best-practices`, `typescript-patterns`, `typescript-advanced-types`, `nextjs-app-router-patterns`, `react-performance`, `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` (plus `nextjs-turbopack` bila mengubah `next.config.ts`).
+- **Gerbang statis & scan anti-AI-slop:** `npm run typecheck:fast` (`tsgo`) saat iterasi, lalu wajib exit `0` untuk `npm run typecheck`, `npm run deps:check`, `npm run lint`, `npm run build`, cek `wc -l` (`page.tsx` ≤ 30 baris, komponen UI ≤ 180 baris), dan `rg` 0 hit (`\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, `fetch(` di luar `lib/api.ts`), plus `code-review`.
+- **Screenshot wajib & Paket Verifikasi Manusia:** simpan 6 PNG state wajib (`360×740`, DPR 2, > 5 KB, ditinjau visual) di `docs/qa-screenshots/10a-trip-core/` (`01-ideal-en.png` s.d. `06-empty-or-overlay.png`) dan serahkan Paket Verifikasi Manusia 5 blok di akhir laporan.
+- **Skill verifikasi khusus Screen ini:**
 - **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `plan-design-review` + `verification-before-completion` + `verification-methodology`.
 - **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` dengan **2 tab browser paralel** (cek seluruh guard mount, prioritas `isPerishable` di `ARRIVAL_OFFLOADING`, filter `ROOM`/`CHECKOUT_ONLY` di `PRE_CHECKOUT`/`FINAL_SWEEP`, latensi ganti kartu ≤ `300 ms`, double-tap guard, sinkronisasi SSE `SUDAH`/`NANTI` antar 2 tab via `?token=` dalam ≤ `1 dtk`, `pb.queue` offline 2 aksi → auto-flush deduped + penanganan `404 ITEM_NOT_FOUND`, `<TransitionCard />` + visibilitas `Cek Kamera` hanya di `ARRIVAL_OFFLOADING`/`FINAL_SWEEP`, `409 INVALID_TRANSITION`, HUD **Stop**, Role Switcher, dan `prefers-reduced-motion: reduce`).
 - **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` + `better-interface` (tinggi **Thumb Deck** `58–74px`, tombol alternatif keyboard untuk swipe, nol `transition-property: all`).

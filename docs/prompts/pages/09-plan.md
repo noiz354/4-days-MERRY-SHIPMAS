@@ -106,9 +106,13 @@ Primitif UI dasar (`Card`, `Input`, `Select`, `Button`, `Badge`) **bebas dipilih
 - **Degradasi Mulus:** bila AI brain-dump atau mikrofon gagal, input tambah manual 1 baris tetap bekerja penuh tanpa hambatan.
 - **Kosakata Kanonik:** gunakan `Trip`, `Member`, `Phase`, `Zone`, `Offload Policy`, `Screen` sesuai `GLOSSARY.md`.
 
-## 8. Protokol Verifikasi (Agent Skills & Eskalasi Uji Manual)
+## 8. Protokol Implementasi, Verifikasi Agent Skills & Eskalasi Uji Manual
 
-Sebelum menandai brief ini selesai, coding agent **wajib** menjalankan skill berikut sesuai `STACK-CONTRACT.md` §8:
+Coding agent **wajib** mematuhi `STACK-CONTRACT.md` §8.0–§8.2 secara penuh:
+- **Skill implementasi (anti-God-mode & anti-AI-slop):** `writing-plans`, `codebase-design`, `setup-ts-deep-modules`, `vercel-composition-patterns`, `vercel-react-best-practices`, `typescript-patterns`, `typescript-advanced-types`, `nextjs-app-router-patterns`, `react-performance`, `better-layout`, `better-ui`, `better-typography`, `better-colors`, `better-motion`, `better-writing`, `better-accessibility`, `better-interface`, `adopt/scrolltide-components-skill` (plus `nextjs-turbopack` bila mengubah `next.config.ts`).
+- **Gerbang statis & scan anti-AI-slop:** `npm run typecheck:fast` (`tsgo`) saat iterasi, lalu wajib exit `0` untuk `npm run typecheck`, `npm run deps:check`, `npm run lint`, `npm run build`, cek `wc -l` (`page.tsx` ≤ 30 baris, komponen UI ≤ 180 baris), dan `rg` 0 hit (`\bany\b`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `transition-all`, `fetch(` di luar `lib/api.ts`), plus `code-review`.
+- **Screenshot wajib & Paket Verifikasi Manusia:** simpan 6 PNG state wajib (`360×740`, DPR 2, > 5 KB, ditinjau visual) di `docs/qa-screenshots/09-plan/` (`01-ideal-en.png` s.d. `06-empty-or-overlay.png`) dan serahkan Paket Verifikasi Manusia 5 blok di akhir laporan.
+- **Skill verifikasi khusus Screen ini:**
 - **Audit AC & bukti akhir:** `eval-plan` + `plan-eng-review` + `verification-before-completion` + `verification-methodology`.
 - **Verifikasi browser nyata:** `webapp-testing` + `qa-only` pada viewport `360×740` (cek 4 guard mount: tanpa sesi → `/`, `KID` → `/kid`, `PRE_DEPARTURE` → `/trip`, `COMPLETED` → `/debrief`; `POST /plan/generate` menghasilkan hitungan tepat 5 tab `6 / 5 / 5 / 4 / 1` + pemulihan `409 ALREADY_GENERATED`; Brain-Dump `"colokan dan popok bayi"` menaikkan total `10 → 12`; single-field optimistic `PATCH` + revert saat gagal; batas kuantitas `1–99`; konfirmasi hapus inline 2 langkah → `204`; sinkronisasi SSE 2 tab + handoff toast; dan `Mulai Packing` → `PRE_DEPARTURE` → `/trip`).
 - **Audit UI & a11y:** `web-design-guidelines` + `better-accessibility` (`role="tablist"`/`role="tab"`/`role="progressbar"`, semua tombol `-/+`/hapus ≥ `44×44 px`, `scrollWidth <= 360`).
