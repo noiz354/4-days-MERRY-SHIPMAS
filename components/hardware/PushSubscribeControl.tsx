@@ -59,8 +59,13 @@ export default function PushSubscribeControl() {
         return;
       }
       const registration = await navigator.serviceWorker.ready;
+      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      const applicationServerKey = vapidKey
+        ? Uint8Array.from(atob(vapidKey.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(vapidKey.length / 4) * 4, "=")), (c) => c.charCodeAt(0))
+        : undefined;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
+        ...(applicationServerKey ? { applicationServerKey } : {}),
       });
       const json = subscription.toJSON();
       if (!json.endpoint) throw new Error("Push subscription has no endpoint.");
