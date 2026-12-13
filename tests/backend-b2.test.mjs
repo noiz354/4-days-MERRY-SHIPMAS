@@ -58,3 +58,21 @@ test("push subscribe sends applicationServerKey", async () => {
   assert.match(src, /applicationServerKey/);
   assert.match(src, /NEXT_PUBLIC_VAPID_PUBLIC_KEY/);
 });
+
+test("vapid.party relay client + enrollment + SW push handler", async () => {
+  const relay = await import("node:fs").then((fs) =>
+    fs.readFileSync(new URL("../lib/server/integrations/vapid-party.ts", import.meta.url), "utf8"));
+  assert.match(relay, /enrollment-ticket/);
+  assert.match(relay, /\/api\/send/);
+  assert.match(relay, /X-API-Key/);
+  assert.ok(!relay.includes("NEXT_PUBLIC_VAPID"), "secret client must not read the public bundle var");
+  const route = await import("node:fs").then((fs) =>
+    fs.readFileSync(new URL("../app/api/push/subscribe/route.ts", import.meta.url), "utf8"));
+  assert.match(route, /mintEnrollmentTicket/);
+  assert.match(route, /enrollSubscription/);
+  const sw = await import("node:fs").then((fs) =>
+    fs.readFileSync(new URL("../app/sw.ts", import.meta.url), "utf8"));
+  assert.match(sw, /addEventListener\("push"/);
+  assert.match(sw, /showNotification/);
+  assert.match(sw, /notificationclick/);
+});

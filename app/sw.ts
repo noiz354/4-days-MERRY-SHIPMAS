@@ -41,3 +41,36 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// Web Push display: without this handler a push wakes the SW but shows nothing.
+// Payload (relay + direct): {title, body, tripId?} — see lib/server/integrations/web-push.ts.
+self.addEventListener("push", (event) => {
+  let data: { title?: string; body?: string; tripId?: string } = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data?.text() };
+  }
+  const title = data.title ?? "Family Travel Co-Pilot";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body ?? "",
+      icon: "/icon.svg",
+      tag: data.tripId,
+      data: { tripId: data.tripId, url: data.tripId ? `/trip/${data.tripId}` : "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data as { url?: string } | undefined)?.url ?? "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url.includes(url) && "focus" in client) return client.focus();
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});
