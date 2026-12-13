@@ -63,10 +63,36 @@ payload berlebih (bundle 6 KB).
 | Precache | <10 MB | PASS (6.92 MB) |
 | Pool 20 konkuren | tanpa hang | PASS (semua 200) |
 
+## B6 — Soak & standalone smoke (2026-12-13, lanjutan)
+
+Soak dijalankan terhadap server standalone produksi
+(`node .next/standalone/server.js`, PID terukur langsung) via
+`node scripts/bench-api.mjs <base> soak --soak --soak-seconds=60 --soak-conns=80 --pid=<pid>`:
+
+| Probe | Ambang | Hasil terukur |
+|---|---|---|
+| 80 koneksi SSE, 1 emit/dtk, 60 dtk | tanpa error | 0 error, 11.760 frame diterima, 59 emit ter-deliver |
+| Latensi terima A→B | <1 dtk | p50 13 ms, p95 17 ms, max 20 ms |
+| Heartbeat | ≤21 dtk | `: ping` diterima pada curl 25 dtk; gap maks selama soak 1560 ms (frame emit tiap 1 dtk, bukan bunching heartbeat) |
+| RSS | <512 MB stabil | 164 MB → 251 MB puncak selama soak ganda; turun ke ~190 MB setelah jeda (GC belum agresif di bawah beban, tetap <512 MB) |
+| FD bocor | tidak bocor | 59 → 121 (80 conn) → 37 setelah close+settle; sisa `afterClose=110` pada ukur 500 ms adalah TIME_WAIT sockets yang belum debounce — burst connect/disconnect berikutnya kembali ke 33 |
+| Polling fallback 8 tab (~1,6 req/dtk) | p95 <300 ms | p50 21 ms, p95 33 ms, p99 35 ms (n=128) |
+| Standalone smoke | semua 200 | `/sw.js` 200 (49.574 byte), `/api/health` 200, `/api/health?deep=1` 200 (5 ms p95 setelah cache), `/api/demo/trip` 200, `/` 200 |
+
+Catatan jujur: Docker daemon tidak tersedia di sandbox
+(`docker info` gagal konek `/var/run/docker.sock`), jadi `docker build`
+tidak dijalankan — smoke-check memakai `.next/standalone/server.js`
+langsung dengan `public/` + `.next/static/` disalin persis seperti
+Dockerfile runner. `caddy validate` + `caddy adapt` lolos untuk
+`deploy/Caddyfile` (matcher `/api/*/events` → `flush_interval -1`,
+`/sw.js` → `no-cache`); uji proxy HTTPS nyata butuh DNS + domain.
+
 ## Verdict
 
 **MANUAL-TEST-REQUIRED** untuk: mic/TTS fisik, Mi Band getar, push perangkat nyata,
-switch OpenRouter→Gemini live (tanpa key Gemini lokal), foto vision asli non-sample.
+switch OpenRouter→Gemini live (tanpa key Gemini lokal — probe 1-baris di
+`docs/DEMO-SCRIPT-2M30S.md`), foto vision asli non-sample, `docker build`
+di mesin ber-daemon, dan proxy HTTPS Caddy nyata.
 Seluruh jalur API + 16 layar di mode `live` terverifikasi otomatis di atas.
 
 ## SOURCE log (adaptasi `adopt/*`)
@@ -84,3 +110,5 @@ Seluruh jalur API + 16 layar di mode `live` terverifikasi otomatis di atas.
 - `lib/server/integrations/telegram.ts` ← pola `adopt/Vladkarok-email-to-telegram/.../sender.ts` (MIT)
 - `lib/server/api-route.ts`/`errors.ts` ← written new (pola saja `adopt/vespaiach-tracklite`, tanpa LICENSE)
 - `app/setup/4` ← komponen repo eksisting (`StepShell`, `lib/setup-draft.ts`, `lib/session.ts`)
+- `Dockerfile`/`docker-entrypoint.sh`/`docker-compose.yml`/`.dockerignore` ← COPY-ADAPT `adopt/bentwnghk-speakAI/*` (MIT)
+- `deploy/Caddyfile` ← written new mengikuti skill `caddy-reverse-proxy`

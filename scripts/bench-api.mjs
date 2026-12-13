@@ -1,6 +1,12 @@
-// B5 benchmark — zero new deps. Usage: node scripts/bench-api.mjs [baseUrl] [label]
+// B5 benchmark — zero new deps. Usage: node scripts/bench-api.mjs [baseUrl] [label] [--soak] [--soak-seconds=N] [--soak-conns=N] [--poll-tabs=N] [--pid=N]
+// B6 soak (--soak): N SSE conns, 1 emit/s, A->B latency, fd count via --pid, 8-tab polling p95.
 const BASE = (process.argv[2] || "http://127.0.0.1:3917").replace(/\/$/, "");
 const LABEL = process.argv[3] || "run";
+const SOAK = process.argv.includes("--soak");
+const SOAK_SECONDS = Number((process.argv.find((a) => a.startsWith("--soak-seconds=")) || "").split("=")[1] || 60);
+const SOAK_CONNS = Number((process.argv.find((a) => a.startsWith("--soak-conns=")) || "").split("=")[1] || 80);
+const POLL_TABS = Number((process.argv.find((a) => a.startsWith("--poll-tabs=")) || "").split("=")[1] || 8);
+const SERVER_PID = Number((process.argv.find((a) => a.startsWith("--pid=")) || "").split("=")[1] || 0);
 const TOKEN = "demo-ayah-token";
 const TRIP = "trip_demo_active_lembang";
 
@@ -114,4 +120,110 @@ results.push(await bench("flashback", "/api/flashback?familyName=Pratama&destina
 console.log(JSON.stringify({ label: LABEL, base: BASE, results }, null, 2));
 for (const r of results) {
   console.log(`${r.name.padEnd(18)} status=${r.status} p50=${r.p50}ms p95=${r.p95}ms p99=${r.p99}ms bytes=${r.bytes}`);
+}
+
+// ---------------------------------------------------------------------------
+// B6 soak: 80 SSE conns, 1 emit/s for >=60s, A->B latency, heartbeat, fd leak.
+// Emit path: POST /actions (LATER on first item) broadcasts to all subscribers.
+// Receiver = conn #0 measures emit->receive latency.
+// ---------------------------------------------------------------------------
+if (SOAK) {
+  const { readdirSync } = await import("node:fs");
+  const fdCount = () => {
+    if (!SERVER_PID) return -1;
+    try { return readdirSync(`/proc/${SERVER_PID}/fd`).length; } catch { return -1; }
+  };
+  const fdBefore = fdCount();
+  const itemId = (await (await fetch(`${BASE}/api/trips/${TRIP}`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json()).items?.[0]?.id;
+  const receivers = [];
+  const emitTimes = new Map(); // clientActionId -> t0 (performance.now)
+  let received = 0, errors = 0;
+  const latencies = [];
+  const heartbeats = [];
+  let lastFrameAt = Date.now();
+
+  async function subscribe(idx) {
+    try {
+      const res = await fetch(`${BASE}/api/trips/${TRIP}/events?token=${TOKEN}`);
+      if (!res.ok || !res.body) { errors++; return; }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      receivers[idx] = { reader, cancel: () => reader.cancel().catch(() => {}) };
+      (async () => {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const now = Date.now();
+          if (now - lastFrameAt > 1000) heartbeats.push(now - lastFrameAt);
+          lastFrameAt = now;
+          buf += dec.decode(value, { stream: true });
+          // latency probe: item.updated frame (no clientActionId in payload);
+          // measure dispatch(POST) -> first frame in conn #0.
+          if (buf.includes("item.updated")) {
+            if (idx === 0) {
+              const t0 = [...emitTimes.values()][0];
+              if (t0 != null) {
+                latencies.push(Math.max(0, Math.round(performance.now() - t0)));
+                emitTimes.delete([...emitTimes.keys()][0]);
+              }
+            }
+            buf = buf.slice(buf.lastIndexOf("\n\n") + 2);
+            received++;
+          }
+        }
+      })().catch(() => { errors++; });
+    } catch { errors++; }
+  }
+
+  const tStart = Date.now();
+  await Promise.allSettled(Array.from({ length: SOAK_CONNS }, (_, i) => subscribe(i)));
+  const fdAfterConnect = fdCount();
+  // emit 1/s
+  const emitTimer = setInterval(async () => {
+    const cid = `soak-${Date.now()}`;
+    emitTimes.set(cid, performance.now());
+    try {
+      await fetch(`${BASE}/api/trips/${TRIP}/actions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
+        body: JSON.stringify({ itemId, action: "LATER", clientActionId: cid }),
+      });
+    } catch { errors++; }
+  }, 1000);
+  await new Promise((r) => setTimeout(r, SOAK_SECONDS * 1000));
+  clearInterval(emitTimer);
+  for (const r of receivers) r?.cancel();
+  await new Promise((r) => setTimeout(r, 500));
+  const fdAfterClose = fdCount();
+  const soakWall = Math.round(Date.now() - tStart);
+  latencies.sort((a, b) => a - b);
+  heartbeats.sort((a, b) => a - b);
+  console.log(JSON.stringify({
+    soak: {
+      seconds: SOAK_SECONDS, conns: SOAK_CONNS, wallMs: soakWall, errors,
+      receivedFrames: received,
+      latencyAB: latencies.length ? { n: latencies.length, p50: pct(latencies, 50), p95: pct(latencies, 95), max: latencies[latencies.length - 1] } : null,
+      heartbeatGapsMs: heartbeats.length ? { n: heartbeats.length, max: heartbeats[heartbeats.length - 1] } : null,
+      fds: { before: fdBefore, afterConnect: fdAfterConnect, afterClose: fdAfterClose },
+    },
+  }, null, 2));
+
+  // Polling fallback: 8 tabs x ~1.6 req/s simulated as sequential bursts
+  const pollSamples = [];
+  const pollEnds = Date.now() + 10000;
+  while (Date.now() < pollEnds) {
+    const outs = await Promise.allSettled(Array.from({ length: POLL_TABS }, async () => {
+      const t0 = performance.now();
+      const r = await fetch(`${BASE}/api/trips/${TRIP}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+      await r.text();
+      return Math.round(performance.now() - t0);
+    }));
+    for (const o of outs) if (o.status === "fulfilled") pollSamples.push(o.value);
+    await new Promise((r) => setTimeout(r, 625));
+  }
+  pollSamples.sort((a, b) => a - b);
+  console.log(JSON.stringify({
+    polling: { tabs: POLL_TABS, n: pollSamples.length, p50: pct(pollSamples, 50), p95: pct(pollSamples, 95), p99: pct(pollSamples, 99) },
+  }, null, 2));
 }
