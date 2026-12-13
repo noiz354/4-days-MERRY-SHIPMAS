@@ -19,4 +19,6 @@ export async function register() {
     batch: true,
   });
   registerTelemetry(new OpenTelemetry({ agentSpanName: "functionId" }));
+  const { startMonitorLoop } = await import("@/lib/server/agent/monitor");
+  startMonitorLoop();
 }

@@ -41,6 +41,25 @@ type Dict = {
   prev: string;
   next: string;
   stepperLabel: string;
+  step4Title: string;
+  flashbackBadge: string;
+  flashbackListen: string;
+  coldStartBadge: string;
+  coldStartBody: string;
+  snackTitle: string;
+  snackSusu: string;
+  snackBuah: string;
+  snackGurih: string;
+  telegramTitle: string;
+  skipForNow: string;
+  weatherUnavailable: string;
+  noHistory: string;
+  draftIncomplete: string;
+  goStep1: string;
+  offlineNote: string;
+  createTripCta: string;
+  creatingTrip: string;
+  summaryTitle: string;
   step1Title: string;
   familyNameLabel: string;
   familyNamePlaceholder: string;
@@ -162,7 +181,6 @@ type Dict = {
   bluetoothUnknownDevice: string;
   bluetoothError: string;
   openPlanner: string;
-  skipForNow: string;
   connectNoSession: string;
   connectErrorTitle: string;
   connectErrorBody: string;
@@ -566,6 +584,24 @@ export const DICT: Record<Lang, Dict> = {
     prev: "Prev",
     next: "Next",
     stepperLabel: "Step {step} of 4",
+    step4Title: "Your plan is ready!",
+    flashbackBadge: "Past trip flashback",
+    flashbackListen: "Listen to flashback",
+    coldStartBadge: "New destination",
+    coldStartBody: "Built from live weather & your family profile. I'll learn from this trip for next time.",
+    snackTitle: "Cabin snacks & drinks",
+    snackSusu: "UHT Milk (perishable)",
+    snackBuah: "Cut Fruit (perishable)",
+    snackGurih: "Savory Snacks",
+    telegramTitle: "Telegram & Mi Band alerts",
+    weatherUnavailable: "Weather unavailable",
+    noHistory: "No trip history available.",
+    draftIncomplete: "Finish the earlier steps first",
+    goStep1: "Go to step 1",
+    offlineNote: "Needs a connection to create the plan.",
+    createTripCta: "Create Trip Plan",
+    creatingTrip: "Creating trip…",
+    summaryTitle: "Trip summary",
     step1Title: "Your name and family",
     familyNameLabel: "Family name",
     familyNamePlaceholder: "Pratama family",
@@ -1085,7 +1121,6 @@ export const DICT: Record<Lang, Dict> = {
     ctaJoin: "Gabung dengan kode 6 digit",
     loading: "Memeriksa perjalanan terakhir…",
     error: "Gagal memeriksa perjalanan terakhir.",
-    retry: "Coba lagi",
     staleError: "Perjalanan itu sudah tidak ada.",
     staleLink: "Masukkan kode",
     overlayTitle: "Lanjutkan perjalanan?",
@@ -1107,6 +1142,25 @@ export const DICT: Record<Lang, Dict> = {
     prev: "Prev",
     next: "Next",
     stepperLabel: "Langkah {step} dari 4",
+    step4Title: "Rencana siap!",
+    flashbackBadge: "Flashback trip lalu",
+    flashbackListen: "Dengarkan cerita",
+    coldStartBadge: "Destinasi baru",
+    coldStartBody: "Disusun dari cuaca live & profil keluarga. Akan saya pelajari untuk perjalanan berikutnya.",
+    snackTitle: "Snack & minum kabin",
+    snackSusu: "Susu UHT (cepat basi)",
+    snackBuah: "Buah Potong (cepat basi)",
+    snackGurih: "Snack Gurih",
+    telegramTitle: "Notifikasi Telegram & Mi Band",
+    weatherUnavailable: "Cuaca tidak tersedia",
+    noHistory: "Riwayat tidak tersedia.",
+    draftIncomplete: "Lengkapi langkah awal dulu",
+    goStep1: "Ke langkah 1",
+    offlineNote: "Butuh koneksi untuk membuat rencana.",
+    createTripCta: "Buat Rencana Perjalanan",
+    creatingTrip: "Membuat perjalanan…",
+    retry: "Coba lagi",
+    summaryTitle: "Ringkasan Trip",
     step1Title: "Nama kamu dan keluarga",
     familyNameLabel: "Nama keluarga",
     familyNamePlaceholder: "Keluarga Pratama",

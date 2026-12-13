@@ -187,6 +187,44 @@ export type AlertTriggerInput = {
   alertKey?: string;
 };
 
+export type CreateTripMemberInput = {
+  displayName: string;
+  role: string;
+  ageGroup: AgeGroup;
+  roleTag?: string;
+  specialNeeds?: string[];
+};
+
+export type CreateTripInput = {
+  familyName: string;
+  member: CreateTripMemberInput;
+  members?: CreateTripMemberInput[];
+  origin: Place | { name: string; lat?: number; lng?: number };
+  destination: Place | { name: string; lat?: number; lng?: number };
+  departureAt: string;
+  checkoutAt: string;
+  vehicleType: string;
+  distanceKm?: number;
+  telegram?: boolean;
+  snacks?: string[];
+};
+
+export type CreateTripResult = {
+  tripId: string;
+  code: string;
+  token: string;
+  member: Member;
+  members: Member[];
+  items: Item[];
+};
+
+export type FlashbackResult = {
+  matched: boolean;
+  similarity: number;
+  tripId: string | null;
+  story: string | null;
+};
+
 export type ConnectPatch = { telegram?: boolean; miband?: boolean };
 
 export type ConnectFlags = { telegram: boolean; miband: boolean };
@@ -461,6 +499,29 @@ export const api = {
       method: "POST",
       body: payload,
     });
+  },
+
+  /** POST /api/trips — create trip from setup wizard; caller persists session. */
+  createTrip(input: CreateTripInput): Promise<CreateTripResult> {
+    return request<CreateTripResult>("/api/trips", {
+      method: "POST",
+      body: input,
+      auth: false,
+    });
+  },
+
+  /** GET /api/flashback — pre-trip flashback before a trip exists. */
+  getPreTripFlashback(familyName: string, destination: string): Promise<FlashbackResult> {
+    const query = new URLSearchParams({ familyName, destination });
+    return request<FlashbackResult>(`/api/flashback?${query.toString()}`, { auth: false });
+  },
+
+  /** GET /api/families/:familyKey/flashback — authenticated cross-trip flashback. */
+  getFamilyFlashback(familyKey: string, destination: string): Promise<FlashbackResult> {
+    const query = new URLSearchParams({ destination });
+    return request<FlashbackResult>(
+      `/api/families/${encodeURIComponent(familyKey)}/flashback?${query.toString()}`,
+    );
   },
 
   /** SSE cannot set an Authorization header, so the trip token rides in the query. */

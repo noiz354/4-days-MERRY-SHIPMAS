@@ -6,6 +6,19 @@ const withSerwist = withSerwistInit({
   swDest: "public/sw.js",
   // Dev runs `next dev --webpack`: the Serwist webpack plugin does not support Turbopack yet.
   disable: process.env.NODE_ENV === "development",
+  // B4-02 precache budget <10 MB: heavy lazy assets are runtime CacheFirst, not precached.
+  // `exclude` filters webpack assets; public/ files come from globPublicPatterns.
+  maximumFileSizeToCacheInBytes: 1 * 1024 * 1024,
+  exclude: [
+    /ort.*\.mjs$/,
+    /.*\.wasm$/,
+  ],
+  globPublicPatterns: [
+    "**/*.{js,css,html,svg,png,jpg,woff2,webmanifest,json}",
+    "!models/**",
+    "!**/*.wasm",
+    "!**/ort*.mjs",
+  ],
 });
 
 const devOrigin = process.env.DEV_ORIGIN;

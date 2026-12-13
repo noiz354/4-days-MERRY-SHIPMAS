@@ -113,6 +113,19 @@ export function buildTools(ctx: ToolContext) {
         }
       },
     }),
+    dispatch_escalation_alert: tool({
+      description: "Trigger an escalation alert (ADULT only).",
+      inputSchema: z.object({ level: z.number(), title: z.string().optional(), message: z.string().optional() }),
+      execute: async ({ level, title, message }) => {
+        const denied = adultOnly(ctx);
+        if (denied) return { error: denied };
+        const { dispatchEscalationAlert } = await import("@/lib/server/agent/monitor");
+        const alert = await dispatchEscalationAlert({
+          tripId: ctx.tripId, level, title, message, triggeredBy: ctx.auth.displayName,
+        });
+        return alert ? { alertId: alert.id, level: alert.level } : { suppressed: true };
+      },
+    }),
     _members: tool({
       description: "Internal roster lookup (not exposed to model in prompts).",
       inputSchema: z.object({}),

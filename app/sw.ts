@@ -1,5 +1,5 @@
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { CacheFirst, Serwist } from "serwist";
 import { defaultCache } from "@serwist/next/worker";
 
 // Adopted from adopt/smarts-uz-js-next-pwa-serwist/app/sw.ts, trimmed to the
@@ -15,7 +15,15 @@ declare const self: ServiceWorkerGlobalScope;
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   precacheOptions: { cleanupOutdatedCaches: true },
-  runtimeCaching: defaultCache,
+  // B4-02: heavy lazy assets (/models/**, ort*.mjs, *.wasm) excluded from precache
+  // in next.config.ts; cache on first use instead.
+  runtimeCaching: [
+    {
+      matcher: /\/(models)\//,
+      handler: new CacheFirst({ cacheName: "heavy-assets" }),
+    },
+    ...defaultCache,
+  ],
   skipWaiting: true,
   clientsClaim: true,
   disableDevLogs: true,
