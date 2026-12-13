@@ -1,0 +1,35 @@
+# VPS override — existing host already runs Postgres, LightRAG (v1.5.5+),
+# Arize Phoenix and Tailscale. Use with the base file:
+#   docker compose -f compose.yaml -f compose.vps.yaml up -d --build app
+# This override drops the bundled `db`/`caddy` and joins the app to the
+# pre-existing external networks, so private services stay private.
+services:
+  app:
+    depends_on: !reset []
+    networks:
+      frontend:
+        aliases:
+          - family-travel-app
+      backend:
+        aliases:
+          - app
+    # LightRAG / Phoenix endpoints must point at Tailnet IPs (100.x.y.z) or
+    # Docker-internal service names — set them in .env, never public hosts.
+    # e.g. LIGHTRAG_BASE_URL=http://100.x.y.z:9621
+    #      PHOENIX_COLLECTOR_ENDPOINT=http://100.x.y.z:6006
+  # db/caddy stay defined (app depends_on db) but are not started in VPS mode:
+  # app joins the existing external networks where a real Postgres lives.
+  db:
+    profiles:
+      - unused
+  caddy:
+    profiles:
+      - unused
+
+networks:
+  frontend:
+    external: true
+    name: ${FRONTEND_NETWORK:-web}
+  backend:
+    external: true
+    name: ${BACKEND_NETWORK:-backend}

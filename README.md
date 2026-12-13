@@ -114,25 +114,42 @@ with `NEXT_PUBLIC_API_MODE=live NEXT_PUBLIC_API_BASE=""` baked at build time.
 
 ## Docker deployment (production)
 
-```bash
-docker build -t packing-bareng .
-# or
-POSTGRES_PASSWORD=... docker compose up --build
-```
-
-The image bakes `NEXT_PUBLIC_API_MODE=live` + `NEXT_PUBLIC_API_BASE=""`,
-strips all `.env*`, copies `public/` + `.next/static/` into the standalone
-output, and the entrypoint waits for Postgres, runs migrations + the
-idempotent jury seed, then `exec`s the single `node server.js`. Put Caddy
-(`deploy/Caddyfile`) on the same Docker network (`web`) for automatic HTTPS:
+Canonical files: `.dockerignore`, `Dockerfile` (multi-stage `deps` /
+`builder` / `runner`, BuildKit cache mount, `COPY --link`, pinned
+`node:22.14-slim`), `compose.yaml` (+ `compose.vps.yaml` override for an
+existing VPS network), `deploy/Caddyfile`, `deploy/docker-entrypoint.sh`,
+`scripts/db-migrate.mjs`.
 
 ```bash
-docker network create web
-docker run -d --network web -v $PWD/deploy/Caddyfile:/etc/caddy/Caddyfile \
-  -v caddy_data:/data -p 80:80 -p 443:443 caddy:2-alpine
+docker build -t family-travel-copilot:prod .
+# or full stack (app + postgres:16.8-alpine + caddy:2.9-alpine):
+cp .env.example .env   # set POSTGRES_PASSWORD + one AI key
+docker compose up -d --build
+docker compose ps      # all services healthy
 ```
 
-Set `APP_DOMAIN` and `CADDY_EMAIL` in the Caddyfile environment.
+The image bakes only `NEXT_PUBLIC_*` build args (`NEXT_PUBLIC_API_MODE=live`,
+`NEXT_PUBLIC_API_BASE=""`, …), strips all `.env*`, runs as non-root user
+`nextjs` (uid 1001) with `read_only` rootfs + `cap_drop: ALL` +
+`no-new-privileges` in compose, and caps memory at 512 MB
+(`--max-old-space-size=384`). The entrypoint runs migrations via the
+lightweight ESM migrator (`scripts/db-migrate.mjs`, waits ≤30 s for
+Postgres — no `tsx`/`drizzle-kit` in the runtime image), then `exec`s the
+single `node server.js`; the demo seed is idempotent via `GET /api/demo/trip`.
+
+**Network segmentation:** `frontend` (caddy ↔ app) and `backend`
+(`internal: true`, app ↔ db) — Postgres is never published to the host.
+Caddy owns the single compression layer (`encode zstd gzip`; Next sets
+`compress: false`), flushes SSE `/api/*/events` unbuffered, serves `/sw.js`
+`no-cache` and `/_next/static/*` immutable, and sets strict security
+headers with `Permissions-Policy: camera/microphone/geolocation=(self)`.
+
+**Private services:** LightRAG (v1.5.5+) and Arize Phoenix stay on the
+Tailnet / internal network only — see `deploy/TAILSCALE-VPS-RUNBOOK.md`.
+Never expose them publicly (Funnel / `0.0.0.0` bindings are forbidden).
+
+Existing VPS variant (Postgres, LightRAG, Phoenix, Tailscale already
+running): `docker compose -f compose.yaml -f compose.vps.yaml up -d --build app`.
 
 ## Screenshots (live backend, mock server dead)
 

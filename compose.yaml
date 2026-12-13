@@ -1,0 +1,106 @@
+# Canonical Compose v2 — standalone full stack (local / fresh VPS).
+# Network segmentation: `frontend` (caddy <-> app) and `backend`
+# (internal:true, app <-> db). Postgres is never published on the host.
+# Secrets come from .env via env_file — nothing hardcoded here.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_MODE: live
+        NEXT_PUBLIC_API_BASE: ""
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://travel.example.com}
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+        NEXT_PUBLIC_PHOENIX_URL: ${NEXT_PUBLIC_PHOENIX_URL:-}
+    image: family-travel-copilot:prod
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      # Runtime-only override: db hostname on the internal backend network.
+      # POSTGRES_* / keys stay in .env (env_file above); never bake secrets.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-family}:${POSTGRES_PASSWORD:-family}@db:5432/${POSTGRES_DB:-family_travel_copilot}
+      NODE_ENV: production
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+      - /app/.next/cache:noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 200
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    expose:
+      - "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+
+  db:
+    image: postgres:16.8-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-family_travel_copilot}
+      POSTGRES_USER: ${POSTGRES_USER:-family}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-family}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-family} -d $${POSTGRES_DB:-family_travel_copilot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-travel.example.com}
+      CADDY_EMAIL: ${CADDY_EMAIL:-admin@example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_started
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:

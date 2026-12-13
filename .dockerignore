@@ -1,13 +1,25 @@
-# SOURCE: adapted as-is from adopt/bentwnghk-speakAI/.dockerignore (MIT)
-# Changes: exclude adopt/* clones, screenshots, and ALL env files so no
-# build-time secrets ever enter an image layer.
+# Build context hygiene + anti-secret-leak (defense in depth; secrets never
+# enter via ARG/ENV either). Order matters: negations after exclusions.
 .git
+.github
 .next
 node_modules
-data
-graphify-out
 adopt
-docs/qa-screenshots
+docs
+tests
+mock
+*.md
 .env
 .env.*
 !.env.example
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+coverage
+*.log
+data
+graphify-out
+_layout*
+tsconfig.tsbuildinfo
+.vercel

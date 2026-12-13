@@ -24,6 +24,8 @@ const withSerwist = withSerwistInit({
 const devOrigin = process.env.DEV_ORIGIN;
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Single compression layer: Caddy (deploy/Caddyfile) owns `encode zstd gzip`.
+  compress: false,
   reactStrictMode: true,
   // Windows Chrome (CDP on :9227) reaches the WSL dev server by IP, not localhost.
   allowedDevOrigins: devOrigin ? [devOrigin, "localhost"] : ["localhost"],

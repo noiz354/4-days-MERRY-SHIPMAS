@@ -65,9 +65,10 @@ curl -s $BASE/api/trips/trip_demo_active_lembang/debrief -H "Authorization: Bear
    confirm the phone receives the push with the app backgrounded/killed.
 4. **Mi Band vibration** — companion app connected; confirm L2/L3
    notifications vibrate (band shows the notification text).
-5. **CI workflow push** — add the `workflow` scope to the GitHub PAT, then
-   `git push origin main` ships commit `6fb617f`
-   (`.github/workflows/check.yml`) which is still local-only.
+5. **CI workflow push** — commit `6fb617f`
+   (`.github/workflows/check.yml`) is isolated on branch `ci-workflow`;
+   push `main` first (clean `origin/main`), then merge/push `ci-workflow`
+   once the PAT has the `workflow` scope.
 
 ## Verdict
 

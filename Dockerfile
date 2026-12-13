@@ -1,61 +1,67 @@
-# SOURCE: adapted as-is from adopt/bentwnghk-speakAI/Dockerfile (MIT)
-# Changes: build args bake live mode (NEXT_PUBLIC_* are build-time in Next),
-# migrations (drizzle/) + seed runner (tsx + drizzle-kit) copied into runner so
-# the entrypoint can migrate+seed idempotently; exactly ONE node process
-# (server.js) — SSE ring + monitor loop are process-local.
-FROM node:22-slim AS base
-
-FROM base AS deps
+# syntax=docker/dockerfile:1
+# Multi-stage Next.js 16 standalone, production-hardened.
+# Structure adapted from adopt/bentwnghk-speakAI/Dockerfile (MIT), upgraded:
+# pinned base, BuildKit cache mount, COPY --link, non-root via --chown (no
+# gosu/apt), lightweight ESM migrator (no tsx/drizzle-kit in runner), and no
+# secret ever passed as ARG/ENV — only NEXT_PUBLIC_* build args below.
+FROM node:22.14-slim AS deps
 WORKDIR /app
-COPY package.json package-lock.json* ./
-RUN npm ci
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
-FROM base AS builder
+FROM node:22.14-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# NEXT_PUBLIC_* are baked into the client bundle at build time (public values
+# only). Secrets (API keys, DATABASE_URL) are runtime env_file, never ARGs.
 ARG NEXT_PUBLIC_API_MODE=live
 ARG NEXT_PUBLIC_API_BASE=""
+ARG NEXT_PUBLIC_APP_URL=https://travel.example.com
+ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY=""
+ARG NEXT_PUBLIC_PHOENIX_URL=""
 # Dummy DATABASE_URL only so `next build` page-data collection can import the
-# db client (requireDatabaseUrl). NOT copied to runner; no connection at build.
+# db client (requireDatabaseUrl). Build-stage only, never copied to runner.
 ARG DATABASE_URL=postgresql://build:build@localhost:5432/build_only
 ENV NEXT_PUBLIC_API_MODE=$NEXT_PUBLIC_API_MODE \
     NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE \
+    NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY \
+    NEXT_PUBLIC_PHOENIX_URL=$NEXT_PUBLIC_PHOENIX_URL \
     DATABASE_URL=$DATABASE_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
+RUN rm -f .next/standalone/.env .next/standalone/.env.local .next/standalone/.env.*.local
 
-FROM base AS runner
+FROM node:22.14-slim AS runner
 WORKDIR /app
 
-ENV NODE_ENV=production
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_OPTIONS="--max-old-space-size=384"
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-RUN apt-get update && apt-get install -y gosu && rm -rf /var/lib/apt/lists/*
+RUN addgroup --system --gid 1001 nodejs \
+ && adduser --system --uid 1001 --ingroup nodejs nextjs
 
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-# Migration + idempotent seed tooling (entrypoint only; not served).
-COPY --from=builder /app/drizzle ./drizzle
-COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
-COPY --from=builder /app/tsconfig.json ./tsconfig.json
-COPY --from=builder /app/lib ./lib
-COPY --from=builder /app/scripts/db ./scripts/db
-COPY --from=builder /app/node_modules/tsx ./node_modules/tsx
-COPY --from=builder /app/node_modules/esbuild ./node_modules/esbuild
-COPY --from=builder /app/node_modules/@esbuild ./node_modules/@esbuild
-COPY --from=builder /app/node_modules/drizzle-kit ./node_modules/drizzle-kit
-COPY --from=builder /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
-COPY --from=builder /app/node_modules/@drizzle-team ./node_modules/@drizzle-team
-COPY --from=builder /app/node_modules/@esbuild-kit ./node_modules/@esbuild-kit
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY --link --from=builder --chown=1001:1001 /app/public ./public
+COPY --link --from=builder --chown=1001:1001 /app/.next/standalone ./
+COPY --link --from=builder --chown=1001:1001 /app/.next/static ./.next/static
+COPY --link --from=builder --chown=1001:1001 /app/drizzle ./drizzle
+COPY --link --from=builder --chown=1001:1001 /app/scripts/db-migrate.mjs ./scripts/db-migrate.mjs
+# drizzle-orm is NOT traced into .next/standalone (only postgres is), but the
+# migrator needs drizzle-orm/postgres-js/migrator at runtime — copy it in.
+COPY --link --from=builder --chown=1001:1001 /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
+COPY --link --chown=1001:1001 deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+USER nextjs
 
 EXPOSE 3000
 
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
+HEALTHCHECK --interval=15s --timeout=5s --start-period=25s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["node", "server.js"]
