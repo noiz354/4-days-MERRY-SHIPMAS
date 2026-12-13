@@ -1,3 +1,4 @@
+// SOURCE: written new — route mengikuti kontrak DATABASE-SPEC & docs/prompts/backend/; tanpa impor runtime adopt/*.
 import { apiRoute, json } from "@/lib/server/api-route";
 import { DEMO_AYAH_ID, DEMO_TRIP_ID, ensureDemoSeed } from "@/lib/server/db/seed";
 import { db } from "@/lib/server/db/client";

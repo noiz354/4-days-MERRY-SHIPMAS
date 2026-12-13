@@ -1,3 +1,4 @@
+// SOURCE: written new — agregasi debrief deterministik dari DB + cache trip_debriefs (tanpa padanan adopt/* yang permisif untuk skema ini).
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
 import { items as itemsTable, members, tripDebriefs, trips, tripStops } from "@/lib/server/db/schema";

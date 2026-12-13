@@ -1,3 +1,4 @@
+// SOURCE: written new — route mengikuti kontrak DATABASE-SPEC & docs/prompts/backend/; tanpa impor runtime adopt/*.
 import { apiRoute, json } from "@/lib/server/api-route";
 import { analyzeVision } from "@/lib/server/agent/vision";
 import { errors } from "@/lib/server/errors";

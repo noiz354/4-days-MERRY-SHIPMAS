@@ -1,3 +1,4 @@
+// SOURCE: written new — brain-dump -> draft items deterministik via run-agent (pola RAG adopt/vercel-ai-sdk-rag-starter; retrieval nyata di memories/lightrag).
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";

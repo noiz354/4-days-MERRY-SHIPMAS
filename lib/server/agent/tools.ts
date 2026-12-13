@@ -1,3 +1,4 @@
+// SOURCE: written new — tool definitions untuk run-agent.ts (pola adopt/vercel-ai-chatbot Apache-2.0, tanpa copy baris; skema zod mengikuti kontrak trip lokal).
 import { tool } from "ai";
 import { z } from "zod";
 import { eq } from "drizzle-orm";

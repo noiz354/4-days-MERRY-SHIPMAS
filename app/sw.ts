@@ -1,3 +1,4 @@
+// SOURCE: adapted from adopt/smarts-uz-js-next-pwa-serwist/app/sw.ts (MIT); heavy assets CacheFirst per B4-02.
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { CacheFirst, Serwist } from "serwist";
 import { defaultCache } from "@serwist/next/worker";

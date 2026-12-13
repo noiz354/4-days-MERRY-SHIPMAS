@@ -1,3 +1,4 @@
+// SOURCE: written new — route mengikuti kontrak DATABASE-SPEC & docs/prompts/backend/; tanpa impor runtime adopt/*.
 import { apiRoute, json, noContent } from "@/lib/server/api-route";
 
 export const GET = apiRoute({

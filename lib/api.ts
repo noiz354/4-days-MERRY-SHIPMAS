@@ -1,3 +1,4 @@
+// SOURCE: written new — klien API live (NEXT_PUBLIC_API_MODE=live) hubungkan createTrip/getPreTripFlashback/getFamilyFlashback; mode mock dipertahankan untuk fallback lokal.
 import { readSession, saveSession } from "@/lib/session";
 import type { VoiceDraft } from "@/lib/setup-draft";
 import type {

@@ -1,3 +1,4 @@
+// SOURCE: written new — stops CRUD + emit SSE mengikuti kontrak B1-05 (mock/server.mjs semantics, Postgres-persisted).
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
 import { tripStops } from "@/lib/server/db/schema";

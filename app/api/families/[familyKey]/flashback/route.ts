@@ -1,3 +1,4 @@
+// SOURCE: written new — route mengikuti kontrak DATABASE-SPEC & docs/prompts/backend/; tanpa impor runtime adopt/*.
 import { apiRoute, json } from "@/lib/server/api-route";
 import { flashbackByFamilyKey } from "@/lib/server/agent/flashback";
 

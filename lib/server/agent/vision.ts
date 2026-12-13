@@ -1,3 +1,4 @@
+// SOURCE: written new — HITL guardrail deterministik (clamp box_2d 0..1000, threshold 0.80/0.50) + run-agent; pola multimodal adopt/google-gemini-cookbook tanpa copy baris.
 import { z } from "zod";
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";

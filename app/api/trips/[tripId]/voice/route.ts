@@ -1,3 +1,4 @@
+// SOURCE: written new — route mengikuti kontrak DATABASE-SPEC & docs/prompts/backend/; tanpa impor runtime adopt/*.
 import { apiRoute, json } from "@/lib/server/api-route";
 import { runTripVoice } from "@/lib/server/agent/voice";
 import { errors } from "@/lib/server/errors";

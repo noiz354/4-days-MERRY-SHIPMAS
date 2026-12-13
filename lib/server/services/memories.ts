@@ -1,3 +1,4 @@
+// SOURCE: written new — memories list/create + pencarian deterministik mengikuti kontrak B1-05.
 import { desc, eq, or } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
 import { memories, trips } from "@/lib/server/db/schema";

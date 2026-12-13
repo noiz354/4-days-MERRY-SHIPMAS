@@ -1,3 +1,4 @@
+// SOURCE: written new — skema Drizzle mengikuti DATABASE-SPEC (indeks kanonik B1-01); tanpa padanan adopt/*.
 import { sql } from "drizzle-orm";
 import {
   boolean,

@@ -1,3 +1,4 @@
+// SOURCE: written new — schedule-after-completion + jitter, lock UNIQUE(trip_id, alert_key) insert-first (pola adopt/AtomicBot-ai-atomic-agent & saya-ch-dsh-mobile Apache-2.0, tanpa copy baris).
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
 import { escalationLogs, items as itemsTable, members, trips, tripStops } from "@/lib/server/db/schema";

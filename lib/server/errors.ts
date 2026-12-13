@@ -1,3 +1,4 @@
+// SOURCE: written new — ApiError + errorBody mengikuti kontrak B1-01 (kode/status) tanpa padanan adopt/*.
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;

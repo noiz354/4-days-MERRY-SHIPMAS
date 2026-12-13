@@ -1,3 +1,4 @@
+// SOURCE: written new — gate similarity 0.72 deterministik + LightRAG query; pola retrieval adopt/vercel-ai-sdk-rag-starter tanpa copy baris.
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
 import { memories, trips } from "@/lib/server/db/schema";

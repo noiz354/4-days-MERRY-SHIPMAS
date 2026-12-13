@@ -112,3 +112,23 @@ Seluruh jalur API + 16 layar di mode `live` terverifikasi otomatis di atas.
 - `app/setup/4` ← komponen repo eksisting (`StepShell`, `lib/setup-draft.ts`, `lib/session.ts`)
 - `Dockerfile`/`docker-entrypoint.sh`/`docker-compose.yml`/`.dockerignore` ← COPY-ADAPT `adopt/bentwnghk-speakAI/*` (MIT)
 - `deploy/Caddyfile` ← written new mengikuti skill `caddy-reverse-proxy`
+
+## Re-benchmark penutup 2026-12-13 (B1 guard + SOURCE headers, build:clean live :3917)
+
+| Endpoint | p50/p95 ms (n) | Catatan |
+|---|---|---|
+| `GET /api/health` | 4 / 9 (20) | 200 |
+| `GET /api/health?deep=1` | 4 / 1294 (20) | sampel pertama cold-cache LightRAG; steady-state 2–3 ms (B5 §optimasi-1) |
+| `GET /api/session` | 4 / 6 (20) | 200 (204 tanpa token di browser) |
+| `GET /api/trips/:id` bundle | 6 / 7 (20) | 6339 byte, 4 query paralel |
+| `GET …/memories?q=` | 6 / 8 (20) | deterministik |
+| `GET …/debrief` | 5 / 8 (20) | cache `trip_debriefs` |
+| `GET /api/weather` | 2 / 762 (10) | sampel pertama fetch MET nyata; cached 2 ms |
+| `GET /api/flashback` | 4 / 180 (20) | termasuk probe LightRAG timeout-path |
+| `POST …/actions` fresh/deduped | 11/18, 6/26 (10) | insert-first dedupe |
+| 20 konkuren trip-bundle | wall 174 ms | pool 10, semua 200 |
+| SSE first frame | 9 ms | `id>Last-Event-ID` replay |
+
+Verdict tetap: API + 16 layar **PASS** mode live (mock `:4001` mati, preflight PASS);
+fisik (mic/TTS asli, Mi Band, push perangkat, `docker build` ber-daemon, HTTPS Caddy nyata)
+**MANUAL-TEST-REQUIRED**.

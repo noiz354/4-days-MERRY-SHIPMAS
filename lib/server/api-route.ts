@@ -16,6 +16,8 @@ export function noContent(): NextResponse {
 }
 
 async function readJsonBody(request: Request): Promise<unknown> {
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY) throw errors.payloadTooLarge();
   const text = await request.text();
   if (!text) return {};
   if (new TextEncoder().encode(text).length > MAX_BODY) throw errors.payloadTooLarge();

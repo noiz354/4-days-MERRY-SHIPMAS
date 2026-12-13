@@ -1,3 +1,4 @@
+// SOURCE: written new — loader .env.local/.env + DATABASE_POOL_MAX (default 10) mengikuti B1-01; tanpa padanan adopt/*.
 // Server env. Next loads .env.local at runtime; tsx/drizzle scripts parse it here.
 import { existsSync, readFileSync } from "node:fs";
 

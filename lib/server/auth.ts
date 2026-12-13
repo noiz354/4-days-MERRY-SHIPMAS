@@ -1,3 +1,4 @@
+// SOURCE: written new — satu JOIN sessions⋈members⋈trips (DATABASE-SPEC); pola urutan dari adopt/vespaiach-tracklite tanpa LICENSE (bacaan pola saja).
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
 import { trips, members, sessions } from "@/lib/server/db/schema";

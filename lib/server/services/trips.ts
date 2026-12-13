@@ -1,3 +1,4 @@
+// SOURCE: written new — trip lifecycle (create/join/phase/connect/dedupe) mengikuti semantik mock/server.mjs + DATABASE-SPEC; persistensi Postgres, nol kode adopt/* runtime.
 import { randomBytes, randomUUID } from "node:crypto";
 import { and, asc, eq, exists, sql } from "drizzle-orm";
 import { db } from "@/lib/server/db/client";
