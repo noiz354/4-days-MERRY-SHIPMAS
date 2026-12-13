@@ -107,7 +107,10 @@ export async function queryLightRag(input: {
   };
 }
 
+let healthCache: { value: LightRagHealth; expiresAt: number } | null = null;
+
 export async function checkLightRagHealth(): Promise<LightRagHealth> {
+  if (healthCache && healthCache.expiresAt > Date.now()) return healthCache.value;
   const base = baseUrl();
   if (!base) return { reachable: false, keyAccepted: null };
   try {
@@ -116,12 +119,20 @@ export async function checkLightRagHealth(): Promise<LightRagHealth> {
     if (key) keyHeaders["x-api-key"] = key;
     const res = await serverFetch(`${base}/health`, { headers: keyHeaders, timeoutMs: TIMEOUTS.health });
     const reachable = res.ok;
-    if (!reachable) return { reachable: false, keyAccepted: null };
+    if (!reachable) {
+      finish({ reachable: false, keyAccepted: null });
+      return { reachable: false, keyAccepted: null };
+    }
     const k = await serverFetch(`${base}/documents/pipeline_status`, { headers: keyHeaders, timeoutMs: TIMEOUTS.health });
-    if (k.status === 401 || k.status === 403) return { reachable: true, keyAccepted: false };
-    if (k.status === 200) return { reachable: true, keyAccepted: true };
-    return { reachable: true, keyAccepted: null };
+    const value: LightRagHealth = k.status === 401 || k.status === 403
+      ? { reachable: true, keyAccepted: false }
+      : k.status === 200 ? { reachable: true, keyAccepted: true } : { reachable: true, keyAccepted: null };
+    finish(value);
+    return value;
   } catch {
     return { reachable: false, keyAccepted: null };
+  }
+  function finish(value: LightRagHealth): void {
+    healthCache = { value, expiresAt: Date.now() + 10_000 };
   }
 }
