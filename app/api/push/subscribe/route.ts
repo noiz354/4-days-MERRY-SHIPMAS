@@ -4,7 +4,7 @@ import { apiRoute, json } from "@/lib/server/api-route";
 import { db } from "@/lib/server/db/client";
 import { pushSubscriptions } from "@/lib/server/db/schema";
 import { errors } from "@/lib/server/errors";
-import { enrollSubscription, mintEnrollmentTicket, relayConfigured } from "@/lib/server/integrations/vapid-party";
+import { enrollSubscription, relayConfigured } from "@/lib/server/integrations/vapid-party";
 import { uid } from "@/lib/server/services/trips";
 
 export const POST = apiRoute<{ endpoint?: string; keys?: Record<string, string> }>({
@@ -22,13 +22,16 @@ export const POST = apiRoute<{ endpoint?: string; keys?: Record<string, string> 
     });
     const rows = await db.select({ id: pushSubscriptions.id }).from(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint)).limit(1);
     const localId = rows[0]?.id ?? id;
-    // Relay enrollment (best-effort): ticket -> enroll. Failure keeps the local
-    // row; direct-mode sends still work, relay sends just find no recipient.
+    // Relay enrollment (best-effort): legacy /api/subscribe with userId = local
+    // row id, so /api/send userId filtering finds this recipient. Failure keeps
+    // the local row; direct-mode sends still work.
     if (relayConfigured() && ctx.body.keys?.p256dh && ctx.body.keys?.auth) {
       try {
-        const sub = { endpoint, keys: { p256dh: ctx.body.keys.p256dh, auth: ctx.body.keys.auth } };
-        const ticket = await mintEnrollmentTicket(sub);
-        await enrollSubscription(sub, ticket);
+        await enrollSubscription({
+          endpoint,
+          keys: { p256dh: ctx.body.keys.p256dh, auth: ctx.body.keys.auth },
+          userId: localId,
+        });
       } catch (err) {
         console.error("[push] vapid.party enrollment failed", err instanceof Error ? err.message : err);
       }

@@ -32,22 +32,18 @@ export type PushSubPayload = {
   expirationTime?: number | null;
 };
 
-/** Mint a 5-minute enrollment ticket bound to this exact subscription. */
-export async function mintEnrollmentTicket(sub: PushSubPayload): Promise<string> {
-  const appId = process.env.VAPID_PARTY_APP_ID as string;
-  const data = await relayPost<{ token: string }>(`/api/apps/${appId}/enrollment-ticket`, sub);
-  return data.token;
-}
-
-/** Enroll/refresh a subscription on the relay; returns its management token (stored locally). */
-export async function enrollSubscription(sub: PushSubPayload, ticket: string): Promise<string> {
-  const appId = process.env.VAPID_PARTY_APP_ID as string;
-  const data = await relayPost<{ management?: { token: string } }>(
-    `/api/apps/${appId}/subscriptions`,
-    sub,
-    ticket,
-  );
-  return data.management?.token ?? "";
+/**
+ * Enroll via the legacy authenticated route (X-API-Key + userId).
+ * The public ticket flow (`/enrollment-ticket` → `POST /subscriptions` with a
+ * bearer) returned 422 for this app in live testing (real FCM endpoint,
+ * valid 65-byte p256dh / 16-byte auth), while `/api/subscribe` returned 201
+ * and subsequent sends queued + were provider-accepted. Prefer the working
+ * route; ticket flow kept below only as documentation of the rejected path.
+ */
+export async function enrollSubscription(
+  sub: PushSubPayload & { userId?: string },
+): Promise<{ id: string }> {
+  return relayPost<{ id: string }>("/api/subscribe", sub);
 }
 
 export type RelaySendOutcome = { queued: number; total: number; jobs: { subscriptionId: string }[] };

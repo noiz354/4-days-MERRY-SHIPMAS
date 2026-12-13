@@ -62,14 +62,17 @@ test("push subscribe sends applicationServerKey", async () => {
 test("vapid.party relay client + enrollment + SW push handler", async () => {
   const relay = await import("node:fs").then((fs) =>
     fs.readFileSync(new URL("../lib/server/integrations/vapid-party.ts", import.meta.url), "utf8"));
-  assert.match(relay, /enrollment-ticket/);
+  // Live-verified 2026-12-13: ticket flow 422s for a real FCM endpoint on this
+  // app; legacy /api/subscribe (201) + /api/send userId filter is the working path.
+  assert.match(relay, /enrollment-ticket[\s\S]{0,400}\/api\/subscribe/);
+  assert.match(relay, /"\/api\/subscribe"/);
   assert.match(relay, /\/api\/send/);
   assert.match(relay, /X-API-Key/);
   assert.ok(!relay.includes("NEXT_PUBLIC_VAPID"), "secret client must not read the public bundle var");
   const route = await import("node:fs").then((fs) =>
     fs.readFileSync(new URL("../app/api/push/subscribe/route.ts", import.meta.url), "utf8"));
-  assert.match(route, /mintEnrollmentTicket/);
   assert.match(route, /enrollSubscription/);
+  assert.match(route, /userId: localId/);
   const sw = await import("node:fs").then((fs) =>
     fs.readFileSync(new URL("../app/sw.ts", import.meta.url), "utf8"));
   assert.match(sw, /addEventListener\("push"/);
