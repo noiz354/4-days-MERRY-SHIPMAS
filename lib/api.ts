@@ -26,14 +26,22 @@ export const API_MODE =
 
 /**
  * Same-origin app mounted under a subpath (NEXT_PUBLIC_BASE_PATH, e.g.
- * `/trippack` behind a shared-hostname proxy that strips the prefix).
- * Empty in mock mode and in root deployments.
+ * `/trippack` behind a prefix-keeping proxy). Empty in mock/root mode.
+ * The subpath prefix MUST come first: `NEXT_PUBLIC_API_BASE` is baked as ""
+ * by the Dockerfile in same-origin builds, so it can never shadow the prefix.
+ * An absolute API base (mock server URL) means the base path is irrelevant.
  */
 const APP_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const SET_API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
 
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE ??
-  (API_MODE === "mock" ? "http://localhost:4001" : APP_BASE_PATH);
+  API_MODE === "mock"
+    ? (SET_API_BASE || "http://localhost:4001")
+    : SET_API_BASE.startsWith("/") && SET_API_BASE !== APP_BASE_PATH
+      ? APP_BASE_PATH + SET_API_BASE
+      : SET_API_BASE === ""
+        ? APP_BASE_PATH
+        : SET_API_BASE;
 
 export class ApiError extends Error {
   readonly status: number;
