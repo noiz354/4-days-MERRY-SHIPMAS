@@ -40,6 +40,11 @@ RUN rm -f .next/standalone/.env .next/standalone/.env.local .next/standalone/.en
 FROM node:22.14-slim AS runner
 WORKDIR /app
 
+# Healthcheck must follow the mount path: with basePath the app only answers
+# under the prefix (e.g. /trippack/api/health), so a root probe 404s forever.
+ARG NEXT_PUBLIC_BASE_PATH=""
+ENV APP_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
+
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
@@ -65,7 +70,7 @@ USER nextjs
 EXPOSE 3000
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=25s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:3000'+(process.env.APP_BASE_PATH||'')+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "server.js"]
