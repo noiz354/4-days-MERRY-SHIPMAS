@@ -3,6 +3,7 @@
 import { db } from "@/lib/server/db/client";
 import { items, members, memories, sessions, tripDebriefs, trips, tripStops } from "@/lib/server/db/schema";
 import { syncFamilyMemoriesToLightRag } from "@/lib/server/services/memories";
+import { ensureJuryHistory } from "@/lib/server/services/jury-history";
 import type { Place } from "@/lib/types";
 
 const JAKARTA: Place = { id: "plc_jakarta", name: "Jakarta", lat: -6.2088, lng: 106.8456 };
@@ -92,6 +93,11 @@ export async function ensureDemoSeed(): Promise<void> {
     ] as const,
     createdAt: CREATED,
   }).onConflictDoNothing();
+
+  // Jury history: >= 200 past trips (Jakarta -> random destinations) so the
+  // Step-4 flashback always has a believable history to show. Idempotent.
+  const juryCount = await ensureJuryHistory("demo-family", "Keluarga Pratama").catch(() => 0);
+  if (juryCount > 0) console.log(`[seed] jury past trips ensured: ${juryCount}`);
 
   // Best-effort LightRAG backfill for seeded family episodes when configured.
   void syncFamilyMemoriesToLightRag(DEMO_TRIP_ID).catch(() => undefined);

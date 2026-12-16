@@ -52,6 +52,8 @@ export type RouteMapCanvasProps = {
   stops: readonly MapStop[];
   interactive: boolean;
   onMovePin?: (key: PinKey, lat: number, lng: number) => void;
+  /** Snapped real-road geometry from the geo proxy; straight lines when absent. */
+  routeGeometry?: readonly LatLng[] | null;
 };
 
 /** Leaflet lives in this client-only chunk (dynamic import, `ssr: false`). */
@@ -61,6 +63,7 @@ export function RouteMapCanvas({
   stops,
   interactive,
   onMovePin,
+  routeGeometry,
 }: RouteMapCanvasProps) {
   const [tileErrors, setTileErrors] = useState(0);
   const coordsKey = [origin, ...stops, destination]
@@ -110,10 +113,17 @@ export function RouteMapCanvas({
         eventHandlers={{ tileerror: () => setTileErrors((count) => count + 1) }}
       />
       <FitBounds points={fitPoints} />
-      <Polyline
-        positions={fitPoints.map((point) => [point.lat, point.lng] as [number, number])}
-        pathOptions={{ color: "#EA580C", weight: 5, opacity: 0.95 }}
-      />
+      {routeGeometry && routeGeometry.length > 1 ? (
+        <Polyline
+          positions={routeGeometry.map((point) => [point.lat, point.lng] as [number, number])}
+          pathOptions={{ color: "#EA580C", weight: 5, opacity: 0.95 }}
+        />
+      ) : (
+        <Polyline
+          positions={fitPoints.map((point) => [point.lat, point.lng] as [number, number])}
+          pathOptions={{ color: "#EA580C", weight: 5, opacity: 0.95 }}
+        />
+      )}
       <Marker
         position={origin}
         icon={ORIGIN_ICON}

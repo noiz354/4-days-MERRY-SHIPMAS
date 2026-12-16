@@ -188,6 +188,25 @@ export type BrainDumpSpec = {
   locationNote: string | null;
 };
 
+/** Leading imperative verbs that make an item name a whole sentence ("Put the mini PC in the trunk"). */
+const LEADING_VERB_RE = /^(?:put|place|keep|store|taruh|letakkan|masukkan|simpan)\s+/i;
+/** Trailing destination phrase that belongs to storageZone, never to the item name. */
+const TRAILING_ZONE_RE = /\s+(?:in|into|to|on|di|ke)\s+(?:the\s+|dalam\s+|di\s+)?(trunk|boot|bagasi|cabin|kabin|room|kamar)\s*\.?\s*$/i;
+
+/** Strip placement phrasing from a spoken command so the name is just the thing. */
+export function cleanItemName(text: string): string {
+  return text.trim().replace(LEADING_VERB_RE, "").replace(TRAILING_ZONE_RE, "").replace(/^the\s+/i, "").trim();
+}
+
+function zoneFromText(text: string): Item["storageZone"] {
+  const m = text.match(/\b(?:in|into|to|on|di|ke)\s+(?:the\s+|dalam\s+|di\s+)?(trunk|boot|bagasi|cabin|kabin|room|kamar)\b/i);
+  if (!m) return "CABIN";
+  const z = (m[1] ?? "").toLowerCase();
+  if (z === "trunk" || z === "boot" || z === "bagasi") return "TRUNK";
+  if (z === "room" || z === "kamar") return "ROOM";
+  return "CABIN";
+}
+
 /**
  * Deterministic multi-item fallback parser when AI is unconfigured or offline.
  * Splits comma/conjunction-separated clauses and infers quantity, category, and 3D icon.
@@ -205,7 +224,7 @@ export function fallbackBrainDumpSpecs(text: string): BrainDumpSpec[] {
   for (const clause of clauses.slice(0, 8)) {
     const qtyMatch = clause.match(/^(\d{1,2})\s*(?:buah|pcs|botol|kotak|pasang|lembar|x)?\s+(.+)$/i);
     const quantity = qtyMatch ? Math.max(1, Math.min(99, Number(qtyMatch[1]))) : 1;
-    const rawName = (qtyMatch?.[2] ?? clause).trim().slice(0, 50);
+    const rawName = cleanItemName((qtyMatch?.[2] ?? clause).trim()).slice(0, 50);
     const key = rawName.toLowerCase();
     if (!rawName || unique.has(key)) continue;
     unique.add(key);
@@ -221,7 +240,7 @@ export function fallbackBrainDumpSpecs(text: string): BrainDumpSpec[] {
       name: rawName.charAt(0).toUpperCase() + rawName.slice(1),
       iconKey: resolveIconKey(undefined, rawName),
       category: isMed ? "HEALTH_MEDICINE" : isDrinkSnack ? "SNACK_DRINK" : isKid ? "KID_GEAR" : isWeather ? "WEATHER" : isDoc ? "DOCUMENT" : "ESSENTIAL",
-      storageZone: isWeather ? "TRUNK" : "CABIN",
+      storageZone: zoneFromText(clause) !== "CABIN" ? zoneFromText(clause) : isWeather ? "TRUNK" : "CABIN",
       offloadPolicy: "MUST_OFFLOAD",
       priority: isMed || isDoc ? "CRITICAL" : isPerishable ? "HIGH" : "NORMAL",
       quantity,
@@ -230,12 +249,12 @@ export function fallbackBrainDumpSpecs(text: string): BrainDumpSpec[] {
     });
   }
   if (!out.length) {
-    const fallbackName = cleaned.slice(0, 40);
+    const fallbackName = cleanItemName(cleaned).slice(0, 40);
     out.push({
       name: fallbackName,
       iconKey: resolveIconKey(undefined, fallbackName),
       category: "ESSENTIAL",
-      storageZone: "CABIN",
+      storageZone: zoneFromText(cleaned),
       offloadPolicy: "MUST_OFFLOAD",
       priority: "NORMAL",
       quantity: 1,
@@ -248,6 +267,7 @@ export function fallbackBrainDumpSpecs(text: string): BrainDumpSpec[] {
 
 const BRAIN_DUMP_SYSTEM = [
   "Kamu mengekstrak SEMUA barang dari teks brain-dump bebas pengguna menjadi daftar item packing terstruktur (maksimal 8 item).",
+  "Input adalah perintah suara: buang kata kerja/keterangan tempat dari nama item — hanya nama barangnya (\"Put the mini PC in the trunk\" → nama \"Mini PC\", storageZone TRUNK).",
   "Pisahkan setiap barang menjadi item tersendiri dengan nama singkat rapi (bahasa sesuai input), jumlah (`quantity`),",
   "kategori (ESSENTIAL | HEALTH_MEDICINE | DOCUMENT | SNACK_DRINK | KID_GEAR | WEATHER),",
   "storageZone (CABIN | TRUNK | PERSONAL_BAG | ROOM),",
@@ -286,10 +306,11 @@ export async function brainDump(tripId: string, textRaw: string, by: { id: strin
       const aiItems = (result.output.items ?? []).filter((i) => i.name?.trim());
       if (aiItems.length > 0) {
         specs = aiItems.slice(0, 8).map((i) => ({
-          name: i.name.trim().slice(0, 60),
+          // Even the LLM sometimes returns the whole command as the name; strip it the same way.
+          name: cleanItemName(i.name.trim()).slice(0, 60),
           iconKey: resolveIconKey(i.iconKey, i.name),
           category: i.category || "ESSENTIAL",
-          storageZone: normalizeZone(i.storageZone),
+          storageZone: normalizeZone(i.storageZone) !== "CABIN" ? normalizeZone(i.storageZone) : zoneFromText(text),
           offloadPolicy: normalizePolicy(i.offloadPolicy),
           priority: normalizePriority(i.priority),
           quantity: Math.max(1, Math.min(99, Number(i.quantity) || 1)),

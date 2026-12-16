@@ -92,6 +92,7 @@ function MapPickerBody() {
             destination={picker.destination}
             stops={picker.stops}
             onMovePin={picker.movePin}
+            routeGeometry={picker.routeGeometry}
           />
         ) : (
           <OfflineRouteSvg

@@ -26,6 +26,7 @@ export const errors = {
   notFound: () => apiError(404, "NOT_FOUND", "Path tidak dikenal."),
   methodNotAllowed: () => apiError(405, "METHOD_NOT_ALLOWED", "Method tidak diizinkan untuk path ini."),
   validation: (message: string) => apiError(400, "VALIDATION", message),
+  apiErrorUpstream: (message: string) => apiError(502, "UPSTREAM", message),
   payloadTooLarge: () => apiError(413, "PAYLOAD_TOO_LARGE", "Body melebihi 2 MB."),
   invalidTransition: (message: string) => apiError(409, "INVALID_TRANSITION", message),
   conflict: (code: string, message: string) => apiError(409, code, message),

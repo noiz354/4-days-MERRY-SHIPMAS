@@ -22,6 +22,7 @@ export type InteractiveRouteMapProps = {
   stops: readonly MapStop[];
   interactive?: boolean;
   onMovePin?: (key: PinKey, lat: number, lng: number) => void;
+  routeGeometry?: readonly { lat: number; lng: number }[] | null;
   className?: string;
 };
 
@@ -35,6 +36,7 @@ export function InteractiveRouteMap({
   stops,
   interactive = true,
   onMovePin,
+  routeGeometry,
   className = "",
 }: InteractiveRouteMapProps) {
   return (
@@ -48,6 +50,7 @@ export function InteractiveRouteMap({
         stops={stops}
         interactive={interactive}
         onMovePin={onMovePin}
+        routeGeometry={routeGeometry}
       />
     </div>
   );

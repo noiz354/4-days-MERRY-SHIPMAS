@@ -1,14 +1,22 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { api, type GeoPlaceHit } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { PlaceSuggestion } from "@/lib/places";
 import { searchPlaces } from "@/lib/places";
 import { cn } from "@/lib/utils";
 
-/** Adapted from `adopt/shadcn-ui-ui/.../ui/input-group.tsx` (inline start + clear). */
+type Suggestion = PlaceSuggestion & { displayName?: string };
+
+/**
+ * Adapted from `adopt/shadcn-ui-ui/.../ui/input-group.tsx` (inline start + clear).
+ * Live results come from the server geo proxy (free Nominatim, <=1 req/s
+ * upstream, debounced 700ms — no per-keystroke autocomplete); the offline
+ * gazetteer stays as the instant fallback and when offline.
+ */
 export function RouteSearchBar({
   onPick,
   className,
@@ -16,13 +24,45 @@ export function RouteSearchBar({
   onPick: (place: PlaceSuggestion) => void;
   className?: string;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const suggestions = useMemo(() => searchPlaces(query), [query]);
+  const [live, setLive] = useState<Suggestion[]>([]);
+  const requestIdRef = useRef(0);
+  const needle = query.trim();
+
+  const offlineHits = useMemo(() => searchPlaces(query), [query]);
+  // Stale live hits for a previous query are dropped by derivation, not by setState-in-effect.
+  const suggestions: Suggestion[] =
+    needle.length >= 3 && live.length > 0 ? live : offlineHits;
   const listId = "map-place-suggestions";
 
-  const pick = (place: PlaceSuggestion) => {
+  // Debounced live search: waits until typing pauses (>=3 chars), never per keystroke.
+  useEffect(() => {
+    if (needle.length < 3) return;
+    const id = ++requestIdRef.current;
+    const timer = window.setTimeout(() => {
+      void api
+        .searchPlacesLive(needle, lang === "en" ? "en" : "id")
+        .then((result) => {
+          if (requestIdRef.current !== id) return;
+          setLive(
+            result.results.map((hit: GeoPlaceHit) => ({
+              name: hit.name,
+              displayName: hit.displayName,
+              lat: hit.lat,
+              lng: hit.lng,
+            })),
+          );
+        })
+        .catch(() => {
+          if (requestIdRef.current === id) setLive([]);
+        });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [query, lang]);
+
+  const pick = (place: Suggestion) => {
     onPick(place);
     setQuery(place.name);
     setOpen(false);
@@ -90,16 +130,22 @@ export function RouteSearchBar({
           id={listId}
           role="listbox"
           aria-label={t("mapSearchPlaceholder")}
-          className="absolute left-0 right-0 top-[52px] z-[500] overflow-hidden rounded-[16px] border border-border-input/40 bg-surface-card shadow-[0_6px_0_0_var(--surface-card-shadow)]"
+          className="absolute left-0 right-0 top-[52px] z-[500] max-h-[320px] overflow-hidden overflow-y-auto rounded-[16px] border border-border-input/40 bg-surface-card shadow-[0_6px_0_0_var(--surface-card-shadow)]"
         >
           {suggestions.map((place) => (
-            <li key={place.name} role="option" aria-selected={false}>
+            <li key={`${place.name}-${place.lat}-${place.lng}`} role="option" aria-selected={false}>
               <button
                 type="button"
                 onClick={() => pick(place)}
-                className="flex min-h-11 w-full items-center px-4 text-left text-[15px] font-medium text-ink hover:bg-accent-voice-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hud-pill"
+                className="flex min-h-11 w-full flex-col px-4 py-2 text-left text-ink hover:bg-accent-voice-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hud-pill"
               >
-                {place.name}
+                <span className="text-[15px] font-medium">{place.name}</span>
+                {place.displayName && place.displayName !== place.name ? (
+                  <span className="text-[12px] leading-snug text-ink-muted">{place.displayName}</span>
+                ) : null}
+                <span className="text-[11px] tabular-nums text-ink-muted">
+                  {place.lat.toFixed(5)}, {place.lng.toFixed(5)}
+                </span>
               </button>
             </li>
           ))}

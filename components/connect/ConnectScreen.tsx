@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/lib/i18n";
+import { withTripId } from "@/lib/trip-url";
 import { cn } from "@/lib/utils";
 import { FamilyCodeCard } from "./FamilyCodeCard";
 import { JoinedMembersCard } from "./JoinedMembersCard";
@@ -32,7 +33,8 @@ export function ConnectScreen() {
   const { t } = useLang();
   const { state, saving, online, toggle, retry } = useConnectTrip();
 
-  const openPlan = () => router.push("/plan");
+  const openPlan = () =>
+    router.push(withTripId("/plan", state.status === "ready" ? state.tripId : undefined));
 
   return (
     <main

@@ -14,6 +14,7 @@ import {
   type SetupDraft,
 } from "@/lib/setup-draft";
 import { clearSession, readSession, saveSession } from "@/lib/session";
+import { withTripId } from "@/lib/trip-url";
 import { Button } from "@/components/ui/button";
 import { StepShell } from "./StepShell";
 import { FlashbackCard } from "./FlashbackCard";
@@ -63,6 +64,10 @@ export function SetupStep4() {
     // Defer to avoid setState-in-effect lint: run after paint.
     const id = requestAnimationFrame(() => {
       setDraft(d);
+      // The flashback (incl. the jury past-trip list) must load even when a
+      // session exists — otherwise a returning demo visitor never sees the
+      // >= 200 seeded trips. The session check below only guards stale drafts.
+      if (isComplete(d)) void loadPreview(d);
       const sess = readSession();
       if (sess) {
         void api.getTrip(sess.tripId).then(
@@ -72,9 +77,7 @@ export function SetupStep4() {
             if (code === "TRIP_NOT_FOUND" || code === "INVALID_TOKEN" || code === "NO_TOKEN") clearSession();
           },
         );
-        return;
       }
-      if (isComplete(d)) void loadPreview(d);
     });
     return () => cancelAnimationFrame(id);
   }, [mounted, loadPreview]);
@@ -118,7 +121,7 @@ export function SetupStep4() {
       });
       saveSession({ tripId: result.tripId, code: result.code, token: result.token });
       clearDraft();
-      router.push("/connect");
+      router.push(withTripId("/connect", result.tripId));
     } catch {
       toast.error(t("actionError"));
     } finally {

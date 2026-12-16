@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { api, ApiError, type TripLookup } from "@/lib/api";
 import { resolveJoinRedirect } from "@/lib/join-utils";
+import { withTripId } from "@/lib/trip-url";
 import { saveSession } from "@/lib/session";
 import { normalizeTripCode } from "@/lib/trip-code";
 import { useOnlineStatus } from "@/lib/use-online-status";
@@ -159,7 +160,7 @@ export function useJoinFlow(): UseJoinFlow {
         (result) => {
           saveSession({ tripId: result.tripId, code, token: result.token });
           router.replace(
-            resolveJoinRedirect(result.member.ageGroup, result.phase),
+            withTripId(resolveJoinRedirect(result.member.ageGroup, result.phase), result.tripId),
           );
         },
         (error: unknown) => {

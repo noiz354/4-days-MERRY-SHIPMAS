@@ -22,6 +22,7 @@ export type ConnectState =
   | { status: "error" }
   | {
       status: "ready";
+      tripId: string;
       code: string;
       members: Member[];
       flags: ConnectFlags;
@@ -56,6 +57,7 @@ export function useConnectTrip(): UseConnectTrip {
   const applyBundle = useCallback((bundle: TripBundle) => {
     setState({
       status: "ready",
+      tripId: bundle.trip.id,
       code: bundle.trip.code,
       members: bundle.members,
       flags: flagsOf(bundle),
@@ -116,6 +118,7 @@ export function useConnectTrip(): UseConnectTrip {
         }
         setState({
           status: "ready",
+          tripId: active.tripId,
           code,
           members: [],
           flags: {

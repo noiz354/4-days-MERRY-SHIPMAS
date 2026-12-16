@@ -96,6 +96,11 @@ async function request<T>(
   return data as T;
 }
 
+export type GeoPlaceHit = { name: string; displayName: string; lat: number; lng: number };
+export type GeoSearchResult = { results: GeoPlaceHit[]; attribution: string };
+export type GeoRouteLeg = { distanceKm: number; durationMin: number; geometry: Array<{ lat: number; lng: number }> };
+export type GeoRouteResult = { legs: GeoRouteLeg[]; attribution: string };
+
 type DemoSession = {
   tripId: string;
   /** Present on the isolated-session endpoints; absent on deprecated GET /api/demo/trip. */
@@ -304,6 +309,15 @@ export type FlashbackResult = {
   similarity: number;
   tripId: string | null;
   story: string | null;
+  /** Past-trip rows for the family (jury seed guarantees >= 200), newest first. */
+  pastTrips?: Array<{
+    tripId: string;
+    destinationName: string;
+    originName: string;
+    departureAt: string;
+    distanceKm: number;
+    vehicleType: string;
+  }>;
 };
 
 export type ConnectPatch = { telegram?: boolean; miband?: boolean };
@@ -393,6 +407,29 @@ export const api = {
     });
     saveSession({ tripId: demo.tripId, code: demo.code ?? "", token: demo.token });
     return demo;
+  },
+
+  /**
+   * GET /api/geo/search — live place search via the server proxy
+   * (free Nominatim, rate-limited upstream). No session needed.
+   */
+  searchPlacesLive(query: string, lang: "id" | "en" = "id"): Promise<GeoSearchResult> {
+    return request<GeoSearchResult>(
+      `/api/geo/search?q=${encodeURIComponent(query)}&lang=${lang}`,
+      { auth: false },
+    );
+  },
+
+  /**
+   * POST /api/geo/route — real-road routing via the server proxy
+   * (free OSRM). Returns snapped geometry + distance/duration.
+   */
+  getRouteLegs(points: ReadonlyArray<{ lat: number; lng: number }>): Promise<GeoRouteResult> {
+    return request<GeoRouteResult>("/api/geo/route", {
+      method: "POST",
+      body: { points },
+      auth: false,
+    });
   },
 
   /** POST /api/voice — pre-trip wizard auto-fill; no session needed. */

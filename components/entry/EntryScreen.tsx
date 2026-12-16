@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { saveDraft } from "@/lib/setup-draft";
 import { resumeRoute } from "@/lib/session";
+import { withTripId } from "@/lib/trip-url";
 import { EntryHeroCard } from "./EntryHeroCard";
 import { EntryShaderBg } from "./EntryShaderBg";
 import { EntryStatusStrip } from "./EntryStatusStrip";
@@ -99,7 +100,7 @@ export function EntryScreen() {
       {session && online && !resumeDismissed ? (
         <ResumeOverlay
           phase={session.phase}
-          onContinue={() => router.push(resumeRoute(session))}
+          onContinue={() => router.push(withTripId(resumeRoute(session), session.tripId))}
           onClose={() => setResumeDismissed(true)}
         />
       ) : null}

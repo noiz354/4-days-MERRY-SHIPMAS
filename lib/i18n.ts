@@ -43,6 +43,8 @@ type Dict = {
   stepperLabel: string;
   step4Title: string;
   flashbackBadge: string;
+  pastTripsTitle: string;
+  pastTripLoadMore: string;
   flashbackListen: string;
   coldStartBadge: string;
   coldStartBody: string;
@@ -207,6 +209,7 @@ type Dict = {
   planTitle: string;
   planMap: string;
   planConnect: string;
+  planBack: string;
   planEmptyTitle: string;
   planEmptyBody: string;
   planGenerate: string;
@@ -224,6 +227,8 @@ type Dict = {
   planRecording: string;
   planTranscribing: string;
   planVoiceFallback: string;
+  planStartRecord: string;
+  planStopRecord: string;
   planTranscriptTitle: string;
   planTranscriptConfirm: string;
   planTranscriptCancel: string;
@@ -596,6 +601,8 @@ export const DICT: Record<Lang, Dict> = {
     stepperLabel: "Step {step} of 4",
     step4Title: "Your plan is ready!",
     flashbackBadge: "Past trip flashback",
+    pastTripsTitle: "Past trips ({n})",
+    pastTripLoadMore: "Show more",
     flashbackListen: "Listen to flashback",
     coldStartBadge: "New destination",
     coldStartBody: "Built from live weather & your family profile. I'll learn from this trip for next time.",
@@ -766,6 +773,7 @@ export const DICT: Record<Lang, Dict> = {
     planTitle: "Trip planner",
     planMap: "Route & stops",
     planConnect: "Connect family",
+    planBack: "Back",
     planEmptyTitle: "Your draft is empty",
     planEmptyBody:
       "One tap fills 80% of the list. Edit later, one small tab at a time.",
@@ -781,10 +789,12 @@ export const DICT: Record<Lang, Dict> = {
     planDelete: "Delete",
     planTabEmpty: "Nothing in this tab yet. Add one below.",
     planSpecialPolicy: "Special policy",
-    planHoldVoice: "Hold to voice brain-dump",
-    planRecording: "Listening… release to add",
+    planHoldVoice: "Tap the mic to talk",
+    planRecording: "Listening… tap stop to add",
     planTranscribing: "Turning your voice into items…",
     planVoiceFallback: "Voice isn't available here. Type it below.",
+    planStartRecord: "Start recording",
+    planStopRecord: "Stop recording",
     planTranscriptTitle: "We heard this — check it",
     planTranscriptConfirm: "Add to trip",
     planTranscriptCancel: "Discard",
@@ -1164,6 +1174,8 @@ export const DICT: Record<Lang, Dict> = {
     stepperLabel: "Langkah {step} dari 4",
     step4Title: "Rencana siap!",
     flashbackBadge: "Flashback trip lalu",
+    pastTripsTitle: "Trip sebelumnya ({n})",
+    pastTripLoadMore: "Tampilkan lagi",
     flashbackListen: "Dengarkan cerita",
     coldStartBadge: "Destinasi baru",
     coldStartBody: "Disusun dari cuaca live & profil keluarga. Akan saya pelajari untuk perjalanan berikutnya.",
@@ -1335,6 +1347,7 @@ export const DICT: Record<Lang, Dict> = {
     planTitle: "Rencana perjalanan",
     planMap: "Rute & stop",
     planConnect: "Hubungkan keluarga",
+    planBack: "Kembali",
     planEmptyTitle: "Draf kamu masih kosong",
     planEmptyBody:
       "Satu ketukan mengisi 80% daftar. Ubah nanti, satu tab kecil sekali waktu.",
@@ -1350,10 +1363,12 @@ export const DICT: Record<Lang, Dict> = {
     planDelete: "Hapus",
     planTabEmpty: "Belum ada barang di tab ini. Tambah satu di bawah.",
     planSpecialPolicy: "Kebijakan khusus",
-    planHoldVoice: "Tahan untuk brain-dump suara",
-    planRecording: "Mendengarkan… lepas untuk menambah",
+    planHoldVoice: "Ketuk mikrofon untuk bicara",
+    planRecording: "Mendengarkan… ketuk Stop untuk menambah",
     planTranscribing: "Mengubah suara jadi barang…",
     planVoiceFallback: "Suara tidak tersedia di sini. Ketik di bawah.",
+    planStartRecord: "Mulai rekam",
+    planStopRecord: "Stop rekam",
     planTranscriptTitle: "Kita dengar ini — periksa dulu",
     planTranscriptConfirm: "Tambahkan ke trip",
     planTranscriptCancel: "Buang",

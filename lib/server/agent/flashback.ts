@@ -13,6 +13,7 @@ export type FlashbackResult = {
   tripId: string | null;
   story: string | null;
   source?: "lightrag" | "postgres";
+  pastTrips?: Awaited<ReturnType<typeof import("@/lib/server/agent/flashback-list").listPastTripsByFamilyName>>;
 };
 
 function postgresScore(base: number, haystack: string, destinationNorm: string | null, familyMatched: boolean): number {
@@ -24,6 +25,10 @@ function postgresScore(base: number, haystack: string, destinationNorm: string |
 export async function flashbackByFamilyName(familyName: string, destination: string): Promise<FlashbackResult> {
   const fnorm = normName(familyName);
   const dnorm = destination ? normName(destination) : "";
+  // Top up the jury family's past-trip history (>= 200) before matching,
+  // so the card can always list real previous trips, not just one story.
+  const { listPastTripsByFamilyName } = await import("@/lib/server/agent/flashback-list");
+  const pastTrips = await listPastTripsByFamilyName(familyName).catch(() => []);
   const allTrips = await db.select({ id: trips.id, familyName: trips.familyName, familyKey: trips.familyKey }).from(trips);
   const famTrip = allTrips.find((t) => normName(t.familyName) === fnorm);
   const eps = famTrip
@@ -35,7 +40,7 @@ export async function flashbackByFamilyName(familyName: string, destination: str
     const score = postgresScore(m.similarity, hay, dnorm || null, Boolean(famTrip));
     if (!best || score > best.score) best = { score, memory: m };
   }
-  if (!best) return { matched: false, similarity: 0, tripId: null, story: null };
+  if (!best) return { matched: false, similarity: 0, tripId: null, story: null, pastTrips };
   // LightRAG hit with content counts as a match (its scale is not cosine) — docs B3-07.
   const lr = await queryLightRag({ query: `${familyName} ${destination}`, mode: "hybrid", topK: 4, timeoutMs: 4000 });
   const lrHit = Boolean(lr?.context?.trim());
@@ -46,6 +51,7 @@ export async function flashbackByFamilyName(familyName: string, destination: str
     tripId: matched ? (best.memory.tripId ?? null) : null,
     story: matched ? (lr?.context || best.memory.content) : null,
     source: lrHit ? "lightrag" : "postgres",
+    pastTrips,
   };
 }
 

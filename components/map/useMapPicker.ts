@@ -10,6 +10,7 @@ import { useMounted } from "@/lib/use-mounted";
 import { useOnlineStatus } from "@/lib/use-online-status";
 import { readInitialRoute } from "./route-state";
 import type { MapStop, PinKey, RoutePoint } from "./route-state";
+import { useLiveRoute } from "./useLiveRoute";
 import { useRouteConfirm } from "./useRouteConfirm";
 import { useRouteWeather } from "./useRouteWeather";
 import type { WeatherState } from "./useRouteWeather";
@@ -25,6 +26,9 @@ export type MapPickerController = {
   stops: MapStop[];
   distanceKm: number;
   durationMin: number;
+  /** Snapped real-road geometry when the geo proxy answered; null = straight lines. */
+  routeGeometry: readonly LatLng[] | null;
+  routeLive: boolean;
   weather: WeatherState;
   confirming: boolean;
   returnTo: string;
@@ -58,7 +62,11 @@ export function useMapPicker(): MapPickerController {
     () => [origin, ...stops, destination],
     [origin, stops, destination],
   );
-  const distanceKm = useMemo(() => routeDistanceKm(points), [points]);
+  const straightKm = useMemo(() => routeDistanceKm(points), [points]);
+  const liveRoute = useLiveRoute(points, online && mounted);
+  const liveLeg = liveRoute.status === "ready" ? liveRoute.legs[0] : undefined;
+  const distanceKm = liveLeg ? liveLeg.distanceKm : straightKm;
+  const routeGeometry = liveLeg ? liveLeg.geometry : null;
 
   const setPlace = useCallback(
     (id: "origin" | "destination", patch: Partial<RoutePoint>) => {
@@ -147,7 +155,9 @@ export function useMapPicker(): MapPickerController {
     destination,
     stops,
     distanceKm,
-    durationMin: estimateDurationMin(distanceKm),
+    durationMin: liveLeg ? liveLeg.durationMin : estimateDurationMin(distanceKm),
+    routeGeometry,
+    routeLive: liveLeg !== undefined,
     weather,
     confirming,
     returnTo: initial.returnTo,
