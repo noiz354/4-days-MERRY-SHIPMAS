@@ -9,6 +9,7 @@ import { transcribeLocally } from "@/lib/local-whisper";
 import { usePowerFeature } from "@/lib/power-features";
 import { useAudioRecorder } from "@/lib/use-audio-recorder";
 import { cn } from "@/lib/utils";
+import { TranscriptReviewOverlay } from "./TranscriptReviewOverlay";
 import type { PlanBusy } from "./usePlanState";
 
 type VoiceHoldButtonProps = {
@@ -27,6 +28,8 @@ export function VoiceHoldButton({
   const whisper = usePowerFeature("localWhisper");
   const { isRecording, levels, error, start, stop } = useAudioRecorder();
   const [transcribing, setTranscribing] = useState(false);
+  /** Raw hearing awaiting review; null = overlay closed. Never auto-sends. */
+  const [pendingText, setPendingText] = useState<string | null>(null);
   const pressedRef = useRef(false);
 
   useEffect(() => {
@@ -50,12 +53,12 @@ export function VoiceHoldButton({
     setTranscribing(true);
     const text = await transcribeLocally(blob, lang);
     setTranscribing(false);
-    if (!text) {
-      toast(translate(getLang(), "planVoiceFallback"));
+    if (!text || text.trim().length < 2) {
+      setPendingText("");
       return;
     }
-    await onTranscript(text);
-  }, [lang, offline, onTranscript, stop, whisper]);
+    setPendingText(text);
+  }, [lang, offline, stop, whisper]);
 
   const startPress = useCallback(() => {
     pressedRef.current = true;
@@ -65,10 +68,11 @@ export function VoiceHoldButton({
   }, [start, stopPress]);
 
   return (
+    <>
     <button
       type="button"
       aria-busy={isRecording || transcribing}
-      disabled={busy !== null || transcribing}
+      disabled={busy !== null || transcribing || pendingText !== null}
       onPointerDown={(event) => {
         event.preventDefault();
         startPress();
@@ -108,5 +112,16 @@ export function VoiceHoldButton({
             : t("planHoldVoice")}
       </span>
     </button>
+    {pendingText !== null ? (
+      <TranscriptReviewOverlay
+        initialText={pendingText}
+        onConfirm={(text) => {
+          setPendingText(null);
+          void onTranscript(text);
+        }}
+        onCancel={() => setPendingText(null)}
+      />
+    ) : null}
+    </>
   );
 }

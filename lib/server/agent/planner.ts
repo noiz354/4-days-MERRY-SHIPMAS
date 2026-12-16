@@ -8,6 +8,7 @@ import { emit } from "@/lib/server/sse-hub";
 import { hasGoogleKey, hasOpenRouterKey } from "@/lib/server/agent/model";
 import { runAgent } from "@/lib/server/agent/run-agent";
 import { recordFallbackTrace } from "@/lib/server/agent/telemetry";
+import { matchCoreSlot } from "@/lib/core-six"; // alias-safe: server-only import chain
 import { resolveIconKey, VALID_ICON_KEYS } from "@/lib/icon-keys";
 import { getWeather } from "@/lib/server/services/weather";
 import { listMemories } from "@/lib/server/services/memories";
@@ -321,6 +322,9 @@ export async function brainDump(tripId: string, textRaw: string, by: { id: strin
     iconKey: s.iconKey,
     quantity: s.quantity,
     isPerishable: s.isPerishable,
+    // Keyword-matched core slots persist the flag too, so the gate,
+// tabs and footer all agree even without re-running the matcher.
+    isCoreMustHave: matchCoreSlot(s.name) !== null,
     locationNote: s.locationNote,
     updatedAt: now,
   }))).returning();

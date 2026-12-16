@@ -88,7 +88,7 @@ export function PlanScreen() {
 
       {ready ? (
         <div className="flex flex-1 flex-col gap-4">
-          <CoreSixGate count={core} />
+          <CoreSixGate count={core} items={items} />
           <BrainDumpBar
             busy={busy}
             offline={ready.offline || !online}

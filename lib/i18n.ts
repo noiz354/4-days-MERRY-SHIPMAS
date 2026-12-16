@@ -214,6 +214,7 @@ type Dict = {
   planCoreTitle: string;
   planCoreSafe: string;
   planCoreProgress: string;
+  planCoreMissing: string;
   planFooter: string;
   planDeleteQuestion: string;
   planDelete: string;
@@ -223,6 +224,10 @@ type Dict = {
   planRecording: string;
   planTranscribing: string;
   planVoiceFallback: string;
+  planTranscriptTitle: string;
+  planTranscriptConfirm: string;
+  planTranscriptCancel: string;
+  planVoiceEmpty: string;
   planDumpPlaceholder: string;
   planSend: string;
   planAddPlaceholder: string;
@@ -770,6 +775,7 @@ export const DICT: Record<Lang, Dict> = {
     planCoreSafe:
       "Core 6 essentials covered — everything else is optional.",
     planCoreProgress: "{n} / 6 essentials ready",
+    planCoreMissing: "Still needed:",
     planFooter: "{total} items · {core} essentials",
     planDeleteQuestion: "Delete this item?",
     planDelete: "Delete",
@@ -779,15 +785,19 @@ export const DICT: Record<Lang, Dict> = {
     planRecording: "Listening… release to add",
     planTranscribing: "Turning your voice into items…",
     planVoiceFallback: "Voice isn't available here. Type it below.",
+    planTranscriptTitle: "We heard this — check it",
+    planTranscriptConfirm: "Add to trip",
+    planTranscriptCancel: "Discard",
+    planVoiceEmpty: "We couldn't hear anything. Try again closer to the mic.",
     planDumpPlaceholder: "Brain-dump: colokan dan popok bayi",
     planSend: "Send",
     planAddPlaceholder: "Add one item",
     planAdd: "Add",
-    planTabCore: "Core 6",
-    planTabCabin: "Cabin",
-    planTabTrunk: "Trunk",
-    planTabVehicle: "Vehicle",
-    planTabPast: "Past Trip",
+    planTabCore: "Essentials",
+    planTabCabin: "In the car with you",
+    planTabTrunk: "Luggage",
+    planTabVehicle: "Stays in car",
+    planTabPast: "From past trips",
     planFromPastTrip: "From past trip",
     planHandoff: "{name} updated the plan.",
     planStartPacking: "Start Packing Now",
@@ -1334,6 +1344,7 @@ export const DICT: Record<Lang, Dict> = {
     planCoreSafe:
       "Inti 6 barang wajib aman — sisanya opsional, siap mulai kapan saja.",
     planCoreProgress: "{n} / 6 inti siap",
+    planCoreMissing: "Masih kurang:",
     planFooter: "{total} barang · {core} inti",
     planDeleteQuestion: "Hapus barang ini?",
     planDelete: "Hapus",
@@ -1343,15 +1354,19 @@ export const DICT: Record<Lang, Dict> = {
     planRecording: "Mendengarkan… lepas untuk menambah",
     planTranscribing: "Mengubah suara jadi barang…",
     planVoiceFallback: "Suara tidak tersedia di sini. Ketik di bawah.",
+    planTranscriptTitle: "Kita dengar ini — periksa dulu",
+    planTranscriptConfirm: "Tambahkan ke trip",
+    planTranscriptCancel: "Buang",
+    planVoiceEmpty: "Tidak ada suara yang terdengar. Coba lagi lebih dekat ke mic.",
     planDumpPlaceholder: "Brain-dump: colokan dan popok bayi",
     planSend: "Kirim",
     planAddPlaceholder: "Tambah satu barang",
     planAdd: "Tambah",
-    planTabCore: "Wajib 6",
-    planTabCabin: "Kabin",
+    planTabCore: "Wajib",
+    planTabCabin: "Di mobil",
     planTabTrunk: "Bagasi",
-    planTabVehicle: "Kendaraan",
-    planTabPast: "Dari Trip Lalu",
+    planTabVehicle: "Tetap di mobil",
+    planTabPast: "Dari trip lalu",
     planFromPastTrip: "Dari trip lalu",
     planHandoff: "{name} memperbarui rencana.",
     planStartPacking: "Mulai Packing Sekarang",
