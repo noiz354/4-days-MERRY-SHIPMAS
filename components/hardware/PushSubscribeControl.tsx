@@ -15,6 +15,31 @@ import { useMounted } from "@/lib/use-mounted";
  */
 type PushSupport = "supported" | "unsupported" | "insecure";
 
+/** A pending subscribe must fail visibly instead of spinning forever. */
+const PUSH_TIMEOUT_MS = 15000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("push-timeout")), ms),
+    ),
+  ]);
+}
+
+/**
+ * Nothing registers the Serwist SW globally, so `serviceWorker.ready` stays
+ * pending forever on a fresh profile — register it explicitly first.
+ * Scope defaults to the SW script's directory, which keeps `/trippack`
+ * correct under the prefix-stripping Caddy mount.
+ */
+async function ensureRegistration(): Promise<ServiceWorkerRegistration> {
+  const existing = await navigator.serviceWorker.getRegistration();
+  if (existing) return existing;
+  const swUrl = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/sw.js`;
+  return navigator.serviceWorker.register(swUrl);
+}
+
 function readSupport(): PushSupport {
   if (typeof window === "undefined") return "unsupported";
   if (!window.isSecureContext) return "insecure";
@@ -49,16 +74,26 @@ export default function PushSubscribeControl() {
     );
   }
 
+  // Already blocked in site settings: requestPermission() can never re-ask,
+  // so asking just re-shows the same dead-end toast on every click.
+  const permissionDenied = Notification.permission === "denied";
+
   const enable = async () => {
     setState("busy");
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setState("idle");
-        toast.error(t("pushDenied"), { duration: Infinity });
+        toast.error(
+          permission === "denied" ? t("pushDenied") : t("pushError"),
+          { id: "push-permission", duration: 6000 },
+        );
         return;
       }
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await withTimeout(
+        ensureRegistration(),
+        PUSH_TIMEOUT_MS,
+      );
       const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       const applicationServerKey = vapidKey
         ? Uint8Array.from(atob(vapidKey.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(vapidKey.length / 4) * 4, "=")), (c) => c.charCodeAt(0))
@@ -69,12 +104,15 @@ export default function PushSubscribeControl() {
       });
       const json = subscription.toJSON();
       if (!json.endpoint) throw new Error("Push subscription has no endpoint.");
-      await api.subscribePush({ endpoint: json.endpoint, keys: json.keys });
+      await withTimeout(
+        api.subscribePush({ endpoint: json.endpoint, keys: json.keys }),
+        PUSH_TIMEOUT_MS,
+      );
       setState("subscribed");
       toast.success(t("pushEnabledText"));
     } catch {
       setState("idle");
-      toast.error(t("pushError"), { duration: Infinity });
+      toast.error(t("pushError"), { id: "push-permission", duration: 6000 });
     }
   };
 
@@ -86,6 +124,17 @@ export default function PushSubscribeControl() {
       >
         <Check aria-hidden className="size-4" strokeWidth={2.5} />
         {t("pushEnabledText")}
+      </p>
+    );
+  }
+
+  if (permissionDenied) {
+    return (
+      <p
+        role="status"
+        className="rounded-[16px] border border-border-input/30 bg-bg-canvas/70 px-3 py-2 text-[13px] leading-[1.5] text-ink-muted"
+      >
+        {t("pushDenied")}
       </p>
     );
   }

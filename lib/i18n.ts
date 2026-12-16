@@ -190,6 +190,11 @@ type Dict = {
   joinTitle: string;
   joinSubtitle: string;
   joinIdentityTitle: string;
+  joinNewTitle: string;
+  joinNewNameLabel: string;
+  joinNewRoleLabel: string;
+  joinNewAgeLabel: string;
+  joinNameRequired: string;
   joinCodeLabel: string;
   joinCta: string;
   joinBusy: string;
@@ -738,6 +743,11 @@ export const DICT: Record<Lang, Dict> = {
     joinTitle: "Join a family trip",
     joinSubtitle: "Enter the 6-digit code from the trip host.",
     joinIdentityTitle: "Who are you in this family?",
+    joinNewTitle: "Or add yourself",
+    joinNewNameLabel: "Your name",
+    joinNewRoleLabel: "Your role",
+    joinNewAgeLabel: "Age group",
+    joinNameRequired: "Enter your name to continue.",
     joinCodeLabel: "6-digit trip code",
     joinCta: "Join Trip",
     joinBusy: "Joining…",
@@ -1296,6 +1306,11 @@ export const DICT: Record<Lang, Dict> = {
     joinTitle: "Gabung perjalanan keluarga",
     joinSubtitle: "Masukkan kode 6 digit dari host perjalanan.",
     joinIdentityTitle: "Siapa kamu di keluarga ini?",
+    joinNewTitle: "Atau tambahkan dirimu",
+    joinNewNameLabel: "Nama kamu",
+    joinNewRoleLabel: "Peran kamu",
+    joinNewAgeLabel: "Kelompok usia",
+    joinNameRequired: "Isi namamu dulu untuk lanjut.",
     joinCodeLabel: "Kode perjalanan 6 digit",
     joinCta: "Gabung Perjalanan",
     joinBusy: "Bergabung…",

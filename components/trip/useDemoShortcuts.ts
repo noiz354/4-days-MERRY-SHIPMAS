@@ -156,10 +156,10 @@ export function useDemoShortcuts({
   const reset = useCallback((): void => {
     void (async () => {
       try {
-        await api.startDemo();
+        await api.resetDemo();
         toast.success(t("demoResetDone"));
         onClose();
-        router.refresh();
+        router.push("/setup/1");
       } catch {
         toast.error(t("actionError"));
       }

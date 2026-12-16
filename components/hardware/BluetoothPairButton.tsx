@@ -25,7 +25,8 @@ function readBluetooth(): BluetoothRequest | null {
   if (!("requestDevice" in value)) return null;
   const request = value.requestDevice;
   if (typeof request !== "function") return null;
-  return { requestDevice: request as BluetoothRequest["requestDevice"] };
+  // Bind: Web Bluetooth rejects a detached requestDevice ("Illegal invocation").
+  return { requestDevice: request.bind(value) as BluetoothRequest["requestDevice"] };
 }
 
 export default function BluetoothPairButton() {

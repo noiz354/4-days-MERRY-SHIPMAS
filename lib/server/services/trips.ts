@@ -186,15 +186,33 @@ export async function getTripByCode(codeRaw: string) {
   };
 }
 
-export async function joinTrip(codeRaw: string, memberId: string) {
-  if (!codeRaw || !memberId) throw errors.validation("Field code dan memberId wajib diisi.");
+const AGE_GROUPS = ["ADULT", "KID", "TODDLER", "SENIOR"] as const;
+
+export async function joinTrip(codeRaw: string, body?: { memberId?: string; displayName?: string; role?: string; ageGroup?: string }) {
+  if (!codeRaw) throw errors.validation("Field code wajib diisi.");
   const code = String(codeRaw).replace(/\D/g, "");
   const tripRows = await db.select().from(trips).where(eq(trips.code, code)).limit(1);
   const trip = tripRows[0];
   if (!trip) throw errors.codeNotFound(codeRaw);
-  const memberRows = await db.select().from(members).where(eq(members.id, memberId)).limit(1);
-  const member = memberRows[0];
-  if (!member || member.tripId !== trip.id) throw errors.memberNotFound();
+  let member: typeof members.$inferSelect | undefined;
+  const memberId = body?.memberId ? String(body.memberId) : "";
+  if (memberId) {
+    const memberRows = await db.select().from(members).where(eq(members.id, memberId)).limit(1);
+    member = memberRows[0];
+    if (!member || member.tripId !== trip.id) throw errors.memberNotFound();
+  } else {
+    // Self-onboarding: a guest opening /join?join=<code> is not in the roster yet.
+    const displayName = String(body?.displayName ?? "").trim();
+    if (displayName.length < 2 || displayName.length > 40) throw errors.validation("Nama wajib 2–40 karakter.");
+    const ageGroup = (AGE_GROUPS as readonly string[]).includes(String(body?.ageGroup)) ? (body!.ageGroup as AgeGroup) : "ADULT";
+    const role = String(body?.role ?? "").trim() || "lainnya";
+    const created: typeof members.$inferSelect = {
+      id: uid("mem"), tripId: trip.id, displayName, role, ageGroup,
+      roleTag: "PASSENGER", specialNeeds: [], createdAt: new Date(),
+    };
+    await db.insert(members).values(created);
+    member = created;
+  }
   const token = newToken();
   await db.insert(sessions).values({ token, tripId: trip.id, memberId: member.id });
   emit(trip.id, "member.joined", { tripId: trip.id, member: wireMember(member), at: new Date().toISOString() });

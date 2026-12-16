@@ -24,6 +24,10 @@ export const env = {
   get DATABASE_POOL_MAX(): number {
     return Number(process.env.DATABASE_POOL_MAX ?? 10);
   },
+  get DEMO_SESSION_TTL_HOURS(): number {
+    const n = Number(process.env.DEMO_SESSION_TTL_HOURS ?? 24);
+    return Number.isFinite(n) && n > 0 ? n : 24;
+  },
 };
 
 export function requireDatabaseUrl(): string {

@@ -21,7 +21,7 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "DENY"
 		# Sensors are core features (voice, vision, geolocation) — self only.
-		Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), bluetooth=(self)"
 	}
 
 	# --- SSE: never buffer, never compress, flush every frame instantly ---
