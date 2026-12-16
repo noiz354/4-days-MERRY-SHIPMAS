@@ -1,4 +1,6 @@
 // SOURCE: written new — route mengikuti kontrak DATABASE-SPEC & docs/prompts/backend/; tanpa impor runtime adopt/*.
+// @deprecated Shared global demo trip. Use POST /api/demo/start for an
+// isolated per-visitor session; kept working during client migration.
 import { apiRoute, json } from "@/lib/server/api-route";
 import { DEMO_AYAH_ID, DEMO_TRIP_ID, ensureDemoSeed } from "@/lib/server/db/seed";
 import { db } from "@/lib/server/db/client";

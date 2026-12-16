@@ -14,6 +14,7 @@ import { useLang } from "@/lib/i18n";
 import { normalizeTripCode } from "@/lib/trip-code";
 import { cn } from "@/lib/utils";
 import { IdentityPicker } from "./IdentityPicker";
+import { JoinAsNewMember } from "./JoinAsNewMember";
 import { TripFoundStrip } from "./TripFoundStrip";
 import { useJoinFlow } from "./useJoinFlow";
 
@@ -22,24 +23,17 @@ const SLOTS = [0, 1, 2, 3, 4, 5] as const;
 /** 08 — Join a Trip with a 6-digit code, then pick who you are. */
 export function JoinScreen() {
   const { t } = useLang();
-  const {
-    code,
-    memberId,
-    lookup,
-    joining,
-    memberError,
-    online,
-    otpRef,
-    onCodeChange,
-    selectMember,
-    join,
-    retry,
-  } = useJoinFlow();
+  const { code, memberId, mode, onboarding, lookup, joining, memberError, online, otpRef, onCodeChange, selectMember, setMode, join, retry } = useJoinFlow();
 
   const trip = lookup.status === "ready" ? lookup.trip : null;
   const selectedMember =
     trip?.members.find((member) => member.id === memberId) ?? null;
-  const canJoin = online && selectedMember !== null && !joining;
+  const isNew = mode?.kind === "new";
+  const canJoin =
+    online &&
+    !joining &&
+    (selectedMember !== null ||
+      (isNew && mode.displayName.trim().length >= 2));
   const invalid = lookup.status === "code-error";
   const showCta = code.length === 6 && !invalid;
 
@@ -148,6 +142,7 @@ export function JoinScreen() {
             onSelect={selectMember}
             disabled={joining}
           />
+          <JoinAsNewMember value={mode} onChange={setMode} onboarding={onboarding} disabled={joining} />
         </>
       ) : null}
 

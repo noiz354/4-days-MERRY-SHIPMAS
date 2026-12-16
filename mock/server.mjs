@@ -99,6 +99,7 @@ function auth(req, res) {
   if (!t) return fail(res, 401, 'NO_TOKEN', 'Header Authorization: Bearer <token> wajib diisi.');
   const sess = db.tokens.get(t);
   if (!sess) return fail(res, 401, 'INVALID_TOKEN', 'Token tidak dikenal atau sudah kedaluwarsa.');
+  if (sess.expiresAt && Date.parse(sess.expiresAt) < Date.now()) return fail(res, 401, 'INVALID_TOKEN', 'Sesi demo kedaluwarsa.');
   const trip = db.trips.get(sess.tripId);
   const member = db.members.get(sess.memberId);
   if (!trip || !member) return fail(res, 401, 'INVALID_TOKEN', 'Sesi menunjuk trip/anggota yang sudah tidak ada.');
@@ -106,7 +107,8 @@ function auth(req, res) {
 }
 
 // Sesi opsional: tanpa token / token mati = tidak ada sesi, bukan error.
-function optionalAuth(req) {
+// includeExpired: reset-demo path — an expired demo token must still resolve.
+function optionalAuth(req, includeExpired = false) {
   const header = req.headers.authorization || '';
   const url = new URL(req.url, 'http://x');
   const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
@@ -114,6 +116,7 @@ function optionalAuth(req) {
   if (!t) return null;
   const sess = db.tokens.get(t);
   if (!sess) return null;
+  if (!includeExpired && sess.expiresAt && Date.parse(sess.expiresAt) < Date.now()) return null;
   const trip = db.trips.get(sess.tripId);
   const member = db.members.get(sess.memberId);
   if (!trip || !member) return null;
@@ -349,9 +352,67 @@ route('GET', /^\/api\/flashback$/, (req, res) => {
   });
 });
 
+// Deprecated: shared global demo trip — kept during transition.
 route('GET', /^\/api\/demo\/trip$/, (req, res) => {
   const sess = [...db.tokens.entries()].find(([, s]) => s.memberId === DEMO.ayah.id && s.tripId === DEMO.trip.id);
   send(res, 200, { tripId: DEMO.trip.id, token: sess[0], member: DEMO.ayah });
+});
+
+// Isolated demo session: deep-clone the template trip (members/items/stops).
+function cloneDemoSession() {
+  const src = DEMO.trip;
+  const srcMembers = membersOf(src.id);
+  const hostSrc = srcMembers.find((m) => m.id === DEMO.ayah.id) || srcMembers[0];
+  let code = '';
+  for (let i = 0; i < 20; i++) {
+    code = String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+    if (![...db.trips.values()].some((t) => t.code === code)) break;
+  }
+  const tripId = uid('trip');
+  const trip = {
+    ...src, id: tripId, code, phase: src.phase, createdAt: nowIso(),
+    departureAt: src.departureAt, checkoutAt: src.checkoutAt,
+  };
+  db.trips.set(tripId, trip);
+  const memberIdOf = new Map();
+  for (const m of srcMembers) {
+    const copy = { ...m, id: uid('mem'), tripId };
+    db.members.set(copy.id, copy);
+    memberIdOf.set(m.id, copy.id);
+  }
+  for (const i of itemsOf(src.id)) {
+    const copy = { ...i, id: uid('item'), tripId, assignedTo: memberIdOf.get(i.assignedTo) || memberIdOf.get(hostSrc.id) };
+    db.items.set(copy.id, copy);
+  }
+  for (const s of stopsOf(src.id)) {
+    const copy = { ...s, id: uid('stop'), tripId };
+    db.stops.set(copy.id, copy);
+  }
+  const tok = token();
+  const expiresAt = new Date(Date.parse(nowIso()) + 24 * 3600_000).toISOString();
+  db.tokens.set(tok, { tripId, memberId: memberIdOf.get(hostSrc.id), expiresAt });
+  return { tripId, code, token: tok, member: db.members.get(memberIdOf.get(hostSrc.id)), expiresAt };
+}
+
+route('POST', /^\/api\/demo\/start$/, (req, res) => {
+  readBody(req).then(() => send(res, 201, cloneDemoSession()));
+});
+
+route('POST', /^\/api\/demo\/reset$/, (req, res) => {
+  readBody(req).then(() => {
+    const sess = optionalAuth(req, true);
+    if (!sess) return send(res, 401, { error: { code: 'INVALID_TOKEN', message: 'Token sesi demo tidak dikenal.' } });
+    const trip = sess.trip;
+    if (!trip || trip.familyKey !== FAMILY_KEY || trip.id === DEMO.trip.id) {
+      return send(res, 403, { error: { code: 'FORBIDDEN', message: 'Bukan sesi demo yang bisa direset.' } });
+    }
+    for (const [k, v] of [...db.tokens.entries()]) if (v.tripId === trip.id) db.tokens.delete(k);
+    for (const m of membersOf(trip.id)) db.members.delete(m.id);
+    for (const i of itemsOf(trip.id)) db.items.delete(i.id);
+    for (const s of stopsOf(trip.id)) db.stops.delete(s.id);
+    db.trips.delete(trip.id);
+    send(res, 200, cloneDemoSession());
+  });
 });
 
 route('GET', /^\/api\/session$/, (req, res) => {
@@ -526,12 +587,22 @@ route('PATCH', /^\/api\/trips\/([^/]+)\/connect$/, async (req, res, [tripId]) =>
 
 route('POST', /^\/api\/trips\/join$/, async (req, res) => {
   const body = await readBody(req);
-  if (!body.code || !body.memberId) return fail(res, 400, 'VALIDATION', 'Field code dan memberId wajib diisi.');
+  if (!body.code) return fail(res, 400, 'VALIDATION', 'Field code wajib diisi.');
   const code = String(body.code).replace(/\D/g, '');
   const trip = [...db.trips.values()].find((t) => t.code === code);
   if (!trip) return fail(res, 404, 'CODE_NOT_FOUND', `Kode ${body.code} tidak cocok dengan trip mana pun.`);
-  const member = db.members.get(String(body.memberId));
-  if (!member || member.tripId !== trip.id) return fail(res, 404, 'MEMBER_NOT_FOUND', 'memberId tidak ada di roster trip ini.');
+  let member;
+  if (body.memberId) {
+    member = db.members.get(String(body.memberId));
+    if (!member || member.tripId !== trip.id) return fail(res, 404, 'MEMBER_NOT_FOUND', 'memberId tidak ada di roster trip ini.');
+  } else {
+    // Self-onboarding: guest from /join?join=<code> is not in the roster yet.
+    const displayName = String(body.displayName ?? '').trim();
+    if (displayName.length < 2 || displayName.length > 40) return fail(res, 400, 'VALIDATION', 'Nama wajib 2–40 karakter.');
+    const ageGroup = ['ADULT', 'KID', 'TODDLER', 'SENIOR'].includes(String(body.ageGroup)) ? String(body.ageGroup) : 'ADULT';
+    member = { id: `mem_${crypto.randomUUID()}`, tripId: trip.id, displayName, role: String(body.role || 'lainnya'), ageGroup, roleTag: 'PASSENGER', specialNeeds: [], joined: false };
+    db.members.set(member.id, member);
+  }
   const t = token();
   db.tokens.set(t, { tripId: trip.id, memberId: member.id });
   emit(trip.id, 'member.joined', { tripId: trip.id, member, at: nowIso() });

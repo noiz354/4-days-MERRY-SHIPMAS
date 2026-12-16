@@ -13,8 +13,9 @@ export function formatTripCode(code: string): string {
     : code;
 }
 
-/** `/join?join=482910` on the current origin. */
+/** `/join?join=482910` on the current origin, under the app basePath when mounted (build-time env, "" at root). */
 export function joinUrl(code: string): string {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  return `${origin}/join?join=${normalizeTripCode(code)}`;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  return `${origin}${basePath}/join?join=${normalizeTripCode(code)}`;
 }

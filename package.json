@@ -24,7 +24,8 @@
     "db:seed": "tsx lib/server/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "qa:join": "python3 scripts/qa/join_e2e.py",
-    "qa:preflight": "bash scripts/qa-preflight.sh"
+    "qa:preflight": "bash scripts/qa-preflight.sh",
+    "demo:reset": "node scripts/demo-reset.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",

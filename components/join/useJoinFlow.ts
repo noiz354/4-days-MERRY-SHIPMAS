@@ -22,9 +22,13 @@ export type JoinLookup =
   | { status: "code-error" }
   | { status: "network" };
 
+import type { JoinMode } from "./JoinAsNewMember";
+
 export type UseJoinFlow = {
   code: string;
   memberId: string | null;
+  mode: JoinMode | null;
+  onboarding: boolean;
   lookup: JoinLookup;
   joining: boolean;
   memberError: boolean;
@@ -32,6 +36,7 @@ export type UseJoinFlow = {
   otpRef: RefObject<HTMLInputElement | null>;
   onCodeChange: (next: string) => void;
   selectMember: (id: string) => void;
+  setMode: (mode: JoinMode | null) => void;
   join: () => void;
   retry: () => void;
 };
@@ -56,7 +61,9 @@ export function useJoinFlow(): UseJoinFlow {
   const queryCode = useSyncExternalStore(subscribeLocation, readJoinQuery, () => "");
   const [editedCode, setEditedCode] = useState<string | null>(null);
   const code = editedCode ?? queryCode;
+  const onboarding = queryCode.length === 6;
   const [memberId, setMemberId] = useState<string | null>(null);
+  const [mode, setModeState] = useState<JoinMode | null>(null);
   const [lookup, setLookup] = useState<JoinLookup>({ status: "idle" });
   const [joining, setJoining] = useState(false);
   const [memberError, setMemberError] = useState(false);
@@ -125,15 +132,30 @@ export function useJoinFlow(): UseJoinFlow {
   }, []);
   const selectMember = useCallback((id: string) => {
     setMemberId(id);
+    setModeState({ kind: "existing", memberId: id });
+    setMemberError(false);
+  }, []);
+  const setMode = useCallback((next: JoinMode | null) => {
+    setModeState(next);
+    if (next?.kind === "new") setMemberId(null);
     setMemberError(false);
   }, []);
 
   const join = useCallback(() => {
-    if (!online || !memberId || joinRef.current) return;
+    const newMember = mode?.kind === "new" ? mode : null;
+    const targetId = mode?.kind === "existing" ? mode.memberId : memberId;
+    if (!online || joinRef.current) return;
+    if (!targetId && !(newMember && newMember.displayName.trim().length >= 2)) return;
     joinRef.current = true;
     setJoining(true);
     setMemberError(false);
-    void api.joinTrip({ code, memberId }).then(
+    void api
+      .joinTrip(
+        newMember && !targetId
+          ? { code, displayName: newMember.displayName, role: newMember.role, ageGroup: newMember.ageGroup }
+          : { code, memberId: targetId as string },
+      )
+      .then(
         (result) => {
           saveSession({ tripId: result.tripId, code, token: result.token });
           router.replace(
@@ -145,6 +167,7 @@ export function useJoinFlow(): UseJoinFlow {
           if (error instanceof ApiError && error.code === "MEMBER_NOT_FOUND") {
             setMemberError(true);
             setMemberId(null);
+            setModeState(null);
             return;
           }
           setLookup({ status: "network" });
@@ -154,7 +177,7 @@ export function useJoinFlow(): UseJoinFlow {
         joinRef.current = false;
         if (mountedRef.current) setJoining(false);
       });
-  }, [code, memberId, online, router]);
+  }, [code, memberId, mode, online, router]);
 
   const retry = useCallback(() => {
     if (!online) return;
@@ -166,6 +189,8 @@ export function useJoinFlow(): UseJoinFlow {
   return {
     code,
     memberId,
+    mode,
+    onboarding,
     lookup,
     joining,
     memberError,
@@ -173,6 +198,7 @@ export function useJoinFlow(): UseJoinFlow {
     otpRef,
     onCodeChange,
     selectMember,
+    setMode,
     join,
     retry,
   };

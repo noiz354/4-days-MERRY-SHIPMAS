@@ -7,6 +7,7 @@ import { Car, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { saveDraft } from "@/lib/setup-draft";
 import { resumeRoute } from "@/lib/session";
 import { EntryHeroCard } from "./EntryHeroCard";
 import { EntryShaderBg } from "./EntryShaderBg";
@@ -32,8 +33,20 @@ export function EntryScreen() {
     }
     setBusy(true);
     try {
-      await api.startDemo();
-      router.push("/trip");
+      const demo = await api.startDemo();
+      // Land on the pre-filled wizard, not the template trip's /debrief.
+      saveDraft({
+        familyName: "Keluarga Pratama",
+        displayName: demo.member.displayName,
+        role: "ayah",
+        members: [{ displayName: "Ibu", role: "ibu", ageGroup: "ADULT", specialNeeds: [] }],
+        origin: { name: "Jakarta", lat: -6.2088, lng: 106.8456 },
+        destination: { name: "Lembang", lat: -6.8118, lng: 107.6175 },
+        distanceKm: 154,
+        vehicleType: "MPV",
+        lastStep: 1,
+      });
+      router.push("/setup/1");
     } catch {
       setBusy(false);
       toast.error(t("actionError"), { duration: Infinity });

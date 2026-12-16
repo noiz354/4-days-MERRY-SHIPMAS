@@ -98,8 +98,11 @@ async function request<T>(
 
 type DemoSession = {
   tripId: string;
+  /** Present on the isolated-session endpoints; absent on deprecated GET /api/demo/trip. */
+  code?: string;
   token: string;
   member: SessionInfo["member"];
+  expiresAt?: string;
 };
 
 export type ActionPayload = {
@@ -185,7 +188,14 @@ export type TripLookup = {
   members: TripLookupMember[];
 };
 
-export type JoinTripInput = { code: string; memberId: string };
+export type JoinTripInput = {
+  code: string;
+  memberId?: string;
+  /** Self-onboarding: create this person in the roster when no memberId fits. */
+  displayName?: string;
+  role?: string;
+  ageGroup?: AgeGroup;
+};
 
 /** `POST /api/trips/join` — the token this Member's phone keeps. */
 export type JoinResult = {
@@ -364,10 +374,24 @@ export const api = {
     );
   },
 
-  /** GET /api/demo/trip — no auth; stores the returned token as the session. */
+  /** POST /api/demo/start — isolated demo session per visitor; stores the session. */
   async startDemo(): Promise<DemoSession> {
-    const demo = await request<DemoSession>("/api/demo/trip", { auth: false });
-    saveSession({ tripId: demo.tripId, code: "", token: demo.token });
+    const demo = await request<DemoSession>("/api/demo/start", {
+      method: "POST",
+      body: {},
+      auth: false,
+    });
+    saveSession({ tripId: demo.tripId, code: demo.code ?? "", token: demo.token });
+    return demo;
+  },
+
+  /** POST /api/demo/reset — replace the caller's demo trip with a fresh clone. */
+  async resetDemo(): Promise<DemoSession> {
+    const demo = await request<DemoSession>("/api/demo/reset", {
+      method: "POST",
+      body: {},
+    });
+    saveSession({ tripId: demo.tripId, code: demo.code ?? "", token: demo.token });
     return demo;
   },
 

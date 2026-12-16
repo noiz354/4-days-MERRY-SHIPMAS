@@ -55,6 +55,14 @@ _Avoid_: priority, tag
 Satu alur demo yang wajib mulus; semua di luarnya bukan prioritas demo.
 _Avoid_: happy path, main flow
 
+**Template Demo**:
+Trip demo kanonis "Keluarga Pratama" (`trip_demo_active_lembang`) yang menjadi sumber klon; tidak pernah diutak-atik pengunjung.
+_Avoid_: seed trip, demo trip
+
+**Sesi Demo**:
+Salinan terisolasi dari **Template Demo** milik satu pengunjung — UUID, kode, dan token sendiri, berbagi dengan anggota yang masuk lewat kode itu, dan kedaluwarsa setelah TTL-nya.
+_Avoid_: demo session (campur dengan sesi login), trip demo global
+
 **Stop**:
 Pemberhentian sementara di tengah **Phase** `TRANSIT` (seperti rest area atau SPBU) dengan durasi rencana dan pengecekan ulang sebelum berangkat lagi.
 _Avoid_: pit stop, waypoint, checkpoint
