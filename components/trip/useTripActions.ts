@@ -10,6 +10,7 @@ import { getLang, translate } from "@/lib/i18n";
 import { enqueueAction } from "@/lib/offline-queue";
 import { buildFocusQueue, nextPhase } from "@/lib/trip-queue";
 import { mergeItem } from "@/lib/trip-wire";
+import { tripDebriefUrl } from "@/lib/trip-url";
 import type { Item } from "@/lib/types";
 import type { CommitTrip, TripReady } from "./trip-state";
 
@@ -162,7 +163,7 @@ export function useTripActions({
       try {
         const result = await api.advancePhase(current.tripId, to);
         commit((prev) => ({ ...prev, phase: result.phase }));
-        if (result.phase === "COMPLETED") router.replace("/debrief");
+        if (result.phase === "COMPLETED") router.replace(tripDebriefUrl(current.tripId));
       } catch (error) {
         if (error instanceof ApiError && error.code === "ROLE_LOCKED") {
           router.replace("/kid");

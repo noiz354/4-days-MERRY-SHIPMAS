@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { readQueue } from "@/lib/offline-queue";
 import { clearSession, readSession, type Session } from "@/lib/session";
+import { tripDebriefUrl, withTripId } from "@/lib/trip-url";
 import { buildFocusQueue, isPhaseComplete, type FocusCard } from "@/lib/trip-queue";
 import type { Stop } from "@/lib/types";
 import { useOnlineStatus } from "@/lib/use-online-status";
@@ -115,11 +116,11 @@ export function useTripController({
           return;
         }
         if (bundle.trip.phase === "DRAFT") {
-          router.replace("/plan");
+          router.replace(withTripId("/plan", session.tripId));
           return;
         }
         if (bundle.trip.phase === "COMPLETED") {
-          router.replace("/debrief");
+          router.replace(tripDebriefUrl(session.tripId));
           return;
         }
         const ready: TripReady = {
@@ -196,7 +197,7 @@ export function useTripController({
         commit,
         roleFilter,
         setQueuedCount,
-        onCompleted: () => router.replace("/debrief"),
+        onCompleted: () => router.replace(tripDebriefUrl(session?.tripId ?? readyRef.current?.tripId ?? "")),
       }),
     [commit, roleFilter, router],
   );
@@ -208,7 +209,7 @@ export function useTripController({
         commit,
         roleFilter,
         setQueuedCount,
-        onCompleted: () => router.replace("/debrief"),
+        onCompleted: () => router.replace(tripDebriefUrl(session?.tripId ?? readyRef.current?.tripId ?? "")),
       }),
     [commit, roleFilter, router],
   );

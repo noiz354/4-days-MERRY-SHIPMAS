@@ -16,6 +16,7 @@ import { LearningsCard } from "./LearningsCard";
 import { ReadinessScoreCard } from "./ReadinessScoreCard";
 import { useDebriefData } from "./useDebriefData";
 import { gradeForScore, prefillSetupFromDebrief } from "@/lib/debrief-analytics";
+import { tripDebriefUrl, withTripId } from "@/lib/trip-url";
 import { useLang } from "@/lib/i18n";
 import { useOnlineStatus } from "@/lib/use-online-status";
 import type { TripBundle } from "@/lib/types";
@@ -49,17 +50,22 @@ export function DebriefScreen() {
 
   const ready = state.status === "ready" ? state : null;
   const bundle: TripBundle | null = ready?.bundle ?? null;
+  const tripId = bundle?.trip.id;
   const backHref =
     bundle?.me.ageGroup === "KID" || bundle?.me.ageGroup === "TODDLER"
-      ? "/kid"
+      ? withTripId("/kid", tripId)
       : bundle
-        ? "/trip"
+        ? withTripId("/trip", tripId)
         : "/setup/3?from=debrief";
 
   const goNextTrip = (): void => {
     if (!ready) return;
     prefillSetupFromDebrief(ready.bundle, lang);
     router.push("/setup/3?from=debrief");
+  };
+
+  const goDoneHome = (): void => {
+    router.replace("/");
   };
 
   return (
@@ -137,6 +143,7 @@ export function DebriefScreen() {
               debrief={ready.debrief}
               onAddLearning={addLearning}
               onNextTrip={goNextTrip}
+              onDoneHome={goDoneHome}
             />
           </>
         ) : (

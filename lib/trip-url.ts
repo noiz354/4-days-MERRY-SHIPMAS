@@ -13,6 +13,11 @@ export function tripPlanUrl(tripId: string): string {
   return `/plan?tripId=${encodeURIComponent(tripId)}`;
 }
 
+/** Debrief URL for a trip — always carries tripId so the address bar names the trip. */
+export function tripDebriefUrl(tripId: string): string {
+  return `/debrief?tripId=${encodeURIComponent(tripId)}`;
+}
+
 /** Append ?tripId= to a trip-scoped route, preserving any existing params. */
 export function withTripId(path: string, tripId: string | undefined | null): string {
   if (!tripId) return path;

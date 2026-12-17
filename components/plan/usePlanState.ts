@@ -8,6 +8,7 @@ import { getLang, translate } from "@/lib/i18n";
 import { cacheTrip, readCachedTrip } from "@/lib/offline-queue";
 import type { PlanTabKey } from "@/lib/plan-tabs";
 import { clearSession, readSession, type Session } from "@/lib/session";
+import { tripDebriefUrl, withTripId } from "@/lib/trip-url";
 import { PHASES, type Item, type Member, type PhaseT, type Trip, type TripBundle } from "@/lib/types";
 import { useOnlineStatus } from "@/lib/use-online-status";
 import { useTripEvents, type TripEvent } from "@/lib/use-trip-events";
@@ -146,7 +147,9 @@ export function usePlanState(): UsePlanState {
         }
         if (bundle.trip.phase !== "DRAFT") {
           router.replace(
-            bundle.trip.phase === "COMPLETED" ? "/debrief" : "/trip",
+            bundle.trip.phase === "COMPLETED"
+              ? tripDebriefUrl(bundle.trip.id)
+              : withTripId("/trip", bundle.trip.id),
           );
           return;
         }
@@ -185,7 +188,11 @@ export function usePlanState(): UsePlanState {
     try {
       const bundle = await api.getTrip(session.tripId);
       if (bundle.trip.phase !== "DRAFT") {
-        router.replace(bundle.trip.phase === "COMPLETED" ? "/debrief" : "/trip");
+        router.replace(
+          bundle.trip.phase === "COMPLETED"
+            ? tripDebriefUrl(bundle.trip.id)
+            : withTripId("/trip", bundle.trip.id),
+        );
         return;
       }
       apply(bundle);
@@ -264,7 +271,11 @@ export function usePlanState(): UsePlanState {
       }
       const phase = phaseOf(event.data);
       if (phase && phase !== "DRAFT") {
-        router.replace(phase === "COMPLETED" ? "/debrief" : "/trip");
+        router.replace(
+          phase === "COMPLETED"
+            ? tripDebriefUrl(session?.tripId ?? "")
+            : withTripId("/trip", session?.tripId),
+        );
         return;
       }
       void refresh();
@@ -295,7 +306,7 @@ export function usePlanState(): UsePlanState {
         if (error instanceof ApiError && error.code === "ALREADY_GENERATED") {
           await refresh();
         } else if (error instanceof ApiError && error.code === "NOT_DRAFT") {
-          router.replace("/trip");
+          router.replace(withTripId("/trip", session.tripId));
         } else if (!guard(error)) {
           toast.error(translate(getLang(), "actionError"));
         }
@@ -479,7 +490,7 @@ export function usePlanState(): UsePlanState {
     void (async () => {
       try {
         await api.advancePhase(session.tripId, "PRE_DEPARTURE");
-        router.push("/trip");
+        router.push(withTripId("/trip", session.tripId));
       } catch (error: unknown) {
         if (!guard(error)) {
           toast.error(translate(getLang(), "actionError"));

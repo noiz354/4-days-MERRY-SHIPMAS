@@ -15,10 +15,11 @@ type Props = {
   debrief: DebriefPayload;
   onAddLearning: (content: string) => Promise<boolean>;
   onNextTrip: () => void;
+  onDoneHome: () => void;
 };
 
 /** AI learnings (FAMILY_EPISODE) + Telegram share fallback + next-Trip CTA. */
-export function LearningsCard({ bundle, debrief, onAddLearning, onNextTrip }: Props) {
+export function LearningsCard({ bundle, debrief, onAddLearning, onNextTrip, onDoneHome }: Props) {
   const { t, lang } = useLang();
   const { copy } = useCopyToClipboard();
   const [note, setNote] = useState("");
@@ -93,6 +94,9 @@ export function LearningsCard({ bundle, debrief, onAddLearning, onNextTrip }: Pr
         </Button>
         <Button type="button" size="hero" onClick={onNextTrip}>
           {t("debriefNextTrip")}
+        </Button>
+        <Button type="button" variant="primary" size="action" className="min-h-11 w-full" onClick={onDoneHome}>
+          {t("debriefDoneHome")}
         </Button>
       </div>
     </Card>

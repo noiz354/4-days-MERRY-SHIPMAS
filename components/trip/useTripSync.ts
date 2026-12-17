@@ -14,6 +14,7 @@ import {
   readPhaseEvent,
   readStopEvent,
 } from "@/lib/trip-wire";
+import { tripDebriefUrl } from "@/lib/trip-url";
 import { useOnlineStatus } from "@/lib/use-online-status";
 import { useTripEvents, type TripEventStatus } from "@/lib/use-trip-events";
 import type { CommitTrip, TripReady } from "./trip-state";
@@ -71,7 +72,7 @@ export function useTripSync({
         stops: bundle.stops,
         phase: bundle.trip.phase,
       }));
-      if (bundle.trip.phase === "COMPLETED") router.replace("/debrief");
+      if (bundle.trip.phase === "COMPLETED") router.replace(tripDebriefUrl(bundle.trip.id));
     } catch (error) {
       if (
         error instanceof ApiError &&
@@ -180,7 +181,7 @@ export function useTripSync({
           const phase = readPhaseEvent(event.data);
           if (phase === null) return;
           commit((prev) => ({ ...prev, phase }));
-          if (phase === "COMPLETED") router.replace("/debrief");
+          if (phase === "COMPLETED") router.replace(tripDebriefUrl(readyRef.current?.tripId ?? ""));
           return;
         }
         case "stop.created":

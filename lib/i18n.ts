@@ -423,6 +423,7 @@ type Dict = {
   debriefCopied: string;
   debriefCopyFailed: string;
   debriefNextTrip: string;
+  debriefDoneHome: string;
   debriefAnalyticsAria: string;
   debriefGanttTitle: string;
   debriefGanttAria: string;
@@ -994,6 +995,7 @@ export const DICT: Record<Lang, Dict> = {
     debriefCopied: "Summary copied — paste it into Telegram.",
     debriefCopyFailed: "Couldn't copy. Long-press to copy manually.",
     debriefNextTrip: "Use these learnings for next trip",
+    debriefDoneHome: "Done — back to start",
     debriefAnalyticsAria:
       "Full Analytics: phase durations, per-member breakdown, family activity heatmap, and the last 30 days on the calendar.",
     debriefGanttTitle: "Phase durations",
@@ -1568,6 +1570,7 @@ export const DICT: Record<Lang, Dict> = {
     debriefCopied: "Ringkasan tersalin — tempelkan ke Telegram.",
     debriefCopyFailed: "Tidak bisa menyalin. Tekan lama untuk menyalin manual.",
     debriefNextTrip: "Pakai pembelajaran ini untuk trip berikutnya",
+    debriefDoneHome: "Selesai — kembali ke awal",
     debriefAnalyticsAria:
       "Analitik Lengkap: durasi fase, rincian per anggota, heatmap aktivitas keluarga, dan kalender 30 hari terakhir.",
     debriefGanttTitle: "Durasi fase",

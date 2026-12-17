@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { saveDraft } from "@/lib/setup-draft";
+import { tripDebriefUrl } from "@/lib/trip-url";
 import type { AlertPayload } from "@/lib/alert-wire";
 import { buildLocalAlert } from "@/lib/alert-wire";
 import type { AlertLevel, PhaseT } from "@/lib/types";
@@ -145,7 +146,7 @@ export function useDemoShortcuts({
         case 6: {
           onClose();
           if (phase !== "COMPLETED") void advance("COMPLETED");
-          router.push("/debrief");
+          router.push(tripId ? tripDebriefUrl(tripId) : "/debrief");
           return;
         }
       }
